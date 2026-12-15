@@ -7,8 +7,14 @@ change between betas; 1.0.0 will freeze them under semantic versioning.
 The CLI's version enters no package: a package depends only on the
 widget's sources and the embedded SDK.
 
-## Unreleased
+## 1.0.0-beta.14
 
+Released in the creator tools ZIPs of PlayerVox OverCrow 0.14.0-beta.1's
+GitHub release, `overcrow-creator-tools-0.14.0-beta.1-<platform>.zip`,
+beside the headless runtime it pins.
+
+- It pins the headless runtime of PlayerVox OverCrow 0.14.0-beta.1, the
+  first that knows Path of Exile 2.
 - A manifest may list `poe2.builds` and `poe2.passives` in
   `permissions.gameEvents`: Path of Exile 2's builds, ready to show, and
   the passives taken. It needs the catalog feature `game-events-poe2`: an
