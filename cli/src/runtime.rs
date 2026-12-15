@@ -27,17 +27,17 @@ pub struct Pin {
 }
 
 /// The runtime this CLI pins: the one in the creator tools ZIPs of
-/// PlayerVox OverCrow 0.13.0-beta.1, with the digests of that release's `runtimes.json`.
+/// PlayerVox OverCrow 0.14.0-beta.1, with the digests of that release's `runtimes.json`.
 pub const PIN: Option<Pin> = Some(Pin {
-    version: "0.13.0-beta.1",
+    version: "0.14.0-beta.1",
     artifacts: &[
         (
             "linux-x86_64",
-            "b71b0297c40568bf6e7fa17ff84234950679aa447cd6f0981c3b7ed3d7e053c7",
+            "818bb04f317b7743db0b6e3ca0ca29bab19d9257afd363f34168a357ae172257",
         ),
         (
             "windows-x86_64",
-            "952250cf53133c5b9857b4832807b416ecfd47c1716a2f51f34861f4ad75881e",
+            "f3ad58a897d6d38e812f3589a92b2aa9337b1ca568c79a1972cd2bf9228b6dcb",
         ),
     ],
 });
@@ -361,7 +361,7 @@ mod tests {
     #[test]
     fn the_pin_covers_both_published_platforms() {
         let pin = PIN.as_ref().expect("a pinned runtime");
-        assert_eq!(pin.version, "0.13.0-beta.1");
+        assert_eq!(pin.version, "0.14.0-beta.1");
         for platform in ["linux-x86_64", "windows-x86_64"] {
             let digest = pinned_digest(Some(pin), platform).expect(platform);
             assert_eq!(digest.len(), 64, "{platform}");
