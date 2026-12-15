@@ -104,6 +104,11 @@ The subscription fails with `permission_denied` when `gameEvents` lists no
 - PlayerVox OverCrow reads the builds folder in Documents (Windows) or in
   the game's Proton prefix (Linux, Steam), and the game's log in its Steam
   library or, on Windows, in the standalone client's default folder.
+- A player with the standalone client (not Steam) adds the game in
+  PlayerVox OverCrow themselves: Games, "Add a game", then the game's
+  executable. Widgets then show the same as with Steam. The passives taken
+  are followed only when that client is in its default folder; elsewhere
+  the builds are still read.
 - The names, images and links of the passives come from the official
   passive tree that Grinding Gear Games publishes on GitHub. PlayerVox
   OverCrow downloads it at first use and checks for a new one once a day.

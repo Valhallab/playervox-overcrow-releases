@@ -108,6 +108,11 @@ formes complètes sont dans les
   dans le préfixe Proton du jeu (Linux, Steam), et le journal du jeu dans sa
   bibliothèque Steam ou, sous Windows, dans le dossier par défaut du client
   autonome.
+- Un joueur qui a le client autonome (hors Steam) ajoute lui-même le jeu
+  dans PlayerVox OverCrow : Jeux, « Ajouter un jeu », puis l’exécutable du
+  jeu. Les widgets montrent ensuite la même chose qu’avec Steam. Les passifs
+  pris ne sont suivis que si ce client est dans son dossier par défaut ;
+  ailleurs, les builds restent lus.
 - Les noms, images et liens des passifs viennent de l’arbre des passifs
   officiel que Grinding Gear Games publie sur GitHub. PlayerVox OverCrow le
   télécharge à la première utilisation et regarde une fois par jour s’il y
