@@ -171,7 +171,7 @@ const PERMISSION_ADVICE: Record<string, string> = {
   clipboardWrite:
     "Write only in the handler of a user action (on:activate of a button), only the text the user asked to copy, and never on a timer or a data update: OverCrow refuses it otherwise (gesture_required).",
   gameEvents:
-    "List only the game features the widget shows (`warframe.mission`…); each one shows to the player before install. Show the game's words as the service gives them, in the game's language (the data, or `glossary`): never write one yourself.",
+    "List only the features the widget shows, each `<game>.<feature>`: each one shows to the player before install. Follow each game listed with its own subscription, `gameEvents.<game>.subscribe`: the audit reports a game that is listed and never used. Show the game's names as the service gives them: never write one yourself.",
   capabilities:
     "Each capability needs the user's consent. A sensitive capability cannot be combined with network, links or clipboardWrite (OverCrow refuses the manifest): the data it reads cannot leave the computer.",
 };
@@ -200,6 +200,19 @@ const SERVICE_MEANING: Record<Locale, (name: string) => string> = {
 const SERVICE_ADVICE =
   "The widget's routes to an integrated service are read-only (GET), on its origins, and stay on the paths PlayerVox allows (never Steam's trades, never Twitch's stream key). Ask Twitch only for the scopes the widget reads. Handle not_connected and account_refused, and follow the state with account.subscribe.";
 
+/** The permissions with a page of their own; the others are rows of the services page. */
+const PERMISSION_PAGE: Record<string, string> = { gameEvents: "game-events" };
+
+/** Where each game's features, data and example are: the pages of the `games` group. */
+function gamePagesAdvice(): string {
+  const pages = docPages()
+    .filter((page) => page.group === "games")
+    .map((page) => `${page.titles.en ?? page.slug} (read_doc "${page.slug}")`);
+  return pages.length === 0
+    ? ""
+    : ` Each game has its page, with its features, what the widget gets and a complete example: ${pages.join(", ")}.`;
+}
+
 /** The meaning of a permission or capability, what it allows, and how to keep it narrow. */
 export function explainPermission(name: string, locale: Locale) {
   const account = /^account:([a-z][a-z0-9-]{1,31})$/.exec(name)?.[1];
@@ -225,6 +238,7 @@ export function explainPermission(name: string, locale: Locale) {
   const table = permissionsTable();
   const permission = table.permissions[name];
   if (permission) {
+    const page = PERMISSION_PAGE[name];
     return {
       name,
       kind: "permission" as const,
@@ -233,8 +247,10 @@ export function explainPermission(name: string, locale: Locale) {
       services: permission.services,
       sensitive: null,
       account: null,
-      advice: PERMISSION_ADVICE[name] ?? "",
-      docs: docUrl("services", locale, locale === "en" ? "permissions" : undefined),
+      advice: `${PERMISSION_ADVICE[name] ?? ""}${name === "gameEvents" ? gamePagesAdvice() : ""}`,
+      docs: page
+        ? docUrl(page, locale)
+        : docUrl("services", locale, locale === "en" ? "permissions" : undefined),
     };
   }
   const capability = table.capabilities[name];

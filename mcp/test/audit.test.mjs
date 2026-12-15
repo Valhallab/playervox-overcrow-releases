@@ -242,6 +242,72 @@ void links.open({ url: "https://runlog.example/runs/3" });
   assert.ok(findings.some((f) => f.rule === "unused-permission" && /links/.test(f.message)));
 });
 
+test("game events are judged per game: each game listed needs its own subscription", async () => {
+  const follows = {
+    warframe: "gameEvents.warframe.subscribe(() => {});",
+    poe2: "gameEvents.poe2.subscribe({}, () => {});",
+  };
+  const unused = async (name, features, followed) => {
+    const directory = widget(name, {
+      "manifest.json": manifest({ gameEvents: features }),
+      "logic.ts": `import { gameEvents } from "@overcrow/sdk";\n${followed.map((game) => follows[game]).join("\n")}\n`,
+      "view.ocml": "<box><text>Game</text></box>\n",
+    });
+    return (await auditWidget(directory)).findings.filter((f) => f.rule === "unused-permission");
+  };
+  // One case per game: followed, then listed and never followed.
+  assert.deepEqual(await unused("warframe-followed", ["warframe.mission"], ["warframe"]), []);
+  assert.deepEqual(await unused("poe2-followed", ["poe2.builds", "poe2.passives"], ["poe2"]), []);
+  for (const [game, features] of [
+    ["warframe", ["warframe.mission", "warframe.world"]],
+    ["poe2", ["poe2.builds", "poe2.passives"]],
+  ]) {
+    const [finding, ...others] = await unused(`${game}-unused`, features, []);
+    assert.deepEqual(others, []);
+    assert.equal(finding.severity, "high");
+    assert.ok(
+      finding.message.includes(`never calls gameEvents.${game}.subscribe.`),
+      finding.message,
+    );
+    assert.ok(finding.message.includes(features.join(", ")), finding.message);
+    assert.ok(finding.fix.startsWith(`Follow the game with gameEvents.${game}.subscribe`));
+  }
+  // Following one game says nothing of the other.
+  const crossed = await unused("crossed", ["warframe.mission"], ["poe2"]);
+  assert.equal(crossed.length, 1);
+  assert.match(crossed[0].message, /never calls gameEvents\.warframe\.subscribe\.$/);
+  const half = await unused("half", ["warframe.mission", "poe2.builds"], ["warframe"]);
+  assert.equal(half.length, 1);
+  assert.match(half[0].message, /^The manifest declares poe2\.builds in gameEvents/);
+  assert.match(half[0].fix, /or remove poe2\.builds from permissions\.gameEvents/);
+  assert.deepEqual(
+    await unused("both", ["warframe.mission", "poe2.builds"], ["warframe", "poe2"]),
+    [],
+  );
+  // Any service of the game uses its features: here, opening the builds folder.
+  const opens = widget("poe2-opens", {
+    "manifest.json": manifest({ gameEvents: ["poe2.builds"] }),
+    "logic.ts": `import { gameEvents } from "@overcrow/sdk";\nvoid gameEvents.poe2.openBuildsFolder();\n`,
+    "view.ocml": "<box><text>Game</text></box>\n",
+  });
+  assert.deepEqual(
+    (await auditWidget(opens)).findings.filter((f) => f.rule === "unused-permission"),
+    [],
+  );
+  // So does opening the page of a build.
+  const pages = widget("poe2-pages", {
+    "manifest.json": manifest({ gameEvents: ["poe2.builds"] }),
+    "logic.ts": `import { gameEvents } from "@overcrow/sdk";\nvoid gameEvents.poe2.openBuildPage({ build: "0123456789abcdef0123456789abcdef", site: "builds.example" });\n`,
+    "view.ocml": "<box><text>Game</text></box>\n",
+  });
+  assert.deepEqual(
+    (await auditWidget(pages)).findings.filter((f) => f.rule === "unused-permission"),
+    [],
+  );
+  // A game the schema does not know is the manifest check's business.
+  assert.deepEqual(await unused("unknown-game", ["chess.moves"], []), []);
+});
+
 test("network polling below a minute per route needs a justification (rule 4.2)", async () => {
   const route = "network:GET https://api.example.org/v1/score";
   const polling = async (ms, justifications) => {

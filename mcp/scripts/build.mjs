@@ -124,6 +124,13 @@ for (const page of visiblePages) {
 // Projects: templates, reference widgets, documentation examples.
 const projects = [];
 const addProject = (kind, name, directory, extra = {}) => {
+  // A project is read by its kind and name: two of one name would share a
+  // folder here and serve each other's files.
+  if (projects.some((project) => project.kind === kind && project.name === name)) {
+    throw new Error(
+      `two ${kind} are named ${name}: ${relative(repository, directory)} needs a name no reference widget or documentation example has`,
+    );
+  }
   const files = projectFiles(directory);
   for (const file of files) write(join(content, kind, name, file), readText(join(directory, file)));
   projects.push({ kind, name, files, images: assetNames(directory), ...extra });

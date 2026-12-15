@@ -5,7 +5,14 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { shippedPin } from "../dist/bootstrap/pin.js";
 import { asDiagnostic, jsonLines } from "../dist/cli.js";
-import { docPages, limit, manifestReference, projectFile, projects } from "../dist/content.js";
+import {
+  docPages,
+  docUrl,
+  limit,
+  manifestReference,
+  projectFile,
+  projects,
+} from "../dist/content.js";
 import { explainError, explainPermission, readDoc, searchDocs } from "../dist/knowledge.js";
 import { clean, cleanLine, Redactor } from "../dist/text.js";
 
@@ -34,6 +41,16 @@ test("the shipped content: every visible page in both languages, projects, refer
       .map((p) => p.name)
       .sort(),
     widgets.sort(),
+  );
+  // Each project is read by its name: two of one name would serve each other's files.
+  const names = projects().map((project) => `${project.kind}/${project.name}`);
+  assert.deepEqual(
+    names.filter((name, index) => names.indexOf(name) !== index),
+    [],
+  );
+  assert.match(
+    projectFile("examples", "poe2-checklist", "manifest.json"),
+    /"nova\.poe2-checklist"/,
   );
   assert.ok(projectFile("examples", "warframe-market", "logic.ts")?.includes("CatalogScanner"));
   assert.equal(projectFile("examples", "warframe-market", "../../../package.json"), undefined);
@@ -83,6 +100,12 @@ test("explanations of permissions and codes", () => {
   assert.equal(media.sensitive, true);
   assert.match(media.advice, /network, links or clipboardWrite/);
   assert.equal(explainPermission("root.access", "en"), undefined);
+  // Game events: their own page, then one page per game.
+  const games = explainPermission("gameEvents", "en");
+  assert.equal(games.docs, docUrl("game-events"));
+  assert.equal(explainPermission("gameEvents", "fr").docs, docUrl("game-events", "fr"));
+  assert.match(games.advice, /Warframe \(read_doc "warframe"\)/);
+  assert.match(games.advice, /Path of Exile 2 \(read_doc "path-of-exile-2"\)/);
   const account = explainPermission("account:steam", "en");
   assert.equal(account.kind, "account");
   assert.match(account.meaning, /never sees/);

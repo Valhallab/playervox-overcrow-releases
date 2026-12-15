@@ -127,12 +127,6 @@ function unusedAuthority(context: Context): void {
       services: ["links.open"],
       name: "links",
     },
-    {
-      key: "gameEvents",
-      on: Array.isArray(permissions.gameEvents) && (permissions.gameEvents as unknown[]).length > 0,
-      services: ["gameEvents.warframe.subscribe"],
-      name: "gameEvents",
-    },
   ];
   for (const check of checks) {
     if (check.on && !check.services.some((service) => usesService(context, service))) {
@@ -146,6 +140,31 @@ function unusedAuthority(context: Context): void {
         fix: `Remove permissions.${check.key}. Declare only what the widget uses: each permission is shown to the user and checked at review.`,
       });
     }
+  }
+  // Game events are judged per game: the features of a game need one of
+  // that game's services, and following another game does not count. The
+  // permissions table names each game's services; a game it does not know
+  // is the manifest check's business.
+  const services = (table.permissions.gameEvents?.services ?? []).map((entry) => entry.service);
+  const games = new Map<string, string[]>();
+  for (const feature of Array.isArray(permissions.gameEvents) ? permissions.gameEvents : []) {
+    if (typeof feature !== "string") continue;
+    const game = feature.split(".", 1)[0] as string;
+    games.set(game, [...(games.get(game) ?? []), feature]);
+  }
+  for (const [game, features] of games) {
+    const ofGame = services.filter((service) => service.startsWith(`gameEvents.${game}.`));
+    if (ofGame.length === 0 || ofGame.some((service) => usesService(context, service))) continue;
+    const service = `gameEvents.${game}.subscribe`;
+    add(context, {
+      rule: "unused-permission",
+      area: "security",
+      severity: "high",
+      file: "manifest.json",
+      line: null,
+      message: `The manifest declares ${features.join(", ")} in gameEvents, but the logic never calls ${service}.`,
+      fix: `Follow the game with ${service}, or remove ${features.join(", ")} from permissions.gameEvents. Declare only what the widget uses: each feature is shown to the user and checked at review.`,
+    });
   }
 }
 
