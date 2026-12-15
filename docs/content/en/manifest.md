@@ -178,7 +178,7 @@ it allows.
 | `links` | list of `LinkRule` ≤ 8 | no | Web pages the widget may open in the user's browser with `links.open`, after a click: distinct rules, none covering another of its origin. Not with a sensitive capability; with an account, only on the account's service. Needs the catalog feature `open-links`. |
 | `storage` | boolean | no | Host key-value storage; default `false`. |
 | `clipboardWrite` | boolean | no | Clipboard text writes; default `false`. |
-| `gameEvents` | list of `game event` ≤ 32 | no | Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`. |
+| `gameEvents` | list of `game event` ≤ 32 | no | Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `poe2.builds`, `poe2.passives`. |
 | `capabilities` | `capability names` | no | Distinct capabilities of the schema. |
 <!-- /generated:manifest-permissions -->
 

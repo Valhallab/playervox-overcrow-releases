@@ -35,7 +35,7 @@ image.
 
 `@overcrow/sdk/testing` est fourni avec le SDK : `npm install` dans un
 projet créé par `overcrow-widget init`, sinon
-`npm install --save-dev --save-exact @overcrow/sdk@1.6.0`.
+`npm install --save-dev --save-exact @overcrow/sdk@1.7.0`.
 
 `installRuntime()` met en place une doublure de PlayerVox OverCrow avant
 l’import de la logique : les appels de service renvoient des promesses que
@@ -199,7 +199,7 @@ widget.
 | Membre | Fournit |
 | --- | --- |
 | `subscriptions` | La valeur d’un abonnement à son démarrage ; les étapes `publish` envoient les suivantes. |
-| `calls` | Les réponses aux appels d’un service, dans l’ordre : `{ "value": … }` ou `{ "error": code }`. Un appel au-delà est une erreur du scénario. |
+| `calls` | Les réponses aux appels d’un service, dans l’ordre : `{ "value": … }` ou `{ "error": code }`. Un appel au-delà est une erreur du scénario. Un appel des événements d’un jeu (`gameEvents.poe2.openBuildsFolder`, `gameEvents.poe2.openBuildPage`) reçoit aussi sa réponse ici. |
 | `http` | Les réponses aux requêtes `http.fetch`, chacune utilisée une fois : `{ "request": { method, url }, "response": { status, contentType, headers, body } }` (ou `bodyBase64`), ou `{ "request": …, "error": code }`. `headers` donne des en-têtes de réponse que le widget lit, par nom en minuscules, parmi ceux que `http.fetch` transmet ([en-têtes de réponse](services.md#en-têtes-de-réponse)). Les règles réseau du manifeste s’appliquent d’abord, et les limites de réponse s’appliquent comme dans l’overlay. `request.account` nomme le compte avec lequel une requête est envoyée : la fixture ne répond qu’à une requête envoyée ainsi, et un statut du `refusedStatus` du compte simule un refus ([comptes tiers](accounts.md#tests)). |
 | `confirmations` | `accept` ou `cancel`, dans l’ordre, pour la confirmation par PlayerVox OverCrow de `notes.delete` et `journal.delete`. |
 | `intents` | La réponse à chaque [intent d’écriture](forms.md#les-formulaires-qui-écrivent-des-données-de-lutilisateur) envoyé, dans l’ordre : `"accepted"`, `{ "error": code }` ou `"pending"`. |

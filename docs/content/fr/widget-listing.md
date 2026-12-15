@@ -25,7 +25,8 @@ langue d’un joueur n’a pas de description. **Ajouter une langue** en ajoute
 une autre, 16 langues au plus. Le nom du widget vient de son manifeste
 (`name.en`, `name.fr`) : pour le changer, changez le manifeste et envoyez une
 version. Les langues de l’interface du widget viennent de ses fichiers
-`locales/`.
+`locales/` : anglais et français avec eux, anglais seul pour un widget qui
+n’en a pas.
 
 ## Description
 

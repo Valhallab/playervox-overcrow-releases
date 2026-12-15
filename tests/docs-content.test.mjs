@@ -190,6 +190,53 @@ for (const name of readdirSync(examples).sort()) {
   });
 }
 
+test("the game pages list the features of the schema and of the reference widgets", () => {
+  const read = (locale, file) => readFileSync(join(content, locale, file), "utf8");
+  const features = (text) => [...text.matchAll(/`([a-z0-9]+\.[a-z]+)`/g)].map((match) => match[1]);
+  // The generated row of the manifest page is the list of the schema.
+  const all = features(read("en", "manifest.md").match(/^\| `gameEvents` \|.*$/m)[0]);
+  assert.ok(all.length > 0);
+  const widgets = join(root, "widgets");
+  for (const locale of pages.locales) {
+    const common = read(locale, "game-events.md").split("\n");
+    const listed = [];
+    for (const page of pages.pages.filter((entry) => entry.group === "games")) {
+      const where = `${locale}/${page.file}`;
+      const row = common.find((line) => line.startsWith("| [") && line.includes(`](${page.file})`));
+      assert.ok(row, `${locale}/game-events.md has no row for ${page.file}`);
+      const game = features(row);
+      listed.push(...game);
+      const text = read(locale, page.file);
+      // The two head tables come before the first example.
+      const head = text.slice(0, text.indexOf("\n```")).split("\n");
+      assert.deepEqual(
+        head.flatMap((line) => line.match(/^\| `([a-z0-9]+\.[a-z]+)` \|/)?.[1] ?? []),
+        game,
+        `${where}: what the widget gets`,
+      );
+      assert.deepEqual(
+        [...new Set(head.filter((line) => /^\| [^`|]+\| `/.test(line)).flatMap(features))].sort(),
+        [...game].sort(),
+        `${where}: where it comes from`,
+      );
+      const prefix = `${game[0].split(".")[0]}.`;
+      for (const folder of readdirSync(widgets).sort()) {
+        if (!existsSync(join(widgets, folder, "manifest.json"))) continue;
+        const manifest = JSON.parse(readFileSync(join(widgets, folder, "manifest.json"), "utf8"));
+        const follows = (manifest.permissions?.gameEvents ?? []).filter((name) => name.startsWith(prefix));
+        if (follows.length === 0) continue;
+        assert.ok(
+          text.includes(
+            `| [${manifest.name[locale]}](../../../widgets/${folder}/) | ${follows.map((name) => `\`${name}\``).join(", ")} |`,
+          ),
+          `${where}: the row of widgets/${folder}/ (its name and its features, as its manifest lists them)`,
+        );
+      }
+    }
+    assert.deepEqual(listed, all, `${locale}/game-events.md lists the features of the schema, in its order`);
+  }
+});
+
 test("public pages show nothing of what is not released yet", async () => {
   const { UNRELEASED, render, staleUnreleased } = await import("../scripts/build-docs-content.mjs");
   assert.deepEqual(staleUnreleased(), [], "UNRELEASED names only what the schema defines");

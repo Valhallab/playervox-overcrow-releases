@@ -113,6 +113,33 @@ mise à jour.
 - **Chaque mise à jour** : `{ playing, session, features, info, events }` aussitôt, puis à chaque changement de ce que le widget suit ; `permission_denied` quand `gameEvents` ne liste aucune fonctionnalité `warframe.*`. `playing` dit si Warframe est le jeu actif ; `session` est le lancement de Warframe, qui change à chaque lancement ; `features` donne le statut de chaque fonctionnalité ; `info` l’état de chaque fonctionnalité que le widget suit, prêt à afficher (`null` pour les autres et tant que rien n’est connu) ; `events` répète les 16 derniers événements de ces fonctionnalités, du plus ancien au plus récent, chacun `{ seq, at, type }` avec l’état que nomme son type : les mises à jour sont fusionnées, ne prenez donc que ceux dont le `seq` dépasse le dernier vu. Un seul abonnement par widget à la fois : un autre échoue avec `busy`
 - **Forme** : [`WarframeEvents`](result-shapes.md#warframeevents)
 
+### `gameEvents.poe2.subscribe`
+
+- **Nature** : abonnement
+- **Exige** : permission `gameEvents`
+- **Quand l’appeler** : À tout moment
+- **Paramètres** : `build?` : texte ≤ 128 octets
+- **Chaque mise à jour** : `{ playing, features, info }` aussitôt, puis à chaque changement de ce que le widget suit ; `permission_denied` quand `gameEvents` ne liste aucune fonctionnalité `poe2.*`. `info.build` est le build que `build` nomme, ou le premier de la liste quand il n’en nomme aucun ou un qui n’est plus là : pour en montrer un autre, annulez l’abonnement et abonnez-vous de nouveau avec son `id`, qui le donne aussitôt. Les builds et les passifs pris sont lus que le jeu tourne ou non. Un abonnement à la fois par widget : un autre échoue avec `busy`
+- **Forme** : `Poe2Events`
+
+### `gameEvents.poe2.openBuildsFolder`
+
+- **Nature** : appel, à réponse unique
+- **Exige** : permission `gameEvents`
+- **Quand l’appeler** : Seulement pendant une action de l’utilisateur
+- **Paramètres** : aucune
+- **Résultat** : `null` une fois que PlayerVox OverCrow a remis le dossier des builds du jeu au gestionnaire de fichiers ; `permission_denied` quand `gameEvents` ne liste pas `poe2.builds` ; `unavailable` tant que le dossier n’est pas là (`features.builds` vaut `absent` jusqu’au premier lancement du jeu) ou qu’aucun gestionnaire de fichiers n’a pu l’ouvrir ; `busy` pendant que le dossier ou la page d’un build s’ouvre, ou qu’une confirmation de `links.open` est ouverte. Le widget ne sait jamais où est le dossier
+- **Forme** : `null`
+
+### `gameEvents.poe2.openBuildPage`
+
+- **Nature** : appel, à réponse unique
+- **Exige** : permission `gameEvents`
+- **Quand l’appeler** : Seulement pendant une action de l’utilisateur
+- **Paramètres** : `build` : texte ≤ 128 octets ; `site` : texte ≤ 64 octets
+- **Résultat** : `null` une fois que PlayerVox OverCrow a remis la page du build au navigateur de l’utilisateur : l’adresse qu’indique son fichier, que le widget ne connaît jamais et que PlayerVox OverCrow n’interroge jamais lui-même ; `gesture_required` sauf si l’appel traite un événement `activate`, la seule action de l’utilisateur qui ouvre une page ; `permission_denied` quand `gameEvents` ne liste pas `poe2.builds` ; `stale_context` quand la page du build n’est plus sur `site` (son fichier a changé : la valeur suivante porte le nouveau `pageSite`) ; `unavailable` quand `build` n’est pas le build que montre l’abonnement du widget, quand il n’a pas de page (`pageSite` vaut `null`) ou quand aucun navigateur n’a pu l’ouvrir ; `busy` pendant qu’une page ou le dossier des builds s’ouvre, ou qu’une confirmation de `links.open` est ouverte
+- **Forme** : `null`
+
 ### `session.subscribe`
 
 - **Nature** : abonnement

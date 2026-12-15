@@ -15,7 +15,7 @@ security policy.
 | --- | --- |
 | `pages.json` | Navigation: the order, slug, group and localized label of each page. Both locales have every page. `"hidden": true` keeps a page written ahead of what it describes off the website (neither rendered nor in the navigation) and out of the MCP server, while it is checked like the others; remove it to publish the page. |
 | `en/*.md`, `fr/*.md` | The pages, in GitHub-flavored Markdown. The first `#` heading is the page title. |
-| `examples/<name>/` | Complete widget projects that the pages quote: `weather` (an HTTP API, storage), `countdown` (a timer, a component, a canvas, a context menu, the options menu), `run-log` (an account with a personal key), `quest-log` (an OAuth account), `steam-stats` (an integrated service), `warframe-mission` (game events, with a scenario) and `daily-goal` (the user's accent colour). |
+| `examples/<name>/` | Complete widget projects that the pages quote: `weather` (an HTTP API, storage), `countdown` (a timer, a component, a canvas, a context menu, the options menu), `run-log` (an account with a personal key), `quest-log` (an OAuth account), `steam-stats` (an integrated service), `warframe-mission` (Warframe game events, with a scenario), `poe2-checklist` (Path of Exile 2 game events, with a scenario) and `daily-goal` (the user's accent colour). |
 | `i18n/fr.json` | The French translation of the generated descriptions. |
 | `i18n/en.json` | Descriptions of the schema reworded for a creator. |
 | `i18n/service-errors.json` | The meaning of each service error code, in both languages. |
@@ -25,7 +25,8 @@ Pages, by group of the navigation:
 | Group | Pages |
 | --- | --- |
 | `start` | `index.md` (what a widget is), `guide.md` (from `init` to a submission), `widgets.md` (the reference widgets) |
-| `build` | `manifest.md`, `view.md`, `style.md`, `logic.md`, `services.md` (services, permissions, capabilities, errors, user actions), `accounts.md` (third-party accounts), `integrated-services.md` (Steam, Twitch), `game-events.md` (Warframe), `forms.md` (controls, forms, write intents) |
+| `build` | `manifest.md`, `view.md`, `style.md`, `logic.md`, `services.md` (services, permissions, capabilities, errors, user actions), `accounts.md` (third-party accounts), `integrated-services.md` (Steam, Twitch), `forms.md` (controls, forms, write intents), `game-events.md` (what every game shares, last of its group: the games follow it) |
+| `games` | `warframe.md`, `path-of-exile-2.md`: one page per game, with what a widget can use of it |
 | `tools` | `cli.md` (every command and diagnostic), `testing.md` (unit tests, scenarios, reference images), `dev-channel.md` |
 | `reference` | `reference.md` (where each answer is), `elements.md`, `style-properties.md`, `sdk.md`, `service-reference.md`, `result-shapes.md`, `limits.md` |
 | `publish` | `creator-space.md` (getting started), `publish-a-widget.md` (sending a version from the creator space), `widget-review.md` (review types, delays, appeals), `widget-listing.md` (the listing), `widget-statistics.md` (what the statistics and the rating count), `publish-keys.md` (publish keys and CI), `verified-domain.md`, `package.md`, `security.md`, `publishing.md` (the checks, `listing.json` and the signed catalog), `compatible-services.md` (what a service needs to work with widgets) |
@@ -51,6 +52,19 @@ implementers.
   sentences that say what it covers and with an example, even when most of
   it is generated.
 - **One source page per topic.** The other pages link to it.
+- **One page per game.** Each game a widget can follow has its page in the
+  group `games`. Every game page has these sections, under the same
+  headings, in this order, a section the game has nothing for left out: two
+  head tables (each feature to declare and what the widget gets, then where
+  each one comes from: two columns each, so they read on a phone), an
+  example, declare and follow, when the data comes, `info`, events, actions,
+  names and IDs, what is not given, privacy, testing, the example and the
+  reference widgets, and last the long lists of IDs. A section only that
+  game needs goes between `info` and names and IDs. `game-events.md` keeps
+  what every game shares and the table of the games, with one short section
+  per game that sends to its page. A statement true of every game is
+  written there only, and a game page links to it. A test compares the
+  features these pages list with the manifests and the schema.
 - **Product name.** "PlayerVox OverCrow" in titles and headings, at the
   first mention of each page, section and note, and at the first mention of
   each paragraph; a short "OverCrow" only later in the same paragraph, when

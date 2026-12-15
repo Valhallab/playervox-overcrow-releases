@@ -48,7 +48,7 @@ opened in the user's browser on a click, after PlayerVox OverCrow showed the
 address and, the first time for each site, the user agreed), `storage` (a
 key-value store for this widget only), `clipboardWrite` (writing text,
 during a user action) and `gameEvents` (the features of a game the widget
-follows, such as Warframe missions).
+follows).
 
 Capabilities give access to data and actions of PlayerVox OverCrow and of
 the user's accounts. A **sensitive** capability reveals personal data: a

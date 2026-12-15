@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "nova.poe2-checklist",
+  "version": "1.0.0",
+  "name": { "en": "Build checklist", "fr": "Suivi de build" },
+  "sizing": {
+    "fit": "none",
+    "preferred": { "width": 240, "height": 120 },
+    "min": { "width": 180, "height": 96 },
+    "max": { "width": 480, "height": 320 }
+  },
+  "permissions": {
+    "gameEvents": ["poe2.builds", "poe2.passives"]
+  }
+}

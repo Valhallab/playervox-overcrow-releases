@@ -238,6 +238,19 @@ que la logique peut lire sont aussi des constantes du SDK : voir
 | `MAX_WARFRAME_RELIC_ITEMS` | 6 | Objets d’une relique. |
 | `MAX_WARFRAME_CIRCUIT_REWARDS` | 4 | Objets que donnent les paliers du Circuit pour un choix de la semaine. |
 | `MAX_WARFRAME_OBJECTIVE_BYTES` | 512 octets | L’objectif d’un défi des Ondes Nocturnes, sur une ligne. |
+| `MAX_POE2_BUILDS` | 64 | Builds Path of Exile 2 listés, par nom ; `more` compte les autres. |
+| `MAX_POE2_PASSIVES` | 512 | Passifs distincts d’un build Path of Exile 2. |
+| `MAX_POE2_GEMS` | 32 | Gemmes de compétence d’un build Path of Exile 2. |
+| `MAX_POE2_SUPPORTS` | 12 | Gemmes de soutien d’une gemme de compétence. |
+| `MAX_POE2_SLOTS` | 64 | Emplacements d’objets d’un build Path of Exile 2. |
+| `MAX_POE2_TAKEN` | 2048 | Passifs pris listés ; `more` compte les autres. |
+| `MAX_POE2_TEXT_BYTES` | 128 octets | Un nom dans un build Path of Exile 2 : celui du build, d’un passif, d’une gemme, d’un objet unique, sur une ligne. |
+| `MAX_POE2_STATS` | 8 | Lignes d’effet d’un passif. |
+| `MAX_POE2_STAT_BYTES` | 256 octets | Une ligne d’effet d’un passif. |
+| `MAX_POE2_NOTE_BYTES` | 2 Kio | Le texte d’une note de l’auteur d’un build. |
+| `MAX_POE2_NOTE_LINES` | 32 | Lignes d’une note. |
+| `MAX_POE2_NOTE_SEGMENTS` | 64 | Segments d’une note, toutes ses lignes ensemble. |
+| `MAX_POE2_PAGE_SITE_BYTES` | 64 octets | Le site de la page d’un build de Path of Exile 2, un nom d’hôte ; un build dont la page en a un plus long n’a pas de page. |
 
 ### Notes, avis et chat
 

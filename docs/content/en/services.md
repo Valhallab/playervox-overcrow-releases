@@ -272,6 +272,9 @@ The tables below say, for each service, when it can be called.
 | `storage` | `storage.keys` | At any time |
 | `clipboardWrite` | `clipboard.writeText` | Only during a user action |
 | `gameEvents` | `gameEvents.warframe.subscribe` | At any time |
+| `gameEvents` | `gameEvents.poe2.subscribe` | At any time |
+| `gameEvents` | `gameEvents.poe2.openBuildsFolder` | Only during a user action |
+| `gameEvents` | `gameEvents.poe2.openBuildPage` | Only during a user action |
 
 “Only during a user action” is explained in [Calls that need a user action](services.md#calls-that-need-a-user-action).
 <!-- /generated:permissions -->
@@ -510,8 +513,9 @@ sites is never among them.
 `<game>.<feature>`, such as `warframe.mission`. The game's service,
 `gameEvents.warframe.subscribe(listener)`, then gives their state and their
 latest events. Game events are not sensitive. The
-[game events](game-events.md) page has the rest: the features of Warframe,
-what each one gives, and how to test them.
+[game events](game-events.md) page has what every game shares, and each
+game's page what its features give and how to test them:
+[Warframe](warframe.md), [Path of Exile 2](path-of-exile-2.md).
 
 ## Capabilities
 

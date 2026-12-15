@@ -1,0 +1,10 @@
+{
+  "loading": "Reading your builds…",
+  "absent": "No Path of Exile 2 builds on this computer",
+  "unavailable": "Path of Exile 2 builds are unavailable",
+  "empty": "No build saved yet",
+  "next": "Next: {next}",
+  "all-taken": "All taken",
+  "taken": "{taken} of {total} taken",
+  "open-folder": "Open the builds folder"
+}

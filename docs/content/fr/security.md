@@ -54,7 +54,7 @@ après que PlayerVox OverCrow a montré l’adresse et, la première fois pour
 chaque site, que l’utilisateur a accepté), `storage` (un stockage
 clé-valeur pour ce seul widget), `clipboardWrite` (l’écriture de texte,
 pendant une action de l’utilisateur) et `gameEvents` (les fonctionnalités
-d’un jeu que le widget suit, comme les missions Warframe).
+d’un jeu que le widget suit).
 
 Les capabilities donnent accès à des données et à des actions de
 PlayerVox OverCrow et des comptes de l’utilisateur. Une capability

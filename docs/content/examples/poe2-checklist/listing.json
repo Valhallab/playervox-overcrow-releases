@@ -1,0 +1,10 @@
+{
+  "author": "Nova",
+  "spdxLicense": "MIT",
+  "sourceUrl": "https://github.com/example/poe2-checklist-widget",
+  "defaultLocale": "en",
+  "localizations": [
+    { "locale": "en", "name": "Build checklist", "description": "Your Path of Exile 2 build: the next notable passive to take and how many you have taken." },
+    { "locale": "fr", "name": "Suivi de build", "description": "Votre build Path of Exile 2 : le prochain passif notable à prendre et combien vous en avez pris." }
+  ]
+}

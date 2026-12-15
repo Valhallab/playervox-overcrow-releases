@@ -1,0 +1,32 @@
+{
+  "scenarioVersion": 1,
+  "name": "build",
+  "description": "A build of two notable passives: none taken, then the first, then the builds folder gone. Each gameEvents step says what Path of Exile 2's files tell, in the words of gameEvents.poe2.subscribe (https://overcrow.playervox.com/docs/en/game-events/).",
+  "steps": [
+    { "expect": { "state": "running", "text": ["No build saved yet"] } },
+    { "gameEvents": { "poe2": {
+      "info": {
+        "builds": { "list": [{ "id": "0123456789abcdef0123456789abcdef", "name": "Nova Strike" }] },
+        "build": {
+          "id": "0123456789abcdef0123456789abcdef",
+          "name": "Nova Strike",
+          "tree": "ready",
+          "points": 2,
+          "steps": [
+            { "passive": { "id": "nova12", "name": "Starfall Edge", "kind": "notable", "frame": {} }, "path": [] },
+            { "passive": { "id": "aurora7", "name": "Aurora Ward", "kind": "notable", "frame": {} }, "path": [] }
+          ]
+        }
+      }
+    } } },
+    { "expect": { "text": ["Nova Strike", "Next: Starfall Edge", "0 of 2 taken"] } },
+    { "gameEvents": { "poe2": {
+      "info": { "taken": { "passives": [{ "id": "nova12", "allocations": 1 }] } }
+    } } },
+    { "expect": { "text": ["Next: Aurora Ward", "1 of 2 taken"] } },
+    { "gameEvents": { "poe2": {
+      "features": { "builds": "absent" }
+    } } },
+    { "expect": { "text": ["No Path of Exile 2 builds on this computer"], "fault": "none" } }
+  ]
+}

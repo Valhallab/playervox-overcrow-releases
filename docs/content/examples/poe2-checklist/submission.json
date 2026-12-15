@@ -1,0 +1,17 @@
+{
+  "releaseNotes": {
+    "en": "First version: the next notable passive of your Path of Exile 2 build.",
+    "fr": "Première version : le prochain passif notable de votre build Path of Exile 2."
+  },
+  "justifications": [
+    {
+      "permission": "gameEvent:poe2.builds",
+      "text": "Shows the first build of the game's builds folder and opens that folder on a click."
+    },
+    {
+      "permission": "gameEvent:poe2.passives",
+      "text": "Counts the build's passives already taken."
+    }
+  ],
+  "reviewMessage": "Test with any build saved in Path of Exile 2's build planner; the widget has no network and stores nothing."
+}

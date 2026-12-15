@@ -23,7 +23,8 @@ English comes first: it is the default, shown when a player's language has
 no description. **Add a language** adds another one, 16 languages at most.
 The widget's name comes from its manifest (`name.en`, `name.fr`): to change
 it, change the manifest and submit a version. The languages of the widget's
-own interface come from its `locales/` files.
+own interface come from its `locales/` files: English and French with
+them, English alone for a widget without.
 
 ## Description
 

@@ -236,6 +236,19 @@ see [limit constants](sdk.md#limit-constants).
 | `MAX_WARFRAME_RELIC_ITEMS` | 6 | Items of a relic. |
 | `MAX_WARFRAME_CIRCUIT_REWARDS` | 4 | Items the Circuit's tiers give for one choice of the week. |
 | `MAX_WARFRAME_OBJECTIVE_BYTES` | 512 bytes | A Nightwave challenge's objective, one line. |
+| `MAX_POE2_BUILDS` | 64 | Path of Exile 2 builds listed, by name; `more` counts the others. |
+| `MAX_POE2_PASSIVES` | 512 | Distinct passives of a Path of Exile 2 build. |
+| `MAX_POE2_GEMS` | 32 | Skill gems of a Path of Exile 2 build. |
+| `MAX_POE2_SUPPORTS` | 12 | Support gems of one skill gem. |
+| `MAX_POE2_SLOTS` | 64 | Item slots of a Path of Exile 2 build. |
+| `MAX_POE2_TAKEN` | 2048 | Passives taken listed; `more` counts the others. |
+| `MAX_POE2_TEXT_BYTES` | 128 bytes | A name in a Path of Exile 2 build: the build's, a passive's, a gem's, a unique item's, one line. |
+| `MAX_POE2_STATS` | 8 | Effect lines of one passive. |
+| `MAX_POE2_STAT_BYTES` | 256 bytes | One effect line of a passive. |
+| `MAX_POE2_NOTE_BYTES` | 2 KiB | The text of one note of a build's author. |
+| `MAX_POE2_NOTE_LINES` | 32 | Lines of one note. |
+| `MAX_POE2_NOTE_SEGMENTS` | 64 | Segments of one note, all its lines together. |
+| `MAX_POE2_PAGE_SITE_BYTES` | 64 bytes | The site of a Path of Exile 2 build's page, a host name; a build whose page has a longer one has no page. |
 
 ### Notes, reviews and chat
 

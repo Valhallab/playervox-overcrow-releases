@@ -918,4 +918,214 @@ Le monde de Warframe du jour et de la semaine. `{ updatedAt, sortie, archonHunt,
 | `nightwave` | `{ endsAt, challenges }` ou `null` | La saison en cours des Ondes Nocturnes, quand le world state la donne. |
 | `nightwave.endsAt` | entier | Quand la saison se termine. |
 | `nightwave.challenges` | liste de `{ id, name, kind, standing, endsAt, progressed, completed, description }` | Les défis en cours, ceux du jour d’abord, au plus 16. |
+
+### `Poe2Events`
+
+Les builds et les passifs pris de Path of Exile 2, pour les fonctionnalités que le widget liste. Lus que le jeu tourne ou non. `{ playing, features, info }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `playing` | booléen | Si Path of Exile 2 est le jeu actif dans PlayerVox OverCrow ; toujours `false` pour le client autonome, qu’il ne reconnaît pas : ne faites jamais dépendre ce que le widget montre de ce membre. |
+| `features` | `Poe2Features` | Le statut de chaque fonctionnalité. |
+| `info` | `Poe2Info` | L’état de chaque fonctionnalité que le widget suit. |
+
+### `Poe2Features`
+
+Le statut de chaque fonctionnalité Path of Exile 2 : `absent` tant que le jeu, son dossier des builds ou son journal n’est pas trouvé sur ce PC (le jeu crée le dossier des builds à son premier lancement : `openBuildsFolder` échoue alors avec `unavailable`), `unavailable` quand il est trouvé mais illisible. `{ builds, passives }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `builds` | `available` \| `unavailable` \| `absent` \| `undeclared` | `available`, `unavailable`, `absent` ou `undeclared`. |
+| `passives` | `available` \| `unavailable` \| `absent` \| `undeclared` | `available`, `unavailable`, `absent` ou `undeclared`. |
+
+### `Poe2Info`
+
+L’état de chaque fonctionnalité Path of Exile 2 que le widget suit, `null` pour les autres et tant que rien n’est connu. `{ builds, build, taken }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `builds` | `Poe2Builds` ou `null` | Les builds du dossier des builds (`poe2.builds`). |
+| `build` | `Poe2Build` ou `null` | Le build que l’abonnement nomme avec `build`, ou le premier de la liste quand il n’en nomme aucun ou un qui n’est plus là ; `null` sans aucun build (`poe2.builds`). |
+| `taken` | `Poe2Taken` ou `null` | Les passifs pris (`poe2.passives`). |
+
+### `Poe2Builds`
+
+Les builds du dossier des builds du jeu. `{ list, more, unreadable }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `list` | liste de `Poe2BuildSummary` | Les builds, par nom, au plus 64. |
+| `more` | entier | Les builds laissés hors de `list`. |
+| `unreadable` | entier | Les fichiers de build que PlayerVox OverCrow n’a pas pu lire. |
+
+### `Poe2BuildSummary`
+
+Un build de la liste. `{ id, name, author, ascendancy, updatedAt }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `id` | texte | ID opaque du build, stable tant que son fichier garde son nom ; donnez-le à `gameEvents.poe2.subscribe` pour le montrer. |
+| `name` | texte | Son nom, tel que l’auteur l’a écrit ; vide quand le fichier n’en a pas. |
+| `author` | texte ou `null` | Son auteur. |
+| `ascendancy` | `Poe2Ascendancy` ou `null` | Son ascendance, `null` quand le fichier n’en nomme aucune que l’arbre des passifs connaît. |
+| `updatedAt` | entier | La dernière modification de son fichier, en millisecondes Unix. |
+
+### `Poe2Ascendancy`
+
+L’ascendance d’un build. `{ id, name, class, portrait, portraitPending }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `id` | texte | L’ID du jeu (`Warrior1`). |
+| `name` | texte | Son nom (`Titan`) ; celui de la classe pour une ascendance que l’arbre des passifs ne nomme pas. |
+| `class` | texte | Sa classe (`Warrior`). |
+| `portrait` | identifiant `asset:` ou `null` | Poignée `asset:` du visage du personnage, tirée de l’arbre des passifs officiel, en carré de 96 px ; l’image de la classe quand l’arbre n’en a pas pour l’ascendance ; `null` tant que PlayerVox OverCrow n’en a pas. |
+| `portraitPending` | booléen | `true` pendant que PlayerVox OverCrow obtient le portrait. |
+
+### `Poe2Build`
+
+Un build prêt à afficher. `{ id, name, author, ascendancy, updatedAt, pageSite, description, tree, points, unknown, truncated, steps, gems, slots }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `id` | texte | ID opaque du build, stable tant que son fichier garde son nom ; donnez-le à `gameEvents.poe2.subscribe` pour le montrer. |
+| `name` | texte | Son nom, tel que l’auteur l’a écrit ; vide quand le fichier n’en a pas. |
+| `author` | texte ou `null` | Son auteur. |
+| `ascendancy` | `Poe2Ascendancy` ou `null` | Son ascendance, `null` quand le fichier n’en nomme aucune que l’arbre des passifs connaît. |
+| `updatedAt` | entier | La dernière modification de son fichier, en millisecondes Unix. |
+| `pageSite` | texte ou `null` | Le site de la page du build, un nom d’hôte (`builds.example`) d’au plus 64 octets, pour `gameEvents.poe2.openBuildPage` ; `null` quand le fichier n’indique aucune page que PlayerVox OverCrow ouvre. Montrez-le en entier là où l’utilisateur clique : c’est là que le clic mène. Jamais l’adresse de la page. |
+| `description` | `Poe2Note` ou `null` | La description du build. |
+| `tree` | `ready` \| `pending` \| `unavailable` | `ready` avec l’arbre des passifs officiel, `pending` pendant que PlayerVox OverCrow l’obtient, `unavailable` quand il ne le peut pas : `steps` est alors vide, le reste est là. |
+| `points` | entier | Les passifs distincts du build que l’arbre des passifs connaît. |
+| `unknown` | entier | Les passifs du build que l’arbre des passifs n’a plus (un vieux build), laissés hors de `steps`. |
+| `truncated` | booléen | `true` quand une borne a laissé quelque chose du fichier de côté. |
+| `steps` | liste de `Poe2Step` | Les passifs dans l’ordre où les prendre : chaque passif nommé dans l’ordre du fichier, avec les petits passifs sur le chemin. |
+| `gems` | liste de `Poe2Gem` | Les gemmes de compétence, dans l’ordre du fichier, au plus 32. |
+| `slots` | liste de `Poe2Slot` | Les conseils d’objets, dans l’ordre du fichier, au plus 64. |
+
+### `Poe2Step`
+
+Une étape d’un build. `{ passive, path }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `passive` | `Poe2Passive` ou `null` | Le passif nommé de l’étape : notable, clé de voûte, châsse de joyau ou notable d’ascendance ; `null` pour la dernière étape, les petits passifs restants. |
+| `path` | liste de `Poe2Passive` | Les petits passifs à prendre avant lui, dans l’ordre. |
+
+### `Poe2Passive`
+
+Un passif d’un build. `{ id, name, kind, stats, note, levels, weaponSet, icon, frame }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `id` | texte | Son ID dans l’arbre des passifs (`strength89`), comme dans `Poe2Taken`. |
+| `name` | texte | Son nom dans l’arbre des passifs. |
+| `kind` | `small` \| `attribute` \| `notable` \| `keystone` \| `jewel` \| `ascendancy_small` \| `ascendancy_notable` | Ce qu’il est. |
+| `stats` | liste de textes | Ses effets, un par ligne, sans le balisage du jeu, au plus 8. |
+| `note` | `Poe2Note` ou `null` | La note de l’auteur. |
+| `levels` | `Poe2Levels` ou `null` | Les niveaux où l’auteur le prend. |
+| `weaponSet` | entier ou `null` | Le jeu d’armes pour lequel il est pris, de 0 à 2, comme le dit le fichier. |
+| `icon` | identifiant `asset:` ou `null` | Poignée `asset:` de son image, tirée de l’arbre des passifs officiel, à sa taille (34, 49 ou 68 px) ; `null` pour une châsse de joyau et tant que PlayerVox OverCrow n’en a pas. |
+| `frame` | `Poe2Frame` | Les cadres du jeu pour son type. |
+
+### `Poe2Frame`
+
+Les cadres d’un passif, tirés de l’arbre des passifs officiel, à leur taille, l’icône centrée dessus ; chacun `null` tant que PlayerVox OverCrow n’en a pas. `{ allocated, canAllocate, unallocated }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `allocated` | identifiant `asset:` ou `null` | Poignée `asset:` du cadre d’un passif pris. |
+| `canAllocate` | identifiant `asset:` ou `null` | D’un passif qui peut être pris ensuite. |
+| `unallocated` | identifiant `asset:` ou `null` | D’un passif non pris. |
+
+### `Poe2Gem`
+
+Une gemme de compétence d’un build. `{ id, name, hint, icon, iconPending, levels, note, supports }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `id` | texte | L’ID d’objet du jeu. |
+| `name` | texte ou `null` | Son nom, tiré des fichiers du jeu (export de RePoE) ; `null` quand l’export ne l’a pas. |
+| `hint` | texte | Des mots lus dans son ID (`SupportGemFastForward` donne `Fast Forward`) : jamais son vrai nom, seulement un indice pour une gemme sans `name`. |
+| `icon` | identifiant `asset:` ou `null` | Poignée `asset:` de son image, tirée des fichiers du jeu (export de RePoE), en carré de 64 px ; `null` tant que PlayerVox OverCrow n’en a pas, ou quand le jeu n’a pas d’image pour elle. |
+| `iconPending` | booléen | `true` pendant que PlayerVox OverCrow obtient l’image. |
+| `levels` | `Poe2Levels` ou `null` | Les niveaux où l’auteur l’utilise. |
+| `note` | `Poe2Note` ou `null` | La note de l’auteur. |
+| `supports` | liste de `Poe2Support` | Ses gemmes de soutien, au plus 12. |
+
+### `Poe2Support`
+
+Une gemme de soutien d’une gemme de compétence. `{ id, name, hint, icon, iconPending, levels, note }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `id` | texte | L’ID d’objet du jeu. |
+| `name` | texte ou `null` | Son nom, tiré des fichiers du jeu (export de RePoE) ; `null` quand l’export ne l’a pas. |
+| `hint` | texte | Des mots lus dans son ID (`SupportGemFastForward` donne `Fast Forward`) : jamais son vrai nom, seulement un indice pour une gemme sans `name`. |
+| `icon` | identifiant `asset:` ou `null` | Poignée `asset:` de son image, tirée des fichiers du jeu (export de RePoE), en carré de 64 px ; `null` tant que PlayerVox OverCrow n’en a pas, ou quand le jeu n’a pas d’image pour elle. |
+| `iconPending` | booléen | `true` pendant que PlayerVox OverCrow obtient l’image. |
+| `levels` | `Poe2Levels` ou `null` | Les niveaux où l’auteur l’utilise. |
+| `note` | `Poe2Note` ou `null` | La note de l’auteur. |
+
+### `Poe2Slot`
+
+Un conseil d’objet d’un build. `{ slot, index, x, y, levels, unique, note }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `slot` | `weapon` \| `offhand` \| `helmet` \| `body` \| `gloves` \| `boots` \| `amulet` \| `ring` \| `belt` \| `flask` \| `charm` \| `other` | L’emplacement d’inventaire. |
+| `index` | entier | Son numéro tel que le jeu le compte : 2 pour l’arme du second jeu d’armes ou le second anneau. |
+| `x` | entier | Sa colonne, comme le dit le fichier (flacons, charmes). |
+| `y` | entier | Sa ligne. |
+| `levels` | `Poe2Levels` ou `null` | Les niveaux auxquels le conseil s’applique. |
+| `unique` | texte ou `null` | L’objet unique que l’auteur suggère, par son nom. |
+| `note` | `Poe2Note` ou `null` | La note de l’auteur. |
+
+### `Poe2Levels`
+
+Une plage de niveaux du personnage. `{ min, max }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `min` | entier | À partir de ce niveau. |
+| `max` | entier | Jusqu’à ce niveau ; 100 quand le fichier ne donne que le premier. |
+
+### `Poe2Note`
+
+Une note de l’auteur d’un build, le balisage du jeu devenu des segments. `{ lines, truncated }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `lines` | liste de listes de `Poe2Segment` | Ses lignes, chacune une liste de segments, au plus 32 et 64 en tout. |
+| `truncated` | booléen | `true` quand une borne l’a coupée. |
+
+### `Poe2Segment`
+
+Un morceau de texte d’un seul style. `{ text, colour, bold, italic }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `text` | texte | Son texte. |
+| `colour` | `red` \| `orange` \| `yellow` \| `green` \| `blue` \| `indigo` \| `violet` \| `black` \| `white` \| `grey` \| `bronze` \| `silver` \| `gold` \| `unique` ou `Poe2Rgb` ou `null` | Une couleur du balisage du jeu, par son nom, ou la couleur exacte d’un `rgb(…)` ; `null` pour la couleur du texte. |
+| `bold` | booléen | Gras. |
+| `italic` | booléen | Italique. |
+
+### `Poe2Rgb`
+
+Une couleur exacte. `{ r, g, b }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `r` | entier | Rouge, de 0 à 255. |
+| `g` | entier | Vert, de 0 à 255. |
+| `b` | entier | Bleu, de 0 à 255. |
+
+### `Poe2Taken`
+
+Les passifs pris, d’après tout le journal du jeu : le journal ne nomme pas le personnage, donc tous les personnages du PC sont mêlés. Un widget les compare au build qu’il montre et garde les corrections du joueur dans son stockage. `{ passives, more }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `passives` | liste de `{ id, allocations }` | Les passifs pris plus de fois que remboursés, par ID, au plus 2048. |
+| `more` | entier | Les passifs pris laissés hors de `passives`. |
 <!-- /generated:result-shapes -->

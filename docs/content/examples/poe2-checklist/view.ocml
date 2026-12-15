@@ -1,0 +1,15 @@
+<!-- A Path of Exile 2 build: its name, the next notable passive to take
+     and how many are taken, and a button that opens the builds folder. -->
+<box class="build">
+  <if test={state.status === "ready"}>
+    <text class="name">{state.name}</text>
+    <text>{nextText(state.next)}</text>
+    <text class="muted">{t("taken", { taken: state.taken, total: state.total })}</text>
+  </if>
+  <else>
+    <text class="muted">{t(state.status)}</text>
+  </else>
+  <button class="folder" label={t("open-folder")} on:activate={openFolder}>
+    <icon name="folder-open"/>
+  </button>
+</box>
