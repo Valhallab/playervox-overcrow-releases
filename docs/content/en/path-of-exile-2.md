@@ -201,9 +201,10 @@ was taken again.
 
 ### Open the builds folder
 
-`gameEvents.poe2.openBuildsFolder()`, called while handling a click, has
-PlayerVox OverCrow open the game's builds folder in the file manager, so
-the player can add or share a build. It needs `poe2.builds`. It fails with
+`gameEvents.poe2.openBuildsFolder()`, called while handling a click (an
+`activate` event: no other user action opens the folder), has PlayerVox
+OverCrow open the game's builds folder in the file manager, so the player
+can add or share a build. It needs `poe2.builds`. It fails with
 `unavailable` while the folder is not there, and with `busy` while it or a
 build's page opens, or while PlayerVox OverCrow asks the user about a
 `links.open` page. The widget never learns where the folder is.

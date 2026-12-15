@@ -312,7 +312,7 @@ pub const SERVICES: &[Service] = &[
         "gameEvents.poe2.openBuildsFolder",
         Requirement::Permission("gameEvents"),
         NONE,
-        "`null` once PlayerVox OverCrow handed the game's builds folder to the file manager; `permission_denied` when `gameEvents` does not list `poe2.builds`; `unavailable` while the folder is not there (`features.builds` is `absent` until the game's first launch) or no file manager could open it; `busy` while it or a build's page opens, or a `links.open` confirmation is open. The widget never learns where the folder is",
+        "`null` once PlayerVox OverCrow handed the game's builds folder to the file manager; `gesture_required` unless the call handles an `activate` event, the only user action that opens the folder; `permission_denied` when `gameEvents` does not list `poe2.builds`; `unavailable` while the folder is not there (`features.builds` is `absent` until the game's first launch) or no file manager could open it; `busy` while it or a build's page opens, or a `links.open` confirmation is open. The widget never learns where the folder is",
         Status::Fixed,
     ))
     .returning(Shape::Null),

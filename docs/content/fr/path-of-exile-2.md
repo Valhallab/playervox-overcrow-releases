@@ -210,8 +210,10 @@ passif a été repris.
 ### Ouvrir le dossier des builds
 
 `gameEvents.poe2.openBuildsFolder()`, appelé pendant le traitement d’un
-clic, fait ouvrir par PlayerVox OverCrow le dossier des builds du jeu dans
-le gestionnaire de fichiers, pour que le joueur ajoute ou partage un build.
+clic (un événement `activate` : aucune autre action de l’utilisateur
+n’ouvre le dossier), fait ouvrir par PlayerVox OverCrow le dossier des
+builds du jeu dans le gestionnaire de fichiers, pour que le joueur ajoute
+ou partage un build.
 Il exige `poe2.builds`. Il échoue avec `unavailable` tant que le dossier
 n’est pas là, et avec `busy` pendant que le dossier ou la page d’un build
 s’ouvre, ou pendant que PlayerVox OverCrow interroge l’utilisateur sur une

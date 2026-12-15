@@ -128,7 +128,7 @@ mise à jour.
 - **Exige** : permission `gameEvents`
 - **Quand l’appeler** : Seulement pendant une action de l’utilisateur
 - **Paramètres** : aucune
-- **Résultat** : `null` une fois que PlayerVox OverCrow a remis le dossier des builds du jeu au gestionnaire de fichiers ; `permission_denied` quand `gameEvents` ne liste pas `poe2.builds` ; `unavailable` tant que le dossier n’est pas là (`features.builds` vaut `absent` jusqu’au premier lancement du jeu) ou qu’aucun gestionnaire de fichiers n’a pu l’ouvrir ; `busy` pendant que le dossier ou la page d’un build s’ouvre, ou qu’une confirmation de `links.open` est ouverte. Le widget ne sait jamais où est le dossier
+- **Résultat** : `null` une fois que PlayerVox OverCrow a remis le dossier des builds du jeu au gestionnaire de fichiers ; `gesture_required` sauf si l’appel traite un événement `activate`, la seule action de l’utilisateur qui ouvre le dossier ; `permission_denied` quand `gameEvents` ne liste pas `poe2.builds` ; `unavailable` tant que le dossier n’est pas là (`features.builds` vaut `absent` jusqu’au premier lancement du jeu) ou qu’aucun gestionnaire de fichiers n’a pu l’ouvrir ; `busy` pendant que le dossier ou la page d’un build s’ouvre, ou qu’une confirmation de `links.open` est ouverte. Le widget ne sait jamais où est le dossier
 - **Forme** : `null`
 
 ### `gameEvents.poe2.openBuildPage`

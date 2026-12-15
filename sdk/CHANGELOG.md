@@ -19,9 +19,9 @@ Path of Exile 2's builds and the passives taken:
   (RePoE's export), the item slots, the author's notes as styled
   segments), and the passives taken
   from the game's log. The `Poe2Events` type and the shapes it uses.
-- `gameEvents.poe2.openBuildsFolder()`: on a gesture, PlayerVox OverCrow
+- `gameEvents.poe2.openBuildsFolder()`: on a click, PlayerVox OverCrow
   opens the game's builds folder; the widget never learns where it is.
-- `gameEvents.poe2.openBuildPage({ build, site })`: on a gesture,
+- `gameEvents.poe2.openBuildPage({ build, site })`: on a click,
   PlayerVox OverCrow opens the web page a build's file names in the
   user's browser. The build shown has `pageSite`, the site of that page to
   show where the user clicks, or `null`; the widget never learns the
