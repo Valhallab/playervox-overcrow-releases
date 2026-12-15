@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "com.example.weather",
+  "version": "2.3.0-beta.1",
+  "name": {
+    "en": "Minimal",
+    "fr": "Minimal"
+  },
+  "sizing": {
+    "fit": "height",
+    "defaultMode": "manual",
+    "preferred": {
+      "width": 280,
+      "height": 160
+    },
+    "min": {
+      "width": 200,
+      "height": 80
+    },
+    "max": {
+      "width": 640,
+      "height": 640
+    }
+  },
+  "vm": {
+    "heapMiB": 32
+  },
+  "permissions": {
+    "storage": true,
+    "gameEvents": [
+      "poe2.builds",
+      "poe2.passives"
+    ]
+  }
+}

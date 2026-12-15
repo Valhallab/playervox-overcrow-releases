@@ -1263,6 +1263,80 @@ pub const MAX_WARFRAME_EARNED: Limit = fixed(
     Unit::Count,
     "Rotations a mission earned listed, the latest; its totals count them all.",
 );
+pub const MAX_POE2_BUILDS: Limit = fixed(
+    "MAX_POE2_BUILDS",
+    64,
+    Unit::Count,
+    "Path of Exile 2 builds listed, by name; `more` counts the others.",
+);
+pub const MAX_POE2_PASSIVES: Limit = fixed(
+    "MAX_POE2_PASSIVES",
+    512,
+    Unit::Count,
+    "Distinct passives of a Path of Exile 2 build.",
+);
+pub const MAX_POE2_GEMS: Limit = fixed(
+    "MAX_POE2_GEMS",
+    32,
+    Unit::Count,
+    "Skill gems of a Path of Exile 2 build.",
+);
+pub const MAX_POE2_SUPPORTS: Limit = fixed(
+    "MAX_POE2_SUPPORTS",
+    12,
+    Unit::Count,
+    "Support gems of one skill gem.",
+);
+pub const MAX_POE2_SLOTS: Limit = fixed(
+    "MAX_POE2_SLOTS",
+    64,
+    Unit::Count,
+    "Item slots of a Path of Exile 2 build.",
+);
+pub const MAX_POE2_TAKEN: Limit = fixed(
+    "MAX_POE2_TAKEN",
+    2048,
+    Unit::Count,
+    "Passives taken listed; `more` counts the others.",
+);
+pub const MAX_POE2_TEXT_BYTES: Limit = fixed(
+    "MAX_POE2_TEXT_BYTES",
+    128,
+    Unit::Bytes,
+    "A name in a Path of Exile 2 build: the build's, a passive's, a gem's, a unique item's, one line.",
+);
+pub const MAX_POE2_STATS: Limit = fixed(
+    "MAX_POE2_STATS",
+    8,
+    Unit::Count,
+    "Effect lines of one passive.",
+);
+pub const MAX_POE2_STAT_BYTES: Limit = fixed(
+    "MAX_POE2_STAT_BYTES",
+    256,
+    Unit::Bytes,
+    "One effect line of a passive.",
+);
+pub const MAX_POE2_NOTE_BYTES: Limit = fixed(
+    "MAX_POE2_NOTE_BYTES",
+    2048,
+    Unit::Bytes,
+    "The text of one note of a build's author.",
+);
+pub const MAX_POE2_NOTE_LINES: Limit =
+    fixed("MAX_POE2_NOTE_LINES", 32, Unit::Count, "Lines of one note.");
+pub const MAX_POE2_NOTE_SEGMENTS: Limit = fixed(
+    "MAX_POE2_NOTE_SEGMENTS",
+    64,
+    Unit::Count,
+    "Segments of one note, all its lines together.",
+);
+pub const MAX_POE2_PAGE_SITE_BYTES: Limit = fixed(
+    "MAX_POE2_PAGE_SITE_BYTES",
+    64,
+    Unit::Bytes,
+    "The site of a Path of Exile 2 build's page, a host name; a build whose page has a longer one has no page.",
+);
 
 // Write intents: the current built-in limits, confirmed by the P0.6 audit.
 pub const MAX_NOTES: Limit = fixed(
@@ -1590,6 +1664,19 @@ pub const ALL: &[&Limit] = &[
     &MAX_WARFRAME_RELIC_ITEMS,
     &MAX_WARFRAME_CIRCUIT_REWARDS,
     &MAX_WARFRAME_OBJECTIVE_BYTES,
+    &MAX_POE2_BUILDS,
+    &MAX_POE2_PASSIVES,
+    &MAX_POE2_GEMS,
+    &MAX_POE2_SUPPORTS,
+    &MAX_POE2_SLOTS,
+    &MAX_POE2_TAKEN,
+    &MAX_POE2_TEXT_BYTES,
+    &MAX_POE2_STATS,
+    &MAX_POE2_STAT_BYTES,
+    &MAX_POE2_NOTE_BYTES,
+    &MAX_POE2_NOTE_LINES,
+    &MAX_POE2_NOTE_SEGMENTS,
+    &MAX_POE2_PAGE_SITE_BYTES,
     &MAX_NOTES,
     &MAX_NOTE_TITLE_BYTES,
     &MAX_NOTE_BODY_BYTES,

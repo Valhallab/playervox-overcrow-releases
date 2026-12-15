@@ -1,8 +1,9 @@
 //! Game events in a scenario: the fake host of a game's service
-//! (`gameEvents.warframe.subscribe`). A `gameEvents` step names one game
-//! and says what changes, in the words of the service: `playing`,
-//! `session`, a feature's status, `info` members merged into the current
-//! state, words of the glossary, and one event. The fake host keeps the whole value, completes
+//! (`gameEvents.warframe.subscribe`, `gameEvents.poe2.subscribe`). A
+//! `gameEvents` step names one game and says what changes, in the words of
+//! the service: `playing`, `session`, a feature's status, `info` members
+//! merged into the current state, words of the glossary, and one event,
+//! each only for a game whose service has it. The fake host keeps the whole value, completes
 //! what the step leaves out (an absent nullable member is `null`, a list
 //! `[]`, a count `0`, a time the step's time), numbers the event, and
 //! publishes the value once it has the service's shape. Where the game
@@ -11,7 +12,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use overcrow_widget_schema::game_events::{GAME_EVENT_FEATURES, warframe};
+use overcrow_widget_schema::game_events::{GAME_EVENT_FEATURES, poe2, warframe};
 use overcrow_widget_schema::limits::SERVICE_EVENT_WINDOW;
 use overcrow_widget_schema::results::{self, Member, Shape};
 use serde::{Deserialize, Serialize};
@@ -37,7 +38,8 @@ pub struct GameStep {
         skip_serializing_if = "Option::is_none"
     )]
     pub session: Option<Value>,
-    /// Feature name → `available`, `unavailable` or `undeclared`.
+    /// Feature name → one of the game's statuses (`available`,
+    /// `unavailable`, `undeclared`…).
     #[serde(default, skip_serializing_if = "Map::is_empty")]
     pub features: Map<String, Value>,
     /// Members of `info`, merged into the current ones: an object member
@@ -70,6 +72,18 @@ fn game_of_service(service: &str) -> Option<&str> {
         .strip_prefix("gameEvents.")
         .and_then(|name| name.strip_suffix(".subscribe"))
         .filter(|game| game_service(game).is_some())
+}
+
+/// The feature an `info` member of `game` belongs to: the member of the
+/// feature's name, or the game's own mapping.
+fn feature_of_info(game: &str, member: &str) -> Option<&'static str> {
+    match game {
+        "poe2" => poe2::feature_of_info(member),
+        _ => GAME_EVENT_FEATURES
+            .iter()
+            .find(|declared| declared.game == game && declared.feature == member)
+            .map(|declared| declared.feature),
+    }
 }
 
 /// The feature an event type of `game` belongs to.
@@ -169,6 +183,9 @@ impl GameEvents {
         Ok((service, value))
     }
 
+    /// The first value of a game's service, member by member of its shape:
+    /// playing, each feature `available` or `undeclared`, nothing known, no
+    /// event, Warframe's glossary in English.
     fn default_value(&self, game: &str, service: &str) -> Value {
         let features: Map<String, Value> = members(service, "features")
             .iter()
@@ -184,14 +201,19 @@ impl GameEvents {
             .iter()
             .map(|member| (member.name.to_owned(), Value::Null))
             .collect();
-        json!({
-            "playing": true,
-            "session": null,
-            "glossary": warframe::english_glossary(),
-            "features": features,
-            "info": info,
-            "events": []
-        })
+        let mut value = Map::new();
+        for member in top_members(service) {
+            let first = match member.name {
+                "playing" => Value::Bool(true),
+                "glossary" if game == "warframe" => warframe::english_glossary(),
+                "features" => Value::Object(features.clone()),
+                "info" => Value::Object(info.clone()),
+                "events" => Value::Array(Vec::new()),
+                _ => Value::Null,
+            };
+            value.insert(member.name.to_owned(), first);
+        }
+        Value::Object(value)
     }
 }
 
@@ -240,12 +262,17 @@ pub(crate) fn one_game<'a>(
     }
 }
 
+/// The members of the service's value.
+fn top_members(service: &str) -> &'static [Member] {
+    match service_returns(service).map(resolve) {
+        Some(Shape::Record(top)) => top,
+        _ => &[],
+    }
+}
+
 /// The members of the record `member` of the service's value.
 fn members(service: &str, member: &str) -> &'static [Member] {
-    let Some(Shape::Record(top)) = service_returns(service).map(resolve) else {
-        return &[];
-    };
-    match top
+    match top_members(service)
         .iter()
         .find(|item| item.name == member)
         .map(|item| resolve(item.shape))
@@ -271,6 +298,20 @@ fn change_game(
     change: &GameStep,
     now_ms: u64,
 ) -> Result<Game, ScenarioError> {
+    // A step names only what the game's service has.
+    for (name, given) in [
+        ("session", change.session.is_some()),
+        ("glossary", !change.glossary.is_empty()),
+        ("event", change.event.is_some()),
+    ] {
+        let member = if name == "event" { "events" } else { name };
+        if given && !top_members(service).iter().any(|item| item.name == member) {
+            return Err(ScenarioError::new(
+                format!("{here}.{name}"),
+                format!("`{service}` has no `{member}`"),
+            ));
+        }
+    }
     let Some(object) = state.value.as_object_mut() else {
         return Err(ScenarioError::new(
             here,
@@ -300,10 +341,15 @@ fn change_game(
             return Err(ScenarioError::new(path, "no such feature"));
         };
         if !member.shape.matches(status) {
-            return Err(ScenarioError::new(
-                path,
-                "`available`, `unavailable` or `undeclared`",
-            ));
+            let statuses = match member.shape {
+                Shape::Keyword(words) => words
+                    .iter()
+                    .map(|word| format!("`{word}`"))
+                    .collect::<Vec<_>>()
+                    .join(", "),
+                _ => String::from("a status"),
+            };
+            return Err(ScenarioError::new(path, format!("one of {statuses}")));
         }
         object["features"][feature] = status.clone();
     }
@@ -630,8 +676,10 @@ pub(crate) fn touched_features(path: &str, step: &GameEventsStep) -> Vec<(String
             .any(|declared| declared.game == game && declared.feature == feature)
     };
     let mut touched = Vec::new();
-    for key in change.info.keys().filter(|key| known(key)) {
-        touched.push((format!("{here}.info.{key}"), format!("{game}.{key}")));
+    for key in change.info.keys() {
+        if let Some(feature) = feature_of_info(game, key) {
+            touched.push((format!("{here}.info.{key}"), format!("{game}.{feature}")));
+        }
     }
     // A mission's rewards belong to their own feature.
     if game == "warframe"

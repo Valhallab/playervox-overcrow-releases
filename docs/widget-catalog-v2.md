@@ -266,7 +266,8 @@ safe, and refuse what an application cannot safely ignore.
    features in `KNOWN_FEATURES` (`account-key`, `account-oauth`,
    `service-steam`, `service-twitch`, `network-file-param`, `menu-closes`,
    `twitch-events`, `open-links`, `steam-events`, `active-game`,
-   `steam-local-achievements`, `game-events-warframe`),
+   `steam-local-achievements`, `game-events-warframe`, `game-events-poe2`,
+   `user-accent`, `user-accent-roles`),
    and `Manifest::features` says which ones a manifest needs; a reader
    announces those it implements and skips an entry that names any other.
    Producers name features `[a-z][a-z0-9-]*`. A producer puts `requires` on

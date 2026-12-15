@@ -78,6 +78,64 @@ const HOST_CLOCK: &str = "Host monotonic clock in ms at which `elapsedMs` was me
 const OFFSET: &str = "UTC offset in minutes to show the timestamp with.";
 const FEATURE_STATUS: Shape = Shape::Keyword(crate::game_events::FEATURE_STATUSES);
 const FEATURE_STATUS_SUMMARY: &str = "`available`, `unavailable` or `undeclared`.";
+const POE2_STATUS: Shape = Shape::Keyword(crate::game_events::poe2::FEATURE_STATUSES);
+const POE2_STATUS_SUMMARY: &str = "`available`, `unavailable`, `absent` or `undeclared`.";
+const POE2_SUMMARY: [Member; 5] = [
+    member(
+        "id",
+        Shape::Text,
+        "Opaque ID of the build, stable while its file keeps its name; give it to `gameEvents.poe2.subscribe` to show it.",
+    ),
+    member(
+        "name",
+        Shape::Text,
+        "Its name, as the author wrote it; empty when the file has none.",
+    ),
+    member("author", NULLABLE_TEXT, "Its author."),
+    member(
+        "ascendancy",
+        Shape::Nullable(&Shape::Named("Poe2Ascendancy")),
+        "Its ascendancy, `null` when the file names none the passive tree knows.",
+    ),
+    member(
+        "updatedAt",
+        Shape::Integer,
+        "When its file last changed, in Unix milliseconds.",
+    ),
+];
+const POE2_GEM: [Member; 7] = [
+    member("id", Shape::Text, "The game's item ID."),
+    member(
+        "name",
+        NULLABLE_TEXT,
+        "Its name, from the game's files (RePoE's export); `null` when the export does not have it.",
+    ),
+    member(
+        "hint",
+        Shape::Text,
+        "Words read from its ID (`SupportGemFastForward` gives `Fast Forward`): never its real name, only a hint for a gem without `name`.",
+    ),
+    member(
+        "icon",
+        Shape::Nullable(&Shape::Asset),
+        "`asset:` handle of its image from the game's files (RePoE's export), 64 px square; `null` while PlayerVox OverCrow has none, or when the game has no image for it.",
+    ),
+    member(
+        "iconPending",
+        Shape::Bool,
+        "`true` while PlayerVox OverCrow gets the image.",
+    ),
+    member(
+        "levels",
+        Shape::Nullable(&Shape::Named("Poe2Levels")),
+        "The levels the author uses it at.",
+    ),
+    member(
+        "note",
+        Shape::Nullable(&Shape::Named("Poe2Note")),
+        "The author's note.",
+    ),
+];
 const SEQ: Member = member(
     "seq",
     Shape::Integer,
@@ -1749,6 +1807,374 @@ pub const SHAPES: &[NamedShape] = &[
             ),
         ]),
         "Warframe's world of the day and the week.",
+    ),
+    named(
+        "Poe2Events",
+        Shape::Record(&[
+            member(
+                "playing",
+                Shape::Bool,
+                "Whether Path of Exile 2 is the active game in PlayerVox OverCrow; always `false` for the standalone client, which it does not recognise: never make what the widget shows depend on it.",
+            ),
+            member(
+                "features",
+                Shape::Named("Poe2Features"),
+                "The status of each feature.",
+            ),
+            member(
+                "info",
+                Shape::Named("Poe2Info"),
+                "The state of each feature the widget follows.",
+            ),
+        ]),
+        "Path of Exile 2's builds and passives taken, for the features the widget lists. Read whether the game runs or not.",
+    ),
+    named(
+        "Poe2Features",
+        Shape::Record(&[
+            member("builds", POE2_STATUS, POE2_STATUS_SUMMARY),
+            member("passives", POE2_STATUS, POE2_STATUS_SUMMARY),
+        ]),
+        "The status of each Path of Exile 2 feature: `absent` while the game, its builds folder or its log is not found on this computer (the game makes the builds folder at its first launch: `openBuildsFolder` then fails with `unavailable`), `unavailable` when found but not readable.",
+    ),
+    named(
+        "Poe2Info",
+        Shape::Record(&[
+            member(
+                "builds",
+                Shape::Nullable(&Shape::Named("Poe2Builds")),
+                "The builds of the builds folder (`poe2.builds`).",
+            ),
+            member(
+                "build",
+                Shape::Nullable(&Shape::Named("Poe2Build")),
+                "The build the subscription names with `build`, or the first of the list when it names none or one no longer there; `null` without any build (`poe2.builds`).",
+            ),
+            member(
+                "taken",
+                Shape::Nullable(&Shape::Named("Poe2Taken")),
+                "The passives taken (`poe2.passives`).",
+            ),
+        ]),
+        "The state of each Path of Exile 2 feature the widget follows, `null` for the others and while nothing is known.",
+    ),
+    named(
+        "Poe2Builds",
+        Shape::Record(&[
+            member(
+                "list",
+                Shape::List(&Shape::Named("Poe2BuildSummary")),
+                "The builds, by name, at most `MAX_POE2_BUILDS`.",
+            ),
+            member("more", Shape::Integer, "The builds left out of `list`."),
+            member(
+                "unreadable",
+                Shape::Integer,
+                "The build files PlayerVox OverCrow could not read.",
+            ),
+        ]),
+        "The builds of the game's builds folder.",
+    ),
+    named(
+        "Poe2BuildSummary",
+        Shape::Record(&POE2_SUMMARY),
+        "A build of the list.",
+    ),
+    named(
+        "Poe2Ascendancy",
+        Shape::Record(&[
+            member("id", Shape::Text, "The game's ID (`Warrior1`)."),
+            member(
+                "name",
+                Shape::Text,
+                "Its name (`Titan`); the class's for an ascendancy the passive tree does not name.",
+            ),
+            member("class", Shape::Text, "Its class (`Warrior`)."),
+            member(
+                "portrait",
+                Shape::Nullable(&Shape::Asset),
+                "`asset:` handle of the character's face from the official passive tree, 96 px square; the class's picture when the tree has none for the ascendancy; `null` while PlayerVox OverCrow has none.",
+            ),
+            member(
+                "portraitPending",
+                Shape::Bool,
+                "`true` while PlayerVox OverCrow gets the portrait.",
+            ),
+        ]),
+        "The ascendancy of a build.",
+    ),
+    named(
+        "Poe2Build",
+        Shape::Record(&[
+            POE2_SUMMARY[0],
+            POE2_SUMMARY[1],
+            POE2_SUMMARY[2],
+            POE2_SUMMARY[3],
+            POE2_SUMMARY[4],
+            member(
+                "pageSite",
+                NULLABLE_TEXT,
+                "The site of the build's page, a host name (`builds.example`) of at most `MAX_POE2_PAGE_SITE_BYTES`, for `gameEvents.poe2.openBuildPage`; `null` when the file names no page PlayerVox OverCrow opens. Show it whole where the user clicks: it is where the click leads. Never the page's address.",
+            ),
+            member(
+                "description",
+                Shape::Nullable(&Shape::Named("Poe2Note")),
+                "The build's description.",
+            ),
+            member(
+                "tree",
+                Shape::Keyword(crate::game_events::poe2::TREE_STATUSES),
+                "`ready` with the official passive tree, `pending` while PlayerVox OverCrow gets it, `unavailable` when it cannot: `steps` is then empty, the rest is there.",
+            ),
+            member(
+                "points",
+                Shape::Integer,
+                "The distinct passives of the build the passive tree knows.",
+            ),
+            member(
+                "unknown",
+                Shape::Integer,
+                "The passives of the build the passive tree no longer has (an old build), left out of `steps`.",
+            ),
+            member(
+                "truncated",
+                Shape::Bool,
+                "`true` when a bound left something of the file out.",
+            ),
+            member(
+                "steps",
+                Shape::List(&Shape::Named("Poe2Step")),
+                "The passives in the order to take them: each named passive in the file's order, with the small passives on the way to it.",
+            ),
+            member(
+                "gems",
+                Shape::List(&Shape::Named("Poe2Gem")),
+                "The skill gems, in the file's order, at most `MAX_POE2_GEMS`.",
+            ),
+            member(
+                "slots",
+                Shape::List(&Shape::Named("Poe2Slot")),
+                "The item hints, in the file's order, at most `MAX_POE2_SLOTS`.",
+            ),
+        ]),
+        "A build ready to show.",
+    ),
+    named(
+        "Poe2Step",
+        Shape::Record(&[
+            member(
+                "passive",
+                Shape::Nullable(&Shape::Named("Poe2Passive")),
+                "The named passive of the step: notable, keystone, jewel socket or ascendancy notable; `null` for the last step, the small passives left.",
+            ),
+            member(
+                "path",
+                Shape::List(&Shape::Named("Poe2Passive")),
+                "The small passives to take before it, in order.",
+            ),
+        ]),
+        "A step of a build.",
+    ),
+    named(
+        "Poe2Passive",
+        Shape::Record(&[
+            member(
+                "id",
+                Shape::Text,
+                "Its ID in the passive tree (`strength89`), as in `Poe2Taken`.",
+            ),
+            member("name", Shape::Text, "Its name in the passive tree."),
+            member(
+                "kind",
+                Shape::Keyword(crate::game_events::poe2::PASSIVE_KINDS),
+                "What it is.",
+            ),
+            member(
+                "stats",
+                Shape::List(&Shape::Text),
+                "Its effects, one line each, without the game's markup, at most `MAX_POE2_STATS`.",
+            ),
+            member(
+                "note",
+                Shape::Nullable(&Shape::Named("Poe2Note")),
+                "The author's note.",
+            ),
+            member(
+                "levels",
+                Shape::Nullable(&Shape::Named("Poe2Levels")),
+                "The levels at which the author takes it.",
+            ),
+            member(
+                "weaponSet",
+                NULLABLE_INTEGER,
+                "The weapon set it is taken for, 0 to 2, as the file says.",
+            ),
+            member(
+                "icon",
+                Shape::Nullable(&Shape::Asset),
+                "`asset:` handle of its image from the official passive tree, its own size (34, 49 or 68 px); `null` for a jewel socket and while PlayerVox OverCrow has none.",
+            ),
+            member(
+                "frame",
+                Shape::Named("Poe2Frame"),
+                "The game's frames for its kind.",
+            ),
+        ]),
+        "A passive of a build.",
+    ),
+    named(
+        "Poe2Frame",
+        Shape::Record(&[
+            member(
+                "allocated",
+                Shape::Nullable(&Shape::Asset),
+                "`asset:` handle of the frame of a passive taken.",
+            ),
+            member(
+                "canAllocate",
+                Shape::Nullable(&Shape::Asset),
+                "Of a passive that can be taken next.",
+            ),
+            member(
+                "unallocated",
+                Shape::Nullable(&Shape::Asset),
+                "Of a passive not taken.",
+            ),
+        ]),
+        "A passive's frames from the official passive tree, at their own size, the icon centred on them; each `null` while PlayerVox OverCrow has none.",
+    ),
+    named(
+        "Poe2Gem",
+        Shape::Record(&[
+            POE2_GEM[0],
+            POE2_GEM[1],
+            POE2_GEM[2],
+            POE2_GEM[3],
+            POE2_GEM[4],
+            POE2_GEM[5],
+            POE2_GEM[6],
+            member(
+                "supports",
+                Shape::List(&Shape::Named("Poe2Support")),
+                "Its support gems, at most `MAX_POE2_SUPPORTS`.",
+            ),
+        ]),
+        "A skill gem of a build.",
+    ),
+    named(
+        "Poe2Support",
+        Shape::Record(&POE2_GEM),
+        "A support gem of a skill gem.",
+    ),
+    named(
+        "Poe2Slot",
+        Shape::Record(&[
+            member(
+                "slot",
+                Shape::Keyword(crate::game_events::poe2::SLOTS),
+                "The inventory slot.",
+            ),
+            member(
+                "index",
+                Shape::Integer,
+                "Its number as the game counts it: 2 for the second weapon set's weapon or the second ring.",
+            ),
+            member(
+                "x",
+                Shape::Integer,
+                "Its column, as the file says (flasks, charms).",
+            ),
+            member("y", Shape::Integer, "Its row."),
+            member(
+                "levels",
+                Shape::Nullable(&Shape::Named("Poe2Levels")),
+                "The levels the hint is for.",
+            ),
+            member(
+                "unique",
+                NULLABLE_TEXT,
+                "The unique item the author suggests, by name.",
+            ),
+            member(
+                "note",
+                Shape::Nullable(&Shape::Named("Poe2Note")),
+                "The author's note.",
+            ),
+        ]),
+        "An item hint of a build.",
+    ),
+    named(
+        "Poe2Levels",
+        Shape::Record(&[
+            member("min", Shape::Integer, "From this level."),
+            member(
+                "max",
+                Shape::Integer,
+                "To this level; 100 when the file gives only the first.",
+            ),
+        ]),
+        "A range of character levels.",
+    ),
+    named(
+        "Poe2Note",
+        Shape::Record(&[
+            member(
+                "lines",
+                Shape::List(&Shape::List(&Shape::Named("Poe2Segment"))),
+                "Its lines, each a list of segments, at most `MAX_POE2_NOTE_LINES` and `MAX_POE2_NOTE_SEGMENTS` in all.",
+            ),
+            member("truncated", Shape::Bool, "`true` when a bound cut it."),
+        ]),
+        "A note of a build's author, the game's markup made into segments.",
+    ),
+    named(
+        "Poe2Segment",
+        Shape::Record(&[
+            member("text", Shape::Text, "Its text."),
+            member(
+                "colour",
+                Shape::Nullable(&Shape::OneOf(&[
+                    Shape::Keyword(crate::game_events::poe2::COLOURS),
+                    Shape::Named("Poe2Rgb"),
+                ])),
+                "A colour of the game's markup, by name, or the exact colour of an `rgb(…)`; `null` for the text's own.",
+            ),
+            member("bold", Shape::Bool, "Bold."),
+            member("italic", Shape::Bool, "Italic."),
+        ]),
+        "A run of text of one style.",
+    ),
+    named(
+        "Poe2Rgb",
+        Shape::Record(&[
+            member("r", Shape::Integer, "Red, 0 to 255."),
+            member("g", Shape::Integer, "Green, 0 to 255."),
+            member("b", Shape::Integer, "Blue, 0 to 255."),
+        ]),
+        "An exact colour.",
+    ),
+    named(
+        "Poe2Taken",
+        Shape::Record(&[
+            member(
+                "passives",
+                Shape::List(&Shape::Record(&[
+                    member("id", Shape::Text, "Its ID in the passive tree."),
+                    member(
+                        "allocations",
+                        Shape::Integer,
+                        "How many times the log shows it taken, in all: it never goes down, so a widget can tell a passive the player unticked by hand from one taken again since.",
+                    ),
+                ])),
+                "The passives taken more times than refunded, by ID, at most `MAX_POE2_TAKEN`.",
+            ),
+            member(
+                "more",
+                Shape::Integer,
+                "The passives taken left out of `passives`.",
+            ),
+        ]),
+        "The passives taken, from the whole game log: the log does not name the character, so every character of the computer is mixed. A widget compares them with the build it shows and keeps the player's corrections in its storage.",
     ),
 ];
 

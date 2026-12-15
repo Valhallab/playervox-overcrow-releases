@@ -7,6 +7,28 @@ version it was built with, so a new SDK never changes a published widget.
 An incompatible change would be 2.0.0. Every 1.x release needs the VM's
 runtime surface 0.1, which OverCrow keeps for widget API v1.
 
+## 1.7.0
+
+Not released yet. Ships with the release of PlayerVox OverCrow that reads
+Path of Exile 2's builds and the passives taken:
+
+- `gameEvents.poe2.subscribe({ build? })`: the builds of the game's builds
+  folder, the one `build` names ready to show step by step (each named
+  passive with the small passives on the way to it, the game's images and
+  frames, the gems with their names and images from the game's files
+  (RePoE's export), the item slots, the author's notes as styled
+  segments), and the passives taken
+  from the game's log. The `Poe2Events` type and the shapes it uses.
+- `gameEvents.poe2.openBuildsFolder()`: on a gesture, PlayerVox OverCrow
+  opens the game's builds folder; the widget never learns where it is.
+- `gameEvents.poe2.openBuildPage({ build, site })`: on a gesture,
+  PlayerVox OverCrow opens the web page a build's file names in the
+  user's browser. The build shown has `pageSite`, the site of that page to
+  show where the user clicks, or `null`; the widget never learns the
+  page's address.
+- The `poe2.builds` and `poe2.passives` features of
+  `permissions.gameEvents`, and the bounds `MAX_POE2_*`.
+
 ## 1.6.0
 
 Ships with PlayerVox OverCrow 0.13.0-beta.1, the first release that gives

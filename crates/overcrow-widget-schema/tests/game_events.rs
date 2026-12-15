@@ -51,6 +51,7 @@ fn matches(name: &str, value: &Value) -> bool {
 fn warframe_has_seven_features() {
     let table: Vec<_> = GAME_EVENT_FEATURES
         .iter()
+        .filter(|feature| feature.game == "warframe")
         .map(|feature| {
             (
                 feature.name,

@@ -45,6 +45,15 @@ export const game: GameServices = /* @__PURE__ */ group("game", ["subscribe"]);
 
 /** The `gameEvents.*` services. */
 export interface GameEventsServices {
+  /** The `gameEvents.poe2.*` services. */
+  readonly poe2: {
+    /** `gameEvents.poe2.subscribe`. Requires the `gameEvents` permission. Updates: `{ playing, features, info }` at once, then at each change of what the widget follows; `permission_denied` when `gameEvents` lists no `poe2.*` feature. `info.build` is the build `build` names, or the first of the list when it names none or one no longer there: to show another, cancel the subscription and subscribe again with its `id`, which gives it at once. The builds and the passives taken are read whether the game runs or not. At most one subscription per widget at a time: another fails with `busy`. */
+    subscribe(params: P["gameEvents.poe2.subscribe"], listener: Listener<R["gameEvents.poe2.subscribe"]>): Subscription;
+    /** `gameEvents.poe2.openBuildsFolder`. Requires the `gameEvents` permission. Call it while handling a gesture event (`activate`, `keydown`…), or it fails with `gesture_required`. Result: `null` once PlayerVox OverCrow handed the game's builds folder to the file manager; `permission_denied` when `gameEvents` does not list `poe2.builds`; `unavailable` while the folder is not there (`features.builds` is `absent` until the game's first launch) or no file manager could open it; `busy` while it or a build's page opens, or a `links.open` confirmation is open. The widget never learns where the folder is. */
+    openBuildsFolder(): Promise<R["gameEvents.poe2.openBuildsFolder"]>;
+    /** `gameEvents.poe2.openBuildPage`. Requires the `gameEvents` permission. Call it while handling a gesture event (`activate`, `keydown`…), or it fails with `gesture_required`. Result: `null` once PlayerVox OverCrow handed the page of the build to the user's browser: the address its file names, which the widget never learns and PlayerVox OverCrow never requests itself; `gesture_required` unless the call handles an `activate` event, the only user action that opens a page; `permission_denied` when `gameEvents` does not list `poe2.builds`; `stale_context` when the build's page is no longer on `site` (its file changed: the next value has the new `pageSite`); `unavailable` when `build` is not the build the widget's subscription shows, when it has no page (`pageSite` is `null`) or when no browser could open it; `busy` while a page or the builds folder opens or a `links.open` confirmation is open. */
+    openBuildPage(params: P["gameEvents.poe2.openBuildPage"]): Promise<R["gameEvents.poe2.openBuildPage"]>;
+  };
   /** The `gameEvents.warframe.*` services. */
   readonly warframe: {
     /** `gameEvents.warframe.subscribe`. Requires the `gameEvents` permission. Updates: `{ playing, session, features, info, events }` at once, then at each change of what the widget follows; `permission_denied` when `gameEvents` lists no `warframe.*` feature. `playing` says whether Warframe is the active game; `session` is the launch of Warframe, which changes at each launch; `features` gives each feature's status; `info` the state of each feature the widget follows, ready to show (`null` for the others and while nothing is known); `events` repeats the latest `SERVICE_EVENT_WINDOW` events of those features, oldest first, each `{ seq, at, type }` and the state its type names: updates are coalesced, so take only those whose `seq` is above the last one seen. At most one subscription per widget at a time: another fails with `busy`. */
@@ -53,7 +62,7 @@ export interface GameEventsServices {
 }
 
 /** The `gameEvents.*` services. */
-export const gameEvents: GameEventsServices = /* @__PURE__ */ group("gameEvents", ["warframe.subscribe"]);
+export const gameEvents: GameEventsServices = /* @__PURE__ */ group("gameEvents", ["warframe.subscribe", "poe2.subscribe", "poe2.openBuildsFolder", "poe2.openBuildPage"]);
 
 /** The `journal.*` services. */
 export interface JournalServices {

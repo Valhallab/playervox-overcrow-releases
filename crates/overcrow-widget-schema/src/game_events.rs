@@ -40,6 +40,24 @@ const fn warframe(
     }
 }
 
+/// The Path of Exile 2 features. A reader that does not know them refuses
+/// the manifest.
+pub const FEATURE_GAME_EVENTS_POE2: &str = "game-events-poe2";
+
+const fn poe2(
+    name: &'static str,
+    feature: &'static str,
+    summary: &'static str,
+) -> GameEventFeature {
+    GameEventFeature {
+        name,
+        game: "poe2",
+        feature,
+        catalog_feature: FEATURE_GAME_EVENTS_POE2,
+        summary,
+    }
+}
+
 /// Every feature a manifest may list in `gameEvents`.
 pub const GAME_EVENT_FEATURES: &[GameEventFeature] = &[
     warframe(
@@ -76,6 +94,16 @@ pub const GAME_EVENT_FEATURES: &[GameEventFeature] = &[
         "warframe.rewards",
         "rewards",
         "What the node of the mission can reward, by table and rotation, with each item's chance, from Digital Extremes' drop tables.",
+    ),
+    poe2(
+        "poe2.builds",
+        "builds",
+        "The builds of the game's builds folder, and one of them ready to show step by step: its passives with the game's images, its gems, item slots and the author's notes; and opening that folder.",
+    ),
+    poe2(
+        "poe2.passives",
+        "passives",
+        "The passives taken, from the game's log, every character of the computer together.",
     ),
 ];
 
@@ -538,4 +566,55 @@ pub mod warframe {
         "alert",
         "lich",
     ];
+}
+
+/// Path of Exile 2: the features and the words of the shapes. Its IDs are
+/// the game's own: a passive's is its ID in the passive tree
+/// (`strength89`), the same in a build file and in the game's log; a gem's
+/// is its item ID (`Metadata/Items/Gems/SkillGemEarthquake`); an
+/// ascendancy's is the game's (`Warrior1`).
+pub mod poe2 {
+    /// The features, in the order of `features`.
+    pub const FEATURES: &[&str] = &["builds", "passives"];
+
+    /// What a widget learns of each Path of Exile 2 feature: those of
+    /// [`super::FEATURE_STATUSES`], and `absent` when the game, its builds
+    /// folder or its log is not found on this computer.
+    pub const FEATURE_STATUSES: &[&str] = &["available", "unavailable", "absent", "undeclared"];
+
+    /// What a passive is (`Poe2Passive.kind`), as the tree draws it.
+    pub const PASSIVE_KINDS: &[&str] = &[
+        "small",
+        "attribute",
+        "notable",
+        "keystone",
+        "jewel",
+        "ascendancy_small",
+        "ascendancy_notable",
+    ];
+
+    /// Whether the passive tree is there (`Poe2Build.tree`).
+    pub const TREE_STATUSES: &[&str] = &["ready", "pending", "unavailable"];
+
+    /// The inventory slot of a build's item hint (`Poe2Slot.slot`).
+    pub const SLOTS: &[&str] = &[
+        "weapon", "offhand", "helmet", "body", "gloves", "boots", "amulet", "ring", "belt",
+        "flask", "charm", "other",
+    ];
+
+    /// The colours of the game's markup in a note (`Poe2Segment.colour`).
+    pub const COLOURS: &[&str] = &[
+        "red", "orange", "yellow", "green", "blue", "indigo", "violet", "black", "white", "grey",
+        "bronze", "silver", "gold", "unique",
+    ];
+
+    /// The feature an `info` member belongs to: the builds and the build
+    /// shown are `builds`', the passives taken `passives`'.
+    pub fn feature_of_info(member: &str) -> Option<&'static str> {
+        match member {
+            "builds" | "build" => Some("builds"),
+            "taken" => Some("passives"),
+            _ => None,
+        }
+    }
 }

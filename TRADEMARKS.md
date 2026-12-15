@@ -21,3 +21,6 @@ trademarks of Twitch Interactive, Inc. The Twitch widget shows the Glitch
 logo only to attribute the data's source, under Twitch's own rules; the logo
 files (`widgets/twitch-goals/assets/glitch-*.png`) are not covered by the
 MIT license. PlayerVox is not affiliated with Valve Corporation or Twitch.
+
+Path of Exile 2 is a trademark of Grinding Gear Games. PlayerVox is not
+affiliated with Grinding Gear Games.

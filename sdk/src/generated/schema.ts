@@ -153,7 +153,7 @@ export interface PermissionServices {
   /** Text clipboard writes on a current Interactive gesture. */
   readonly "clipboardWrite": "clipboard.writeText";
   /** Features of a game the widget follows, each `<game>.<feature>` (`warframe.mission`), at most `MAX_GAME_EVENTS`. */
-  readonly "gameEvents": "gameEvents.warframe.subscribe";
+  readonly "gameEvents": "gameEvents.warframe.subscribe" | "gameEvents.poe2.subscribe" | "gameEvents.poe2.openBuildsFolder" | "gameEvents.poe2.openBuildPage";
   /** Host services listed below. */
   readonly "capabilities": never;
 }
@@ -1591,6 +1591,251 @@ export interface WarframeWorld {
   } | null;
 }
 
+/** Path of Exile 2's builds and passives taken, for the features the widget lists. Read whether the game runs or not. */
+export interface Poe2Events {
+  /** Whether Path of Exile 2 is the active game in PlayerVox OverCrow; always `false` for the standalone client, which it does not recognise: never make what the widget shows depend on it. */
+  readonly playing: boolean;
+  /** The status of each feature. */
+  readonly features: Poe2Features;
+  /** The state of each feature the widget follows. */
+  readonly info: Poe2Info;
+}
+
+/** The status of each Path of Exile 2 feature: `absent` while the game, its builds folder or its log is not found on this computer (the game makes the builds folder at its first launch: `openBuildsFolder` then fails with `unavailable`), `unavailable` when found but not readable. */
+export interface Poe2Features {
+  /** `available`, `unavailable`, `absent` or `undeclared`. */
+  readonly builds: "available" | "unavailable" | "absent" | "undeclared";
+  /** `available`, `unavailable`, `absent` or `undeclared`. */
+  readonly passives: "available" | "unavailable" | "absent" | "undeclared";
+}
+
+/** The state of each Path of Exile 2 feature the widget follows, `null` for the others and while nothing is known. */
+export interface Poe2Info {
+  /** The builds of the builds folder (`poe2.builds`). */
+  readonly builds: Poe2Builds | null;
+  /** The build the subscription names with `build`, or the first of the list when it names none or one no longer there; `null` without any build (`poe2.builds`). */
+  readonly build: Poe2Build | null;
+  /** The passives taken (`poe2.passives`). */
+  readonly taken: Poe2Taken | null;
+}
+
+/** The builds of the game's builds folder. */
+export interface Poe2Builds {
+  /** The builds, by name, at most `MAX_POE2_BUILDS`. */
+  readonly list: ReadonlyArray<Poe2BuildSummary>;
+  /** The builds left out of `list`. */
+  readonly more: number;
+  /** The build files PlayerVox OverCrow could not read. */
+  readonly unreadable: number;
+}
+
+/** A build of the list. */
+export interface Poe2BuildSummary {
+  /** Opaque ID of the build, stable while its file keeps its name; give it to `gameEvents.poe2.subscribe` to show it. */
+  readonly id: string;
+  /** Its name, as the author wrote it; empty when the file has none. */
+  readonly name: string;
+  /** Its author. */
+  readonly author: string | null;
+  /** Its ascendancy, `null` when the file names none the passive tree knows. */
+  readonly ascendancy: Poe2Ascendancy | null;
+  /** When its file last changed, in Unix milliseconds. */
+  readonly updatedAt: number;
+}
+
+/** The ascendancy of a build. */
+export interface Poe2Ascendancy {
+  /** The game's ID (`Warrior1`). */
+  readonly id: string;
+  /** Its name (`Titan`); the class's for an ascendancy the passive tree does not name. */
+  readonly name: string;
+  /** Its class (`Warrior`). */
+  readonly class: string;
+  /** `asset:` handle of the character's face from the official passive tree, 96 px square; the class's picture when the tree has none for the ascendancy; `null` while PlayerVox OverCrow has none. */
+  readonly portrait: AssetHandle | null;
+  /** `true` while PlayerVox OverCrow gets the portrait. */
+  readonly portraitPending: boolean;
+}
+
+/** A build ready to show. */
+export interface Poe2Build {
+  /** Opaque ID of the build, stable while its file keeps its name; give it to `gameEvents.poe2.subscribe` to show it. */
+  readonly id: string;
+  /** Its name, as the author wrote it; empty when the file has none. */
+  readonly name: string;
+  /** Its author. */
+  readonly author: string | null;
+  /** Its ascendancy, `null` when the file names none the passive tree knows. */
+  readonly ascendancy: Poe2Ascendancy | null;
+  /** When its file last changed, in Unix milliseconds. */
+  readonly updatedAt: number;
+  /** The site of the build's page, a host name (`builds.example`) of at most `MAX_POE2_PAGE_SITE_BYTES`, for `gameEvents.poe2.openBuildPage`; `null` when the file names no page PlayerVox OverCrow opens. Show it whole where the user clicks: it is where the click leads. Never the page's address. */
+  readonly pageSite: string | null;
+  /** The build's description. */
+  readonly description: Poe2Note | null;
+  /** `ready` with the official passive tree, `pending` while PlayerVox OverCrow gets it, `unavailable` when it cannot: `steps` is then empty, the rest is there. */
+  readonly tree: "ready" | "pending" | "unavailable";
+  /** The distinct passives of the build the passive tree knows. */
+  readonly points: number;
+  /** The passives of the build the passive tree no longer has (an old build), left out of `steps`. */
+  readonly unknown: number;
+  /** `true` when a bound left something of the file out. */
+  readonly truncated: boolean;
+  /** The passives in the order to take them: each named passive in the file's order, with the small passives on the way to it. */
+  readonly steps: ReadonlyArray<Poe2Step>;
+  /** The skill gems, in the file's order, at most `MAX_POE2_GEMS`. */
+  readonly gems: ReadonlyArray<Poe2Gem>;
+  /** The item hints, in the file's order, at most `MAX_POE2_SLOTS`. */
+  readonly slots: ReadonlyArray<Poe2Slot>;
+}
+
+/** A step of a build. */
+export interface Poe2Step {
+  /** The named passive of the step: notable, keystone, jewel socket or ascendancy notable; `null` for the last step, the small passives left. */
+  readonly passive: Poe2Passive | null;
+  /** The small passives to take before it, in order. */
+  readonly path: ReadonlyArray<Poe2Passive>;
+}
+
+/** A passive of a build. */
+export interface Poe2Passive {
+  /** Its ID in the passive tree (`strength89`), as in `Poe2Taken`. */
+  readonly id: string;
+  /** Its name in the passive tree. */
+  readonly name: string;
+  /** What it is. */
+  readonly kind: "small" | "attribute" | "notable" | "keystone" | "jewel" | "ascendancy_small" | "ascendancy_notable";
+  /** Its effects, one line each, without the game's markup, at most `MAX_POE2_STATS`. */
+  readonly stats: ReadonlyArray<string>;
+  /** The author's note. */
+  readonly note: Poe2Note | null;
+  /** The levels at which the author takes it. */
+  readonly levels: Poe2Levels | null;
+  /** The weapon set it is taken for, 0 to 2, as the file says. */
+  readonly weaponSet: number | null;
+  /** `asset:` handle of its image from the official passive tree, its own size (34, 49 or 68 px); `null` for a jewel socket and while PlayerVox OverCrow has none. */
+  readonly icon: AssetHandle | null;
+  /** The game's frames for its kind. */
+  readonly frame: Poe2Frame;
+}
+
+/** A passive's frames from the official passive tree, at their own size, the icon centred on them; each `null` while PlayerVox OverCrow has none. */
+export interface Poe2Frame {
+  /** `asset:` handle of the frame of a passive taken. */
+  readonly allocated: AssetHandle | null;
+  /** Of a passive that can be taken next. */
+  readonly canAllocate: AssetHandle | null;
+  /** Of a passive not taken. */
+  readonly unallocated: AssetHandle | null;
+}
+
+/** A skill gem of a build. */
+export interface Poe2Gem {
+  /** The game's item ID. */
+  readonly id: string;
+  /** Its name, from the game's files (RePoE's export); `null` when the export does not have it. */
+  readonly name: string | null;
+  /** Words read from its ID (`SupportGemFastForward` gives `Fast Forward`): never its real name, only a hint for a gem without `name`. */
+  readonly hint: string;
+  /** `asset:` handle of its image from the game's files (RePoE's export), 64 px square; `null` while PlayerVox OverCrow has none, or when the game has no image for it. */
+  readonly icon: AssetHandle | null;
+  /** `true` while PlayerVox OverCrow gets the image. */
+  readonly iconPending: boolean;
+  /** The levels the author uses it at. */
+  readonly levels: Poe2Levels | null;
+  /** The author's note. */
+  readonly note: Poe2Note | null;
+  /** Its support gems, at most `MAX_POE2_SUPPORTS`. */
+  readonly supports: ReadonlyArray<Poe2Support>;
+}
+
+/** A support gem of a skill gem. */
+export interface Poe2Support {
+  /** The game's item ID. */
+  readonly id: string;
+  /** Its name, from the game's files (RePoE's export); `null` when the export does not have it. */
+  readonly name: string | null;
+  /** Words read from its ID (`SupportGemFastForward` gives `Fast Forward`): never its real name, only a hint for a gem without `name`. */
+  readonly hint: string;
+  /** `asset:` handle of its image from the game's files (RePoE's export), 64 px square; `null` while PlayerVox OverCrow has none, or when the game has no image for it. */
+  readonly icon: AssetHandle | null;
+  /** `true` while PlayerVox OverCrow gets the image. */
+  readonly iconPending: boolean;
+  /** The levels the author uses it at. */
+  readonly levels: Poe2Levels | null;
+  /** The author's note. */
+  readonly note: Poe2Note | null;
+}
+
+/** An item hint of a build. */
+export interface Poe2Slot {
+  /** The inventory slot. */
+  readonly slot: "weapon" | "offhand" | "helmet" | "body" | "gloves" | "boots" | "amulet" | "ring" | "belt" | "flask" | "charm" | "other";
+  /** Its number as the game counts it: 2 for the second weapon set's weapon or the second ring. */
+  readonly index: number;
+  /** Its column, as the file says (flasks, charms). */
+  readonly x: number;
+  /** Its row. */
+  readonly y: number;
+  /** The levels the hint is for. */
+  readonly levels: Poe2Levels | null;
+  /** The unique item the author suggests, by name. */
+  readonly unique: string | null;
+  /** The author's note. */
+  readonly note: Poe2Note | null;
+}
+
+/** A range of character levels. */
+export interface Poe2Levels {
+  /** From this level. */
+  readonly min: number;
+  /** To this level; 100 when the file gives only the first. */
+  readonly max: number;
+}
+
+/** A note of a build's author, the game's markup made into segments. */
+export interface Poe2Note {
+  /** Its lines, each a list of segments, at most `MAX_POE2_NOTE_LINES` and `MAX_POE2_NOTE_SEGMENTS` in all. */
+  readonly lines: ReadonlyArray<ReadonlyArray<Poe2Segment>>;
+  /** `true` when a bound cut it. */
+  readonly truncated: boolean;
+}
+
+/** A run of text of one style. */
+export interface Poe2Segment {
+  /** Its text. */
+  readonly text: string;
+  /** A colour of the game's markup, by name, or the exact colour of an `rgb(…)`; `null` for the text's own. */
+  readonly colour: "red" | "orange" | "yellow" | "green" | "blue" | "indigo" | "violet" | "black" | "white" | "grey" | "bronze" | "silver" | "gold" | "unique" | Poe2Rgb | null;
+  /** Bold. */
+  readonly bold: boolean;
+  /** Italic. */
+  readonly italic: boolean;
+}
+
+/** An exact colour. */
+export interface Poe2Rgb {
+  /** Red, 0 to 255. */
+  readonly r: number;
+  /** Green, 0 to 255. */
+  readonly g: number;
+  /** Blue, 0 to 255. */
+  readonly b: number;
+}
+
+/** The passives taken, from the whole game log: the log does not name the character, so every character of the computer is mixed. A widget compares them with the build it shows and keeps the player's corrections in its storage. */
+export interface Poe2Taken {
+  /** The passives taken more times than refunded, by ID, at most `MAX_POE2_TAKEN`. */
+  readonly passives: ReadonlyArray<{
+    /** Its ID in the passive tree. */
+    readonly id: string;
+    /** How many times the log shows it taken, in all: it never goes down, so a widget can tell a passive the player unticked by hand from one taken again since. */
+    readonly allocations: number;
+  }>;
+  /** The passives taken left out of `passives`. */
+  readonly more: number;
+}
+
 // Services.
 
 /** Every service name. */
@@ -1659,6 +1904,20 @@ export interface ServiceParamsMap {
   };
   /** Parameters of `gameEvents.warframe.subscribe`. */
   readonly "gameEvents.warframe.subscribe": Record<string, never>;
+  /** Parameters of `gameEvents.poe2.subscribe`. */
+  readonly "gameEvents.poe2.subscribe": {
+    /** `id` of the build to show, from `info.builds.list`; absent for the first. */
+    readonly build?: string;
+  };
+  /** Parameters of `gameEvents.poe2.openBuildsFolder`. */
+  readonly "gameEvents.poe2.openBuildsFolder": Record<string, never>;
+  /** Parameters of `gameEvents.poe2.openBuildPage`. */
+  readonly "gameEvents.poe2.openBuildPage": {
+    /** `id` of the build whose page to open. */
+    readonly build: string;
+    /** The `pageSite` the widget shows for that build: the page opens only while it is still on that site. */
+    readonly site: string;
+  };
   /** Parameters of `session.subscribe`. */
   readonly "session.subscribe": Record<string, never>;
   /** Parameters of `game.subscribe`. */
@@ -1814,6 +2073,12 @@ export interface ServiceResultMap {
   readonly "links.open": null;
   /** `gameEvents.warframe.subscribe`: `{ playing, session, features, info, events }` at once, then at each change of what the widget follows; `permission_denied` when `gameEvents` lists no `warframe.*` feature. `playing` says whether Warframe is the active game; `session` is the launch of Warframe, which changes at each launch; `features` gives each feature's status; `info` the state of each feature the widget follows, ready to show (`null` for the others and while nothing is known); `events` repeats the latest `SERVICE_EVENT_WINDOW` events of those features, oldest first, each `{ seq, at, type }` and the state its type names: updates are coalesced, so take only those whose `seq` is above the last one seen. At most one subscription per widget at a time: another fails with `busy`. */
   readonly "gameEvents.warframe.subscribe": WarframeEvents;
+  /** `gameEvents.poe2.subscribe`: `{ playing, features, info }` at once, then at each change of what the widget follows; `permission_denied` when `gameEvents` lists no `poe2.*` feature. `info.build` is the build `build` names, or the first of the list when it names none or one no longer there: to show another, cancel the subscription and subscribe again with its `id`, which gives it at once. The builds and the passives taken are read whether the game runs or not. At most one subscription per widget at a time: another fails with `busy`. */
+  readonly "gameEvents.poe2.subscribe": Poe2Events;
+  /** `gameEvents.poe2.openBuildsFolder`: `null` once PlayerVox OverCrow handed the game's builds folder to the file manager; `permission_denied` when `gameEvents` does not list `poe2.builds`; `unavailable` while the folder is not there (`features.builds` is `absent` until the game's first launch) or no file manager could open it; `busy` while it or a build's page opens, or a `links.open` confirmation is open. The widget never learns where the folder is. */
+  readonly "gameEvents.poe2.openBuildsFolder": null;
+  /** `gameEvents.poe2.openBuildPage`: `null` once PlayerVox OverCrow handed the page of the build to the user's browser: the address its file names, which the widget never learns and PlayerVox OverCrow never requests itself; `gesture_required` unless the call handles an `activate` event, the only user action that opens a page; `permission_denied` when `gameEvents` does not list `poe2.builds`; `stale_context` when the build's page is no longer on `site` (its file changed: the next value has the new `pageSite`); `unavailable` when `build` is not the build the widget's subscription shows, when it has no page (`pageSite` is `null`) or when no browser could open it; `busy` while a page or the builds folder opens or a `links.open` confirmation is open. */
+  readonly "gameEvents.poe2.openBuildPage": null;
   /** `session.subscribe`: `{ elapsedMs, at }` counted from the start of the game process, or `null` without an active game. */
   readonly "session.subscribe": Session | null;
   /** `game.subscribe`: `{ steamAppId, name }` of the active game, or `null` without one: `steamAppId` is the game's Steam app ID, `null` for a game outside the Steam store (a game added by hand, a non-Steam shortcut), and `name` the game's name in the user's game list, `null` when the host has none. */
@@ -1892,6 +2157,8 @@ export type CallServiceName =
   | "http.fetch"
   | "clipboard.writeText"
   | "links.open"
+  | "gameEvents.poe2.openBuildsFolder"
+  | "gameEvents.poe2.openBuildPage"
   | "media.previous"
   | "media.playPause"
   | "media.next"
@@ -1913,6 +2180,7 @@ export type CallServiceName =
 /** Services that send updates until cancelled. */
 export type SubscribeServiceName =
   | "gameEvents.warframe.subscribe"
+  | "gameEvents.poe2.subscribe"
   | "session.subscribe"
   | "game.subscribe"
   | "telemetry.subscribe"
@@ -1933,6 +2201,8 @@ export type SubscribeServiceName =
 export type GestureServiceName =
   | "clipboard.writeText"
   | "links.open"
+  | "gameEvents.poe2.openBuildsFolder"
+  | "gameEvents.poe2.openBuildPage"
   | "media.previous"
   | "media.playPause"
   | "media.next"

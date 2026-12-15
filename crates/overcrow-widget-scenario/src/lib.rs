@@ -1127,13 +1127,17 @@ fn check_intent_error_code(path: &str, code: &str) -> Checked {
 
 /// A provider-backed call: its answers come from the fixtures. A call of an
 /// integrated service (`steam.achievements.local`) too, once the host's
-/// checks of its grant and declaration passed.
+/// checks of its grant and declaration passed, and a call of a game's
+/// events (`gameEvents.poe2.openBuildsFolder`), which the game's source
+/// answers. The host's own permissions (storage, links…) stay the host's.
 fn provider_call(name: &str) -> Option<&'static overcrow_widget_schema::services::Service> {
     service(name).filter(|service| {
         service.kind == ServiceKind::Call
             && matches!(
                 service.requires,
-                Requirement::Capability(_) | Requirement::Service(_)
+                Requirement::Capability(_)
+                    | Requirement::Permission("gameEvents")
+                    | Requirement::Service(_)
             )
     })
 }

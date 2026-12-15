@@ -10,8 +10,8 @@
 use crate::limits::{
     MAX_ACCOUNT_ID_BYTES, MAX_CHAT_CHANNEL_BYTES, MAX_CHAT_MESSAGE_CHARS, MAX_CLIPBOARD_BYTES,
     MAX_LINK_URL_BYTES, MAX_NOTE_BODY_BYTES, MAX_NOTE_ITEMS, MAX_NOTE_TITLE_BYTES,
-    MAX_OBJECT_ID_BYTES, MAX_REQUEST_URL_BYTES, MAX_REVIEW_CHARS, MAX_SERVICE_EVENTS,
-    MAX_STEAMID_BYTES, MAX_STORAGE_KEY_BYTES, MIN_TIMER_INTERVAL_MS,
+    MAX_OBJECT_ID_BYTES, MAX_POE2_PAGE_SITE_BYTES, MAX_REQUEST_URL_BYTES, MAX_REVIEW_CHARS,
+    MAX_SERVICE_EVENTS, MAX_STEAMID_BYTES, MAX_STORAGE_KEY_BYTES, MIN_TIMER_INTERVAL_MS,
 };
 use crate::model::{Field, Status, ValueType};
 use crate::results::Shape;
@@ -75,6 +75,19 @@ const ACCOUNT: &[Field] = &[Field::required(
     ValueType::Identifier(&MAX_ACCOUNT_ID_BYTES),
     "`id` of an account the manifest declares, or of the integrated service it names, that the user granted.",
 )];
+const POE2_BUILD: &[Field] = &[Field::optional(
+    "build",
+    OBJECT_ID,
+    "`id` of the build to show, from `info.builds.list`; absent for the first.",
+)];
+const POE2_PAGE: &[Field] = &[
+    Field::required("build", OBJECT_ID, "`id` of the build whose page to open."),
+    Field::required(
+        "site",
+        ValueType::Text(&MAX_POE2_PAGE_SITE_BYTES),
+        "The `pageSite` the widget shows for that build: the page opens only while it is still on that site.",
+    ),
+];
 const CURSOR: &[Field] = &[Field::optional(
     "cursor",
     OBJECT_ID,
@@ -283,6 +296,34 @@ pub const SERVICES: &[Service] = &[
         status: Status::Fixed,
     }
     .returning(Shape::Named("WarframeEvents")),
+    Service {
+        name: "gameEvents.poe2.subscribe",
+        requires: Requirement::Permission("gameEvents"),
+        kind: ServiceKind::Subscribe,
+        gesture: false,
+        confirm: false,
+        params: POE2_BUILD,
+        result: "`{ playing, features, info }` at once, then at each change of what the widget follows; `permission_denied` when `gameEvents` lists no `poe2.*` feature. `info.build` is the build `build` names, or the first of the list when it names none or one no longer there: to show another, cancel the subscription and subscribe again with its `id`, which gives it at once. The builds and the passives taken are read whether the game runs or not. At most one subscription per widget at a time: another fails with `busy`",
+        returns: Shape::Json,
+        status: Status::Fixed,
+    }
+    .returning(Shape::Named("Poe2Events")),
+    gesture(call(
+        "gameEvents.poe2.openBuildsFolder",
+        Requirement::Permission("gameEvents"),
+        NONE,
+        "`null` once PlayerVox OverCrow handed the game's builds folder to the file manager; `permission_denied` when `gameEvents` does not list `poe2.builds`; `unavailable` while the folder is not there (`features.builds` is `absent` until the game's first launch) or no file manager could open it; `busy` while it or a build's page opens, or a `links.open` confirmation is open. The widget never learns where the folder is",
+        Status::Fixed,
+    ))
+    .returning(Shape::Null),
+    gesture(call(
+        "gameEvents.poe2.openBuildPage",
+        Requirement::Permission("gameEvents"),
+        POE2_PAGE,
+        "`null` once PlayerVox OverCrow handed the page of the build to the user's browser: the address its file names, which the widget never learns and PlayerVox OverCrow never requests itself; `gesture_required` unless the call handles an `activate` event, the only user action that opens a page; `permission_denied` when `gameEvents` does not list `poe2.builds`; `stale_context` when the build's page is no longer on `site` (its file changed: the next value has the new `pageSite`); `unavailable` when `build` is not the build the widget's subscription shows, when it has no page (`pageSite` is `null`) or when no browser could open it; `busy` while a page or the builds folder opens or a `links.open` confirmation is open",
+        Status::Fixed,
+    ))
+    .returning(Shape::Null),
     subscribe(
         "session.subscribe",
         "session.read",

@@ -7,6 +7,20 @@ change between betas; 1.0.0 will freeze them under semantic versioning.
 The CLI's version enters no package: a package depends only on the
 widget's sources and the embedded SDK.
 
+## Unreleased
+
+- A manifest may list `poe2.builds` and `poe2.passives` in
+  `permissions.gameEvents`: Path of Exile 2's builds, ready to show, and
+  the passives taken. It needs the catalog feature `game-events-poe2`: an
+  older PlayerVox OverCrow keeps the version of the widget it has.
+- A scenario's `gameEvents` step may name `poe2`; it gives only the members
+  the game's service has (no `session`, glossary or event for Path of
+  Exile 2).
+- It embeds `@overcrow/sdk` 1.7.0: `gameEvents.poe2.subscribe`,
+  `gameEvents.poe2.openBuildsFolder` and `gameEvents.poe2.openBuildPage`.
+- A scenario answers `gameEvents.poe2.openBuildPage` under
+  `fixtures.calls`, like the opening of the builds folder.
+
 ## 1.0.0-beta.13
 
 Released in the creator tools ZIPs of PlayerVox OverCrow 0.13.0-beta.1's

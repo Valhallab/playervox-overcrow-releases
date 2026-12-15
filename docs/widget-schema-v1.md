@@ -213,6 +213,19 @@ Lengths are logical pixels at 100 % content scale. Text limits count UTF-8 bytes
 | `MAX_WARFRAME_RELIC_ITEMS` | 6 | fixed | Items of a relic. |
 | `MAX_WARFRAME_CIRCUIT_REWARDS` | 4 | fixed | Items the Circuit's tiers give for one choice of the week. |
 | `MAX_WARFRAME_OBJECTIVE_BYTES` | 512 bytes | fixed | A Nightwave challenge's objective, one line. |
+| `MAX_POE2_BUILDS` | 64 | fixed | Path of Exile 2 builds listed, by name; `more` counts the others. |
+| `MAX_POE2_PASSIVES` | 512 | fixed | Distinct passives of a Path of Exile 2 build. |
+| `MAX_POE2_GEMS` | 32 | fixed | Skill gems of a Path of Exile 2 build. |
+| `MAX_POE2_SUPPORTS` | 12 | fixed | Support gems of one skill gem. |
+| `MAX_POE2_SLOTS` | 64 | fixed | Item slots of a Path of Exile 2 build. |
+| `MAX_POE2_TAKEN` | 2048 | fixed | Passives taken listed; `more` counts the others. |
+| `MAX_POE2_TEXT_BYTES` | 128 bytes | fixed | A name in a Path of Exile 2 build: the build's, a passive's, a gem's, a unique item's, one line. |
+| `MAX_POE2_STATS` | 8 | fixed | Effect lines of one passive. |
+| `MAX_POE2_STAT_BYTES` | 256 bytes | fixed | One effect line of a passive. |
+| `MAX_POE2_NOTE_BYTES` | 2 KiB | fixed | The text of one note of a build's author. |
+| `MAX_POE2_NOTE_LINES` | 32 | fixed | Lines of one note. |
+| `MAX_POE2_NOTE_SEGMENTS` | 64 | fixed | Segments of one note, all its lines together. |
+| `MAX_POE2_PAGE_SITE_BYTES` | 64 bytes | fixed | The site of a Path of Exile 2 build's page, a host name; a build whose page has a longer one has no page. |
 | `MAX_NOTES` | 8 | fixed | Notes in the user's notes document; `notes.create` fails beyond it. |
 | `MAX_NOTE_TITLE_BYTES` | 96 bytes | fixed | Note title, non-empty after trimming. |
 | `MAX_NOTE_BODY_BYTES` | 8 KiB | fixed | Note body. |
@@ -835,7 +848,7 @@ Keys are the permissions of [Permissions](#permissions); a sensitive capability 
 | `links` | list of `LinkRule` ≤ `MAX_LINK_RULES` | no | Web pages the widget may open in the user's browser with `links.open`, after a click: distinct rules, none covering another of its origin. Not with a sensitive capability; with an account, only on the account's service. Needs the catalog feature `open-links`. |
 | `storage` | boolean | no | Host key-value storage; default `false`. |
 | `clipboardWrite` | boolean | no | Clipboard text writes; default `false`. |
-| `gameEvents` | list of `game event` ≤ `MAX_GAME_EVENTS` | no | Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`. |
+| `gameEvents` | list of `game event` ≤ `MAX_GAME_EVENTS` | no | Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `poe2.builds`, `poe2.passives`. |
 | `capabilities` | `capability names` | no | Distinct capabilities of the schema. |
 
 ## Wrapper menu
@@ -1109,6 +1122,9 @@ Authority is checked by the host at every call, immediately before acting. Gestu
 | `clipboard.writeText` | permission `clipboardWrite` | call | yes | no | `text`: text ≤ `MAX_CLIPBOARD_BYTES` | `null` | `null` | fixed |
 | `links.open` | permission `links` | call | yes | yes | `url`: text ≤ `MAX_LINK_URL_BYTES` | `null` once the host handed the address to the browser. The host shows the address and, the first time for its origin, asks the user, who may later take that back in the Control Center; `cancelled` when the user declines; `permission_denied` for an address no rule allows; `url_invalid` for one that is not a plain HTTPS address (credentials, a path with encoded or dot segments, beyond `MAX_LINK_URL_BYTES`); `busy` while a confirmation is open; `unavailable` when no browser could open it | `null` | fixed |
 | `gameEvents.warframe.subscribe` | permission `gameEvents` | subscribe | no | no | none | `{ playing, session, features, info, events }` at once, then at each change of what the widget follows; `permission_denied` when `gameEvents` lists no `warframe.*` feature. `playing` says whether Warframe is the active game; `session` is the launch of Warframe, which changes at each launch; `features` gives each feature's status; `info` the state of each feature the widget follows, ready to show (`null` for the others and while nothing is known); `events` repeats the latest `SERVICE_EVENT_WINDOW` events of those features, oldest first, each `{ seq, at, type }` and the state its type names: updates are coalesced, so take only those whose `seq` is above the last one seen. At most one subscription per widget at a time: another fails with `busy` | `WarframeEvents` | fixed |
+| `gameEvents.poe2.subscribe` | permission `gameEvents` | subscribe | no | no | `build?`: text ≤ `MAX_OBJECT_ID_BYTES` | `{ playing, features, info }` at once, then at each change of what the widget follows; `permission_denied` when `gameEvents` lists no `poe2.*` feature. `info.build` is the build `build` names, or the first of the list when it names none or one no longer there: to show another, cancel the subscription and subscribe again with its `id`, which gives it at once. The builds and the passives taken are read whether the game runs or not. At most one subscription per widget at a time: another fails with `busy` | `Poe2Events` | fixed |
+| `gameEvents.poe2.openBuildsFolder` | permission `gameEvents` | call | yes | no | none | `null` once PlayerVox OverCrow handed the game's builds folder to the file manager; `permission_denied` when `gameEvents` does not list `poe2.builds`; `unavailable` while the folder is not there (`features.builds` is `absent` until the game's first launch) or no file manager could open it; `busy` while it or a build's page opens, or a `links.open` confirmation is open. The widget never learns where the folder is | `null` | fixed |
+| `gameEvents.poe2.openBuildPage` | permission `gameEvents` | call | yes | no | `build`: text ≤ `MAX_OBJECT_ID_BYTES`; `site`: text ≤ `MAX_POE2_PAGE_SITE_BYTES` | `null` once PlayerVox OverCrow handed the page of the build to the user's browser: the address its file names, which the widget never learns and PlayerVox OverCrow never requests itself; `gesture_required` unless the call handles an `activate` event, the only user action that opens a page; `permission_denied` when `gameEvents` does not list `poe2.builds`; `stale_context` when the build's page is no longer on `site` (its file changed: the next value has the new `pageSite`); `unavailable` when `build` is not the build the widget's subscription shows, when it has no page (`pageSite` is `null`) or when no browser could open it; `busy` while a page or the builds folder opens or a `links.open` confirmation is open | `null` | fixed |
 | `session.subscribe` | capability `session.read` | subscribe | no | no | none | `{ elapsedMs, at }` counted from the start of the game process, or `null` without an active game | `Session` or `null` | fixed |
 | `game.subscribe` | capability `game.read` | subscribe | no | no | none | `{ steamAppId, name }` of the active game, or `null` without one: `steamAppId` is the game's Steam app ID, `null` for a game outside the Steam store (a game added by hand, a non-Steam shortcut), and `name` the game's name in the user's game list, `null` when the host has none | `Game` or `null` | fixed |
 | `telemetry.subscribe` | capability `telemetry.read` | subscribe | no | no | none | `{ cpu, ram, cpuTemperature, gpuTemperature, sources }`, or `null` without an active game: `cpu` is the game's share of the whole machine in % (0–100), `ram` its resident bytes, temperatures are °C or `null`, `sources` `{ cpuTemperature, gpuTemperature }` says whether the host has each sensor | `Telemetry` or `null` | fixed |
@@ -2022,6 +2038,216 @@ Warframe's world of the day and the week. `{ updatedAt, sortie, archonHunt, fiss
 | `nightwave` | `{ endsAt, challenges }` or `null` | Nightwave's current season, when the world state gives it. |
 | `nightwave.endsAt` | integer | When the season ends. |
 | `nightwave.challenges` | list of `{ id, name, kind, standing, endsAt, progressed, completed, description }` | The active challenges, daily ones first, at most `MAX_WARFRAME_NIGHTWAVE`. |
+
+#### `Poe2Events`
+
+Path of Exile 2's builds and passives taken, for the features the widget lists. Read whether the game runs or not. `{ playing, features, info }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `playing` | boolean | Whether Path of Exile 2 is the active game in PlayerVox OverCrow; always `false` for the standalone client, which it does not recognise: never make what the widget shows depend on it. |
+| `features` | `Poe2Features` | The status of each feature. |
+| `info` | `Poe2Info` | The state of each feature the widget follows. |
+
+#### `Poe2Features`
+
+The status of each Path of Exile 2 feature: `absent` while the game, its builds folder or its log is not found on this computer (the game makes the builds folder at its first launch: `openBuildsFolder` then fails with `unavailable`), `unavailable` when found but not readable. `{ builds, passives }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `builds` | `available` \| `unavailable` \| `absent` \| `undeclared` | `available`, `unavailable`, `absent` or `undeclared`. |
+| `passives` | `available` \| `unavailable` \| `absent` \| `undeclared` | `available`, `unavailable`, `absent` or `undeclared`. |
+
+#### `Poe2Info`
+
+The state of each Path of Exile 2 feature the widget follows, `null` for the others and while nothing is known. `{ builds, build, taken }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `builds` | `Poe2Builds` or `null` | The builds of the builds folder (`poe2.builds`). |
+| `build` | `Poe2Build` or `null` | The build the subscription names with `build`, or the first of the list when it names none or one no longer there; `null` without any build (`poe2.builds`). |
+| `taken` | `Poe2Taken` or `null` | The passives taken (`poe2.passives`). |
+
+#### `Poe2Builds`
+
+The builds of the game's builds folder. `{ list, more, unreadable }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `list` | list of `Poe2BuildSummary` | The builds, by name, at most `MAX_POE2_BUILDS`. |
+| `more` | integer | The builds left out of `list`. |
+| `unreadable` | integer | The build files PlayerVox OverCrow could not read. |
+
+#### `Poe2BuildSummary`
+
+A build of the list. `{ id, name, author, ascendancy, updatedAt }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `id` | text | Opaque ID of the build, stable while its file keeps its name; give it to `gameEvents.poe2.subscribe` to show it. |
+| `name` | text | Its name, as the author wrote it; empty when the file has none. |
+| `author` | text or `null` | Its author. |
+| `ascendancy` | `Poe2Ascendancy` or `null` | Its ascendancy, `null` when the file names none the passive tree knows. |
+| `updatedAt` | integer | When its file last changed, in Unix milliseconds. |
+
+#### `Poe2Ascendancy`
+
+The ascendancy of a build. `{ id, name, class, portrait, portraitPending }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `id` | text | The game's ID (`Warrior1`). |
+| `name` | text | Its name (`Titan`); the class's for an ascendancy the passive tree does not name. |
+| `class` | text | Its class (`Warrior`). |
+| `portrait` | `asset:` handle or `null` | `asset:` handle of the character's face from the official passive tree, 96 px square; the class's picture when the tree has none for the ascendancy; `null` while PlayerVox OverCrow has none. |
+| `portraitPending` | boolean | `true` while PlayerVox OverCrow gets the portrait. |
+
+#### `Poe2Build`
+
+A build ready to show. `{ id, name, author, ascendancy, updatedAt, pageSite, description, tree, points, unknown, truncated, steps, gems, slots }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `id` | text | Opaque ID of the build, stable while its file keeps its name; give it to `gameEvents.poe2.subscribe` to show it. |
+| `name` | text | Its name, as the author wrote it; empty when the file has none. |
+| `author` | text or `null` | Its author. |
+| `ascendancy` | `Poe2Ascendancy` or `null` | Its ascendancy, `null` when the file names none the passive tree knows. |
+| `updatedAt` | integer | When its file last changed, in Unix milliseconds. |
+| `pageSite` | text or `null` | The site of the build's page, a host name (`builds.example`) of at most `MAX_POE2_PAGE_SITE_BYTES`, for `gameEvents.poe2.openBuildPage`; `null` when the file names no page PlayerVox OverCrow opens. Show it whole where the user clicks: it is where the click leads. Never the page's address. |
+| `description` | `Poe2Note` or `null` | The build's description. |
+| `tree` | `ready` \| `pending` \| `unavailable` | `ready` with the official passive tree, `pending` while PlayerVox OverCrow gets it, `unavailable` when it cannot: `steps` is then empty, the rest is there. |
+| `points` | integer | The distinct passives of the build the passive tree knows. |
+| `unknown` | integer | The passives of the build the passive tree no longer has (an old build), left out of `steps`. |
+| `truncated` | boolean | `true` when a bound left something of the file out. |
+| `steps` | list of `Poe2Step` | The passives in the order to take them: each named passive in the file's order, with the small passives on the way to it. |
+| `gems` | list of `Poe2Gem` | The skill gems, in the file's order, at most `MAX_POE2_GEMS`. |
+| `slots` | list of `Poe2Slot` | The item hints, in the file's order, at most `MAX_POE2_SLOTS`. |
+
+#### `Poe2Step`
+
+A step of a build. `{ passive, path }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `passive` | `Poe2Passive` or `null` | The named passive of the step: notable, keystone, jewel socket or ascendancy notable; `null` for the last step, the small passives left. |
+| `path` | list of `Poe2Passive` | The small passives to take before it, in order. |
+
+#### `Poe2Passive`
+
+A passive of a build. `{ id, name, kind, stats, note, levels, weaponSet, icon, frame }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `id` | text | Its ID in the passive tree (`strength89`), as in `Poe2Taken`. |
+| `name` | text | Its name in the passive tree. |
+| `kind` | `small` \| `attribute` \| `notable` \| `keystone` \| `jewel` \| `ascendancy_small` \| `ascendancy_notable` | What it is. |
+| `stats` | list of text | Its effects, one line each, without the game's markup, at most `MAX_POE2_STATS`. |
+| `note` | `Poe2Note` or `null` | The author's note. |
+| `levels` | `Poe2Levels` or `null` | The levels at which the author takes it. |
+| `weaponSet` | integer or `null` | The weapon set it is taken for, 0 to 2, as the file says. |
+| `icon` | `asset:` handle or `null` | `asset:` handle of its image from the official passive tree, its own size (34, 49 or 68 px); `null` for a jewel socket and while PlayerVox OverCrow has none. |
+| `frame` | `Poe2Frame` | The game's frames for its kind. |
+
+#### `Poe2Frame`
+
+A passive's frames from the official passive tree, at their own size, the icon centred on them; each `null` while PlayerVox OverCrow has none. `{ allocated, canAllocate, unallocated }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `allocated` | `asset:` handle or `null` | `asset:` handle of the frame of a passive taken. |
+| `canAllocate` | `asset:` handle or `null` | Of a passive that can be taken next. |
+| `unallocated` | `asset:` handle or `null` | Of a passive not taken. |
+
+#### `Poe2Gem`
+
+A skill gem of a build. `{ id, name, hint, icon, iconPending, levels, note, supports }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `id` | text | The game's item ID. |
+| `name` | text or `null` | Its name, from the game's files (RePoE's export); `null` when the export does not have it. |
+| `hint` | text | Words read from its ID (`SupportGemFastForward` gives `Fast Forward`): never its real name, only a hint for a gem without `name`. |
+| `icon` | `asset:` handle or `null` | `asset:` handle of its image from the game's files (RePoE's export), 64 px square; `null` while PlayerVox OverCrow has none, or when the game has no image for it. |
+| `iconPending` | boolean | `true` while PlayerVox OverCrow gets the image. |
+| `levels` | `Poe2Levels` or `null` | The levels the author uses it at. |
+| `note` | `Poe2Note` or `null` | The author's note. |
+| `supports` | list of `Poe2Support` | Its support gems, at most `MAX_POE2_SUPPORTS`. |
+
+#### `Poe2Support`
+
+A support gem of a skill gem. `{ id, name, hint, icon, iconPending, levels, note }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `id` | text | The game's item ID. |
+| `name` | text or `null` | Its name, from the game's files (RePoE's export); `null` when the export does not have it. |
+| `hint` | text | Words read from its ID (`SupportGemFastForward` gives `Fast Forward`): never its real name, only a hint for a gem without `name`. |
+| `icon` | `asset:` handle or `null` | `asset:` handle of its image from the game's files (RePoE's export), 64 px square; `null` while PlayerVox OverCrow has none, or when the game has no image for it. |
+| `iconPending` | boolean | `true` while PlayerVox OverCrow gets the image. |
+| `levels` | `Poe2Levels` or `null` | The levels the author uses it at. |
+| `note` | `Poe2Note` or `null` | The author's note. |
+
+#### `Poe2Slot`
+
+An item hint of a build. `{ slot, index, x, y, levels, unique, note }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `slot` | `weapon` \| `offhand` \| `helmet` \| `body` \| `gloves` \| `boots` \| `amulet` \| `ring` \| `belt` \| `flask` \| `charm` \| `other` | The inventory slot. |
+| `index` | integer | Its number as the game counts it: 2 for the second weapon set's weapon or the second ring. |
+| `x` | integer | Its column, as the file says (flasks, charms). |
+| `y` | integer | Its row. |
+| `levels` | `Poe2Levels` or `null` | The levels the hint is for. |
+| `unique` | text or `null` | The unique item the author suggests, by name. |
+| `note` | `Poe2Note` or `null` | The author's note. |
+
+#### `Poe2Levels`
+
+A range of character levels. `{ min, max }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `min` | integer | From this level. |
+| `max` | integer | To this level; 100 when the file gives only the first. |
+
+#### `Poe2Note`
+
+A note of a build's author, the game's markup made into segments. `{ lines, truncated }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `lines` | list of list of `Poe2Segment` | Its lines, each a list of segments, at most `MAX_POE2_NOTE_LINES` and `MAX_POE2_NOTE_SEGMENTS` in all. |
+| `truncated` | boolean | `true` when a bound cut it. |
+
+#### `Poe2Segment`
+
+A run of text of one style. `{ text, colour, bold, italic }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `text` | text | Its text. |
+| `colour` | `red` \| `orange` \| `yellow` \| `green` \| `blue` \| `indigo` \| `violet` \| `black` \| `white` \| `grey` \| `bronze` \| `silver` \| `gold` \| `unique` or `Poe2Rgb` or `null` | A colour of the game's markup, by name, or the exact colour of an `rgb(…)`; `null` for the text's own. |
+| `bold` | boolean | Bold. |
+| `italic` | boolean | Italic. |
+
+#### `Poe2Rgb`
+
+An exact colour. `{ r, g, b }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `r` | integer | Red, 0 to 255. |
+| `g` | integer | Green, 0 to 255. |
+| `b` | integer | Blue, 0 to 255. |
+
+#### `Poe2Taken`
+
+The passives taken, from the whole game log: the log does not name the character, so every character of the computer is mixed. A widget compares them with the build it shows and keeps the player's corrections in its storage. `{ passives, more }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `passives` | list of `{ id, allocations }` | The passives taken more times than refunded, by ID, at most `MAX_POE2_TAKEN`. |
+| `more` | integer | The passives taken left out of `passives`. |
 
 Service error codes: `invalid_request`, `permission_denied`, `gesture_required`, `not_connected`, `account_refused`, `review_removed_by_moderation`, `stale_context`, `unavailable`, `busy`, `cancelled`, `quota_exceeded`, `unsupported`, `url_invalid`, `resolve_failed`, `address_denied`, `too_many_addresses`, `peer_mismatch`, `redirect_denied`, `encoding_denied`, `content_type_denied`, `response_metadata_limit`, `request_body_limit`, `response_body_limit`, `image_invalid`, `timeout`, `transport_failed`.
 

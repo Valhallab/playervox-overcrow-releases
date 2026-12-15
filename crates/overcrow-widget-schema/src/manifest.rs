@@ -175,7 +175,7 @@ pub const PERMISSION_FIELDS: &[Field] = &[
     Field::optional(
         "gameEvents",
         ValueType::ListOf("game event", &MAX_GAME_EVENTS),
-        "Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`.",
+        "Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `poe2.builds`, `poe2.passives`.",
     ),
     Field::optional(
         "capabilities",
@@ -307,7 +307,8 @@ impl Manifest {
     /// for a Steam declaration that lists `local` `achievements`,
     /// `open-links` for `permissions.links`, `active-game` for
     /// `game.read` or the PlayerVox score beside a way out,
-    /// `game-events-warframe` for a `warframe.*` game event, and
+    /// `game-events-warframe` for a `warframe.*` game event,
+    /// `game-events-poe2` for a `poe2.*` one, and
     /// `user-accent` for `accent`, with `user-accent-roles` for
     /// `"accent": "user-roles"`); empty for a manifest without any.
     pub fn features(&self) -> BTreeSet<&'static str> {
