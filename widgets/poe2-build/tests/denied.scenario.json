@@ -1,0 +1,51 @@
+{
+ "scenarioVersion": 1,
+ "name": "denied",
+ "description": "The player did not allow the game events.",
+ "host": {
+  "mode": "interactive",
+  "size": {
+   "width": 320,
+   "height": 500
+  },
+  "theme": "dark",
+  "scale": 1000,
+  "locale": "en",
+  "grants": [
+   "storage"
+  ]
+ },
+ "assets": {
+  "portrait": "tests/poe2/portrait.png",
+  "icon-small": "tests/poe2/icon-small.png",
+  "icon-big": "tests/poe2/icon-big.png",
+  "gem": "tests/poe2/gem.png",
+  "frame-small-on": "tests/poe2/frame-small-on.png",
+  "frame-small-off": "tests/poe2/frame-small-off.png",
+  "frame-big-on": "tests/poe2/frame-big-on.png",
+  "frame-big-off": "tests/poe2/frame-big-off.png"
+ },
+ "steps": [
+  {
+   "expect": {
+    "fault": "none",
+    "image": "en-100",
+    "text": [
+     "Access denied",
+     "Allow “Path of Exile 2: build files” in the Control Center."
+    ]
+   }
+  },
+  {
+   "host": {
+    "mode": "passive"
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "image": "game"
+   }
+  }
+ ]
+}

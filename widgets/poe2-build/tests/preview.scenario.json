@@ -1,0 +1,1680 @@
+{
+ "scenarioVersion": 1,
+ "name": "preview",
+ "description": "The preview of the widget's listing: a build composed from the public passive tree, with the game's names and images as PlayerVox OverCrow gives them.",
+ "host": {
+  "mode": "interactive",
+  "size": {
+   "width": 320,
+   "height": 440
+  },
+  "theme": "dark",
+  "scale": 1500,
+  "locale": "en",
+  "background": "#1e242e",
+  "storage": {
+   "build.24e5ad1950d593e6f164c3dd6f354564": {
+    "fixes": {},
+    "gems": [
+     "Metadata/Items/Gems/SkillGemSpark",
+     "Metadata/Items/Gems/SkillGemSpark/Metadata/Items/Gems/SupportGemPierce",
+     "Metadata/Items/Gems/SkillGemSpark/Metadata/Items/Gems/SupportGemControlledDestruction",
+     "Metadata/Items/Gems/SkillGemFlameWall",
+     "Metadata/Items/Gems/SkillGemOrbOfStorms",
+     "Metadata/Items/Gems/SkillGemOrbOfStorms/Metadata/Items/Gems/SupportGemMagnifiedEffect",
+     "Metadata/Items/Gems/SkillGemOrbOfStorms/Metadata/Items/Gems/SupportGemShockSiphon",
+     "Metadata/Items/Gems/SkillGemArc"
+    ]
+   }
+  }
+ },
+ "assets": {
+  "frame-notable-unallocated": "tests/preview/frame-notable-unallocated.png",
+  "frame-small-allocated": "tests/preview/frame-small-allocated.png",
+  "frame-small-can-allocate": "tests/preview/frame-small-can-allocate.png",
+  "icon-notable-critical-damage": "tests/preview/icon-notable-critical-damage.png",
+  "icon-notable-elemental-damage": "tests/preview/icon-notable-elemental-damage.png",
+  "icon-notable-lightning": "tests/preview/icon-notable-lightning.png",
+  "icon-small-elemental-damage": "tests/preview/icon-small-elemental-damage.png",
+  "portrait-stormweaver": "tests/preview/portrait-stormweaver.png"
+ },
+ "steps": [
+  {
+   "gameEvents": {
+    "poe2": {
+     "features": {
+      "builds": "available",
+      "passives": "available"
+     },
+     "info": {
+      "build": {
+       "ascendancy": {
+        "class": "Sorceress",
+        "id": "Sorceress1",
+        "name": "Stormweaver",
+        "portrait": "fixture:portrait-stormweaver",
+        "portraitPending": false
+       },
+       "author": "Nova",
+       "description": {
+        "lines": [
+         [
+          {
+           "bold": false,
+           "colour": null,
+           "italic": false,
+           "text": "A lightning caster for the campaign: Shock everything, then hit it harder."
+          }
+         ]
+        ],
+        "truncated": false
+       },
+       "gems": [
+        {
+         "hint": "Spark",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemSpark",
+         "levels": null,
+         "name": "Spark",
+         "note": null,
+         "supports": [
+          {
+           "hint": "Pierce",
+           "icon": null,
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemPierce",
+           "levels": null,
+           "name": "Pierce I",
+           "note": null
+          },
+          {
+           "hint": "Controlled Destruction",
+           "icon": null,
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemControlledDestruction",
+           "levels": null,
+           "name": "Controlled Destruction",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Flame Wall",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemFlameWall",
+         "levels": null,
+         "name": "Flame Wall",
+         "note": null,
+         "supports": []
+        },
+        {
+         "hint": "Orb Of Storms",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemOrbOfStorms",
+         "levels": null,
+         "name": "Orb of Storms",
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Cast it first: it Shocks what stands under it"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "supports": [
+          {
+           "hint": "Magnified Effect",
+           "icon": null,
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+           "levels": null,
+           "name": "Magnified Area I",
+           "note": null
+          },
+          {
+           "hint": "Shock Siphon",
+           "icon": null,
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemShockSiphon",
+           "levels": null,
+           "name": "Shock Siphon",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Arc",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemArc",
+         "levels": {
+          "max": 100,
+          "min": 14
+         },
+         "name": "Arc",
+         "note": null,
+         "supports": [
+          {
+           "hint": "Chain",
+           "icon": null,
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemChain",
+           "levels": null,
+           "name": "Chain I",
+           "note": null
+          },
+          {
+           "hint": "Lightning Exposure",
+           "icon": null,
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemLightningExposure",
+           "levels": null,
+           "name": "Lightning Exposure",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Conductivity",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemConductivity",
+         "levels": null,
+         "name": "Conductivity",
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": true,
+             "colour": null,
+             "italic": false,
+             "text": "Bosses only"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "supports": [
+          {
+           "hint": "Heightened Curse",
+           "icon": null,
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemHeightenedCurse",
+           "levels": null,
+           "name": "Heightened Curse",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Lightning Conduit",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemLightningConduit",
+         "levels": {
+          "max": 100,
+          "min": 22
+         },
+         "name": "Lightning Conduit",
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Only on a "
+            },
+            {
+             "bold": false,
+             "colour": "blue",
+             "italic": false,
+             "text": "Shocked"
+            },
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": " enemy"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "supports": [
+          {
+           "hint": "Concentrated Effect",
+           "icon": null,
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+           "levels": null,
+           "name": "Concentrated Area",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Mana Tempest",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemManaTempest",
+         "levels": null,
+         "name": "Mana Tempest",
+         "note": null,
+         "supports": []
+        }
+       ],
+       "id": "24e5ad1950d593e6f164c3dd6f354564",
+       "name": "Storm Front",
+       "points": 55,
+       "slots": [
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Any staff or wand"
+            }
+           ],
+           [
+            {
+             "bold": true,
+             "colour": null,
+             "italic": false,
+             "text": "Priority"
+            }
+           ],
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "1. + to Level of Lightning Spell Skills"
+            }
+           ],
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "2. Spell Damage"
+            }
+           ],
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "3. Cast Speed"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "weapon",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Energy Shield, then Mana"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "helmet",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "The most Energy Shield you can find"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "body",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Energy Shield and Resistances"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "gloves",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": "green",
+             "italic": false,
+             "text": "Movement Speed"
+            },
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": " first"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "boots",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Spirit and Mana Regeneration"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "amulet",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Resistances; Lightning Damage is a bonus"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "ring",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 2,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Resistances; Lightning Damage is a bonus"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "ring",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Life and Resistances"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "belt",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        }
+       ],
+       "steps": [
+        {
+         "passive": {
+          "frame": {
+           "allocated": null,
+           "canAllocate": null,
+           "unallocated": "fixture:frame-notable-unallocated"
+          },
+          "icon": null,
+          "id": "witch_sorceress_notable1",
+          "kind": "notable",
+          "levels": null,
+          "name": "Raw Power",
+          "note": null,
+          "stats": [
+           "20% increased Spell Damage",
+           "+10 to Intelligence"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "spells18",
+           "kind": "small",
+           "levels": null,
+           "name": "Spell Damage",
+           "note": null,
+           "stats": [
+            "10% increased Spell Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "spells15",
+           "kind": "small",
+           "levels": null,
+           "name": "Spell Damage",
+           "note": null,
+           "stats": [
+            "10% increased Spell Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "spell_criticals2__",
+           "kind": "small",
+           "levels": null,
+           "name": "Spell Damage",
+           "note": null,
+           "stats": [
+            "8% increased Spell Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "spell_criticals1",
+           "kind": "small",
+           "levels": null,
+           "name": "Spell Damage",
+           "note": null,
+           "stats": [
+            "8% increased Spell Damage"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": null,
+           "canAllocate": null,
+           "unallocated": "fixture:frame-notable-unallocated"
+          },
+          "icon": null,
+          "id": "witch_sorceress_notable2",
+          "kind": "notable",
+          "levels": null,
+          "name": "Pure Energy",
+          "note": null,
+          "stats": [
+           "30% increased maximum Energy Shield",
+           "+10 to Intelligence"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "energy_shield15",
+           "kind": "small",
+           "levels": null,
+           "name": "Energy Shield",
+           "note": null,
+           "stats": [
+            "+10 to maximum Energy Shield"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "energy_shield14",
+           "kind": "small",
+           "levels": null,
+           "name": "Energy Shield",
+           "note": null,
+           "stats": [
+            "+10 to maximum Energy Shield"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "energy_shield_recovery19",
+           "kind": "small",
+           "levels": null,
+           "name": "Energy Shield Delay",
+           "note": null,
+           "stats": [
+            "6% faster start of Energy Shield Recharge"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "energy_shield_recovery20",
+           "kind": "small",
+           "levels": null,
+           "name": "Energy Shield Delay",
+           "note": null,
+           "stats": [
+            "6% faster start of Energy Shield Recharge"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": null,
+           "canAllocate": null,
+           "unallocated": "fixture:frame-notable-unallocated"
+          },
+          "icon": "fixture:icon-notable-elemental-damage",
+          "id": "cold34",
+          "kind": "notable",
+          "levels": null,
+          "name": "Elemental Force",
+          "note": null,
+          "stats": [
+           "+3% to all Elemental Resistances",
+           "20% increased Elemental Damage"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": "fixture:icon-small-elemental-damage",
+           "id": "elemental14",
+           "kind": "small",
+           "levels": null,
+           "name": "Elemental Damage",
+           "note": null,
+           "stats": [
+            "8% increased Elemental Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": "fixture:icon-small-elemental-damage",
+           "id": "cold2",
+           "kind": "small",
+           "levels": null,
+           "name": "Elemental Damage",
+           "note": null,
+           "stats": [
+            "10% increased Elemental Damage"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": null,
+           "canAllocate": null,
+           "unallocated": "fixture:frame-notable-unallocated"
+          },
+          "icon": null,
+          "id": "shadow_monk_notable1",
+          "kind": "notable",
+          "levels": null,
+          "name": "Flow Like Water",
+          "note": null,
+          "stats": [
+           "8% increased Skill Speed",
+           "+5 to Dexterity and Intelligence"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "intelligence19",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "attributes39",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "intelligence81",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "attributes40",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "intelligence5",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": null,
+           "canAllocate": null,
+           "unallocated": "fixture:frame-notable-unallocated"
+          },
+          "icon": null,
+          "id": "lightning41",
+          "kind": "notable",
+          "levels": null,
+          "name": "Essence of the Storm",
+          "note": null,
+          "stats": [
+           "Gain 5% of Damage as Extra Lightning Damage",
+           "30% increased chance to Shock"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "lightning42",
+           "kind": "small",
+           "levels": null,
+           "name": "Shock Chance",
+           "note": null,
+           "stats": [
+            "15% increased chance to Shock"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": null,
+           "canAllocate": null,
+           "unallocated": "fixture:frame-notable-unallocated"
+          },
+          "icon": "fixture:icon-notable-lightning",
+          "id": "lightning45",
+          "kind": "notable",
+          "levels": null,
+          "name": "Alternating Current",
+          "note": null,
+          "stats": [
+           "25% increased Mana Regeneration Rate if you have Shocked an Enemy Recently",
+           "20% increased Magnitude of Shock you inflict"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "attributes38",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "intelligence79",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "lightning28",
+           "kind": "small",
+           "levels": null,
+           "name": "Shock Effect and Mana Regeneration",
+           "note": null,
+           "stats": [
+            "6% increased Mana Regeneration Rate",
+            "10% increased Magnitude of Shock you inflict"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "lightning44",
+           "kind": "small",
+           "levels": null,
+           "name": "Shock Effect and Mana Regeneration",
+           "note": null,
+           "stats": [
+            "6% increased Mana Regeneration Rate",
+            "10% increased Magnitude of Shock you inflict"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "lightning48",
+           "kind": "small",
+           "levels": null,
+           "name": "Shock Effect and Mana Regeneration",
+           "note": null,
+           "stats": [
+            "6% increased Mana Regeneration Rate",
+            "10% increased Magnitude of Shock you inflict"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": null,
+           "canAllocate": null,
+           "unallocated": "fixture:frame-notable-unallocated"
+          },
+          "icon": "fixture:icon-notable-lightning",
+          "id": "lightning40",
+          "kind": "notable",
+          "levels": null,
+          "name": "Echoing Thunder",
+          "note": {
+           "lines": [
+            [
+             {
+              "bold": false,
+              "colour": "blue",
+              "italic": false,
+              "text": "Cast Orb of Storms first to Shock"
+             }
+            ]
+           ],
+           "truncated": false
+          },
+          "stats": [
+           "30% increased Elemental Damage if you've Shocked an Enemy Recently"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": "fixture:icon-small-elemental-damage",
+           "id": "elemental22",
+           "kind": "small",
+           "levels": null,
+           "name": "Elemental Damage",
+           "note": null,
+           "stats": [
+            "10% increased Elemental Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": "fixture:icon-small-elemental-damage",
+           "id": "elemental44",
+           "kind": "small",
+           "levels": null,
+           "name": "Elemental Damage",
+           "note": null,
+           "stats": [
+            "10% increased Elemental Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": "fixture:icon-small-elemental-damage",
+           "id": "elemental43",
+           "kind": "small",
+           "levels": null,
+           "name": "Elemental Damage",
+           "note": null,
+           "stats": [
+            "10% increased Elemental Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": "fixture:icon-small-elemental-damage",
+           "id": "elemental42",
+           "kind": "small",
+           "levels": null,
+           "name": "Elemental Damage",
+           "note": null,
+           "stats": [
+            "10% increased Elemental Damage"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": null,
+           "canAllocate": null,
+           "unallocated": "fixture:frame-notable-unallocated"
+          },
+          "icon": "fixture:icon-notable-lightning",
+          "id": "lightning_penetration22_",
+          "kind": "notable",
+          "levels": null,
+          "name": "Overload",
+          "note": null,
+          "stats": [
+           "Damage Penetrates 10% Lightning Resistance if on Low Mana",
+           "Damage Penetrates 15% Lightning Resistance"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "attributes68",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "intelligence62",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "lightning_penetration1",
+           "kind": "small",
+           "levels": null,
+           "name": "Lightning Penetration",
+           "note": null,
+           "stats": [
+            "Damage Penetrates 6% Lightning Resistance"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "lightning_penetration2",
+           "kind": "small",
+           "levels": null,
+           "name": "Lightning Penetration",
+           "note": null,
+           "stats": [
+            "Damage Penetrates 6% Lightning Resistance"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "lightning_penetration3",
+           "kind": "small",
+           "levels": null,
+           "name": "Lightning Penetration",
+           "note": null,
+           "stats": [
+            "Damage Penetrates 6% Lightning Resistance"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": null,
+           "canAllocate": null,
+           "unallocated": "fixture:frame-notable-unallocated"
+          },
+          "icon": "fixture:icon-notable-critical-damage",
+          "id": "criticals3",
+          "kind": "notable",
+          "levels": null,
+          "name": "Crashing Wave",
+          "note": null,
+          "stats": [
+           "35% increased Damage if you've dealt a Critical Hit in the past 8 seconds"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "criticals11",
+           "kind": "small",
+           "levels": null,
+           "name": "Critical Damage",
+           "note": null,
+           "stats": [
+            "15% increased Critical Damage Bonus"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": null,
+           "canAllocate": null,
+           "unallocated": "fixture:frame-notable-unallocated"
+          },
+          "icon": "fixture:icon-notable-lightning",
+          "id": "lightning_penetration25",
+          "kind": "notable",
+          "levels": null,
+          "name": "Breath of Lightning",
+          "note": null,
+          "stats": [
+           "Damage Penetrates 15% Lightning Resistance",
+           "+10 to Dexterity"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "intelligence18",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "intelligence17",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "intelligence16",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "intelligence88",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "lightning_penetration8",
+           "kind": "small",
+           "levels": null,
+           "name": "Lightning Penetration",
+           "note": null,
+           "stats": [
+            "Damage Penetrates 6% Lightning Resistance"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "lightning_penetration10",
+           "kind": "small",
+           "levels": null,
+           "name": "Lightning Penetration",
+           "note": null,
+           "stats": [
+            "Damage Penetrates 6% Lightning Resistance"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": null,
+           "canAllocate": null,
+           "unallocated": "fixture:frame-notable-unallocated"
+          },
+          "icon": "fixture:icon-notable-elemental-damage",
+          "id": "elemental40",
+          "kind": "notable",
+          "levels": null,
+          "name": "Stormbreaker",
+          "note": null,
+          "stats": [
+           "20% increased Damage for each type of Elemental Ailment on Enemy"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "intelligence6",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "attributes21",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "attributes57",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": null,
+           "id": "intelligence46",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Attribute",
+           "note": null,
+           "stats": [
+            "+5 to any Attribute"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": "fixture:icon-small-elemental-damage",
+           "id": "elemental53",
+           "kind": "small",
+           "levels": null,
+           "name": "Elemental Damage",
+           "note": null,
+           "stats": [
+            "10% increased Elemental Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": "fixture:icon-small-elemental-damage",
+           "id": "elemental50",
+           "kind": "small",
+           "levels": null,
+           "name": "Elemental Ailment Duration",
+           "note": null,
+           "stats": [
+            "10% increased Duration of Ignite, Shock and Chill on Enemies"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-allocated",
+            "canAllocate": "fixture:frame-small-can-allocate",
+            "unallocated": null
+           },
+           "icon": "fixture:icon-small-elemental-damage",
+           "id": "elemental52",
+           "kind": "small",
+           "levels": null,
+           "name": "Elemental Ailment Chance",
+           "note": null,
+           "stats": [
+            "24% increased Flammability Magnitude",
+            "12% increased Freeze Buildup",
+            "12% increased chance to Shock"
+           ],
+           "weaponSet": null
+          }
+         ]
+        }
+       ],
+       "tree": "ready",
+       "truncated": false,
+       "unknown": 0,
+       "updatedAt": 1797348332957
+      },
+      "builds": {
+       "list": [
+        {
+         "ascendancy": {
+          "class": "Sorceress",
+          "id": "Sorceress1",
+          "name": "Stormweaver",
+          "portrait": "fixture:portrait-stormweaver",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "24e5ad1950d593e6f164c3dd6f354564",
+         "name": "Storm Front",
+         "updatedAt": 1797348332957
+        }
+       ],
+       "more": 0,
+       "unreadable": 0
+      },
+      "taken": {
+       "more": 0,
+       "passives": [
+        {
+         "allocations": 1,
+         "id": "attributes38"
+        },
+        {
+         "allocations": 1,
+         "id": "attributes39"
+        },
+        {
+         "allocations": 1,
+         "id": "attributes40"
+        },
+        {
+         "allocations": 1,
+         "id": "cold2"
+        },
+        {
+         "allocations": 1,
+         "id": "cold34"
+        },
+        {
+         "allocations": 1,
+         "id": "elemental14"
+        },
+        {
+         "allocations": 1,
+         "id": "elemental22"
+        },
+        {
+         "allocations": 1,
+         "id": "elemental43"
+        },
+        {
+         "allocations": 1,
+         "id": "elemental44"
+        },
+        {
+         "allocations": 1,
+         "id": "energy_shield14"
+        },
+        {
+         "allocations": 1,
+         "id": "energy_shield15"
+        },
+        {
+         "allocations": 1,
+         "id": "energy_shield_recovery19"
+        },
+        {
+         "allocations": 1,
+         "id": "energy_shield_recovery20"
+        },
+        {
+         "allocations": 1,
+         "id": "intelligence19"
+        },
+        {
+         "allocations": 1,
+         "id": "intelligence5"
+        },
+        {
+         "allocations": 1,
+         "id": "intelligence79"
+        },
+        {
+         "allocations": 1,
+         "id": "intelligence81"
+        },
+        {
+         "allocations": 1,
+         "id": "lightning28"
+        },
+        {
+         "allocations": 1,
+         "id": "lightning41"
+        },
+        {
+         "allocations": 1,
+         "id": "lightning42"
+        },
+        {
+         "allocations": 1,
+         "id": "lightning44"
+        },
+        {
+         "allocations": 1,
+         "id": "lightning45"
+        },
+        {
+         "allocations": 1,
+         "id": "lightning48"
+        },
+        {
+         "allocations": 1,
+         "id": "shadow_monk_notable1"
+        },
+        {
+         "allocations": 1,
+         "id": "spell_criticals1"
+        },
+        {
+         "allocations": 1,
+         "id": "spell_criticals2__"
+        },
+        {
+         "allocations": 1,
+         "id": "spells15"
+        },
+        {
+         "allocations": 1,
+         "id": "spells18"
+        },
+        {
+         "allocations": 1,
+         "id": "witch_sorceress_notable1"
+        },
+        {
+         "allocations": 1,
+         "id": "witch_sorceress_notable2"
+        }
+       ]
+      }
+     },
+     "playing": true
+    }
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "image": "preview",
+    "text": [
+     "Take now",
+     "Echoing Thunder",
+     "Stormbreaker",
+     "Cast Orb of Storms first to Shock"
+    ]
+   }
+  }
+ ]
+}

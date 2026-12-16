@@ -4,7 +4,7 @@
 today and this week, and when each list resets: the Sortie, the Archon
 Hunt, Netracells, the Circuit and Nightwave, with Baro Ki'Teer's next
 visit. A PlayerVox widget of the catalog, not a built-in: written against
-the public `@overcrow/sdk` and its [game events](../../docs/content/en/game-events.md),
+the public `@overcrow/sdk` and its [Warframe game events](../../docs/content/en/warframe.md),
 and packaged with `overcrow-widget` like any creator's widget. MIT.
 
 Warframe and related names remain trademarks of their respective owners

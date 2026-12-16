@@ -1,0 +1,16 @@
+{
+  "justifications": [
+    {
+      "permission": "gameEvent:poe2.builds",
+      "text": "Reads the builds of Path of Exile 2's builds folder as PlayerVox OverCrow gives them (name, author, ascendancy, passives in order, gems, item advice and the author's notes), to show the build step by step, and opens that folder when the player clicks \"Open builds folder\". The widget never learns where the folder is, nor a file's name."
+    },
+    {
+      "permission": "gameEvent:poe2.passives",
+      "text": "Reads the passives the game's log shows taken, every character of the computer together, to tick the build's steps on their own. No character name, chat or other player is given to the widget."
+    },
+    {
+      "permission": "storage",
+      "text": "Keeps, on this computer, the build chosen last and, for each build, the steps corrected by hand and the gems ticked (a few KB, the 24 builds used last)."
+    }
+  ]
+}

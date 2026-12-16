@@ -1,0 +1,1183 @@
+{
+ "scenarioVersion": 1,
+ "name": "tree-unavailable",
+ "description": "The passive tree could not be fetched: the gems and the gear are there.",
+ "host": {
+  "mode": "interactive",
+  "size": {
+   "width": 320,
+   "height": 500
+  },
+  "theme": "dark",
+  "scale": 1000,
+  "locale": "en"
+ },
+ "assets": {
+  "portrait": "tests/poe2/portrait.png",
+  "icon-small": "tests/poe2/icon-small.png",
+  "icon-big": "tests/poe2/icon-big.png",
+  "gem": "tests/poe2/gem.png",
+  "frame-small-on": "tests/poe2/frame-small-on.png",
+  "frame-small-off": "tests/poe2/frame-small-off.png",
+  "frame-big-on": "tests/poe2/frame-big-on.png",
+  "frame-big-off": "tests/poe2/frame-big-off.png"
+ },
+ "steps": [
+  {
+   "gameEvents": {
+    "poe2": {
+     "playing": true,
+     "features": {
+      "builds": "available",
+      "passives": "available"
+     },
+     "info": {
+      "builds": {
+       "list": [
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "7ecbe53a89dbcc5474993de303f61e05",
+         "name": "Aster Shard Glint",
+         "updatedAt": 1797287978987
+        },
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "33b89f5c7ba9f806397727800646c67b",
+         "name": "Willow Edge Vigil",
+         "updatedAt": 1797287978987
+        },
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "0c222204ff52ca2b71d7d27b7f21b12a",
+         "name": "Plume Tide Dusk",
+         "updatedAt": 1797287978987
+        },
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "5f0018121e9c0367c28416f7e79f95e1",
+         "name": "Solace Edge North",
+         "updatedAt": 1797287978987
+        },
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "0bce869ad22fc7c95b3112bf4afab5a8",
+         "name": "Quill Ward Spark",
+         "updatedAt": 1797287978987
+        },
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "39eccb038cd0d9bc8ef83d5001a33887",
+         "name": "Ivory Haze Vigil",
+         "updatedAt": 1797287978987
+        }
+       ],
+       "more": 0,
+       "unreadable": 0
+      },
+      "build": {
+       "ascendancy": {
+        "class": "Nova",
+        "id": "Nova1",
+        "name": "Starseer",
+        "portrait": "fixture:portrait",
+        "portraitPending": false
+       },
+       "author": "Nova",
+       "description": null,
+       "gems": [
+        {
+         "hint": "Gale Gale",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemBloomFrost",
+         "levels": null,
+         "name": "Gale Gale",
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Take it ",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": "AFTER",
+             "colour": "red",
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": " Opal North",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "supports": [
+          {
+           "hint": "Kestrel Willow",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemShardUrsa",
+           "levels": null,
+           "name": "Shard Solace",
+           "note": null
+          },
+          {
+           "hint": "Zephyr Cinder",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemShardQuartz",
+           "levels": null,
+           "name": "Tarn Lark",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Quartz Bloom",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemFrostEmber",
+         "levels": {
+          "min": 4,
+          "max": 100
+         },
+         "name": "Quartz Bloom",
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Take it ",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": "BEFORE",
+             "colour": "green",
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": " Gale Gale",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "supports": [
+          {
+           "hint": "Zephyr Cinder",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemShardQuartz",
+           "levels": null,
+           "name": "Tarn Lark",
+           "note": null
+          },
+          {
+           "hint": "Opal Bloom",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemIvoryLumen",
+           "levels": null,
+           "name": "Willow Tide",
+           "note": null
+          },
+          {
+           "hint": "Thorn Quill",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemVeilNorth",
+           "levels": null,
+           "name": "Quill Frost",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Aster Thorn",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemPlumeHaze",
+         "levels": null,
+         "name": "Sable Solace",
+         "note": null,
+         "supports": []
+        },
+        {
+         "hint": "Cinder Kestrel",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemZephyrSolace",
+         "levels": {
+          "max": 100,
+          "min": 6
+         },
+         "name": "Bloom Edge",
+         "note": null,
+         "supports": [
+          {
+           "hint": "North Bloom",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemPlumeShard",
+           "levels": null,
+           "name": "Opal Haze",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Frost Jade",
+         "icon": "fixture:gem",
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemHollowTarn",
+         "levels": null,
+         "name": "Opal North",
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Any colour works; ",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": "blue",
+             "colour": {
+              "r": 40,
+              "g": 60,
+              "b": 160
+             },
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": " is best, ",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": "black",
+             "colour": "black",
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": " never",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "supports": [
+          {
+           "hint": "Hollow Shard",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemLarkUrsa",
+           "levels": null,
+           "name": "Ember Shard",
+           "note": null
+          },
+          {
+           "hint": "Edge Aster",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemOpalOpal",
+           "levels": null,
+           "name": "Crest Quartz",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Quartz Lark",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemTideQuartz",
+         "levels": null,
+         "name": null,
+         "note": null,
+         "supports": []
+        },
+        {
+         "hint": "Lumen Umber",
+         "icon": "fixture:gem",
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemWardTide",
+         "levels": {
+          "max": 100,
+          "min": 10
+         },
+         "name": "Edge Sable",
+         "note": null,
+         "supports": []
+        }
+       ],
+       "id": "0c222204ff52ca2b71d7d27b7f21b12a",
+       "name": "Plume Tide Dusk",
+       "points": 52,
+       "slots": [
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 1
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Any Two Handed Tarn",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ],
+           [
+            {
+             "text": "Stat priority",
+             "colour": null,
+             "bold": true,
+             "italic": false
+            }
+           ],
+           [
+            {
+             "text": "1. Highest ",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": "edge",
+             "colour": "orange",
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": " damage",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ],
+           [
+            {
+             "text": "2. Any rift resistance",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "weapon",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 2,
+         "levels": {
+          "max": 100,
+          "min": 1
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Mire zephyr"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "weapon",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 5
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Armour (Vigil base)",
+             "colour": "red",
+             "bold": false,
+             "italic": false
+            }
+           ],
+           [
+            {
+             "text": "Ward first, then solace",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "helmet",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 1
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Keep it until the last act",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ],
+           [
+            {
+             "text": "then swap for a rare",
+             "colour": null,
+             "bold": false,
+             "italic": true
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "body",
+         "unique": "Umber Kestrel Mantle",
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 1
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Verdant will"
+            }
+           ],
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "frost frost ursa ward brine ti"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "gloves",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 5
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "North lark mire"
+            }
+           ],
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "shard ward quill haze verdant b"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "boots",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Brine tide z"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "amulet",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Dusk brine l"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "belt",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Opal quar"
+            }
+           ],
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "quill veil ivory brine ivory t"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "ring",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 2,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Quartz ed"
+            }
+           ],
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "veil veil cinder mire glint br"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "ring",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 10
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "North umber north"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "flask",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 4
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Quill willow mire"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "flask",
+         "unique": null,
+         "x": 1,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 5
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Crest brine lu"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "charm",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        }
+       ],
+       "steps": [],
+       "tree": "unavailable",
+       "truncated": false,
+       "unknown": 0,
+       "updatedAt": 1797287978987
+      },
+      "taken": {
+       "more": 0,
+       "passives": [
+        {
+         "allocations": 1,
+         "id": "nova1"
+        },
+        {
+         "allocations": 1,
+         "id": "nova10"
+        },
+        {
+         "allocations": 1,
+         "id": "nova100"
+        },
+        {
+         "allocations": 1,
+         "id": "nova101"
+        },
+        {
+         "allocations": 2,
+         "id": "nova102"
+        },
+        {
+         "allocations": 2,
+         "id": "nova11"
+        },
+        {
+         "allocations": 2,
+         "id": "nova12"
+        },
+        {
+         "allocations": 2,
+         "id": "nova13"
+        },
+        {
+         "allocations": 2,
+         "id": "nova14"
+        },
+        {
+         "allocations": 1,
+         "id": "nova15"
+        },
+        {
+         "allocations": 2,
+         "id": "nova16"
+        },
+        {
+         "allocations": 1,
+         "id": "nova17"
+        },
+        {
+         "allocations": 1,
+         "id": "nova18"
+        },
+        {
+         "allocations": 1,
+         "id": "nova19"
+        },
+        {
+         "allocations": 1,
+         "id": "nova2"
+        },
+        {
+         "allocations": 1,
+         "id": "nova20"
+        },
+        {
+         "allocations": 1,
+         "id": "nova21"
+        },
+        {
+         "allocations": 1,
+         "id": "nova23"
+        },
+        {
+         "allocations": 1,
+         "id": "nova24"
+        },
+        {
+         "allocations": 1,
+         "id": "nova25"
+        },
+        {
+         "allocations": 1,
+         "id": "nova26"
+        },
+        {
+         "allocations": 1,
+         "id": "nova27"
+        },
+        {
+         "allocations": 1,
+         "id": "nova28"
+        },
+        {
+         "allocations": 1,
+         "id": "nova29"
+        },
+        {
+         "allocations": 1,
+         "id": "nova3"
+        },
+        {
+         "allocations": 1,
+         "id": "nova30"
+        },
+        {
+         "allocations": 1,
+         "id": "nova31"
+        },
+        {
+         "allocations": 1,
+         "id": "nova32"
+        },
+        {
+         "allocations": 1,
+         "id": "nova33"
+        },
+        {
+         "allocations": 1,
+         "id": "nova34"
+        },
+        {
+         "allocations": 1,
+         "id": "nova35"
+        },
+        {
+         "allocations": 1,
+         "id": "nova39"
+        },
+        {
+         "allocations": 2,
+         "id": "nova4"
+        },
+        {
+         "allocations": 1,
+         "id": "nova40"
+        },
+        {
+         "allocations": 1,
+         "id": "nova41"
+        },
+        {
+         "allocations": 1,
+         "id": "nova42"
+        },
+        {
+         "allocations": 2,
+         "id": "nova49"
+        },
+        {
+         "allocations": 1,
+         "id": "nova5"
+        },
+        {
+         "allocations": 1,
+         "id": "nova50"
+        },
+        {
+         "allocations": 2,
+         "id": "nova51"
+        },
+        {
+         "allocations": 2,
+         "id": "nova52"
+        },
+        {
+         "allocations": 1,
+         "id": "nova53"
+        },
+        {
+         "allocations": 2,
+         "id": "nova54"
+        },
+        {
+         "allocations": 1,
+         "id": "nova55"
+        },
+        {
+         "allocations": 1,
+         "id": "nova56"
+        },
+        {
+         "allocations": 1,
+         "id": "nova57"
+        },
+        {
+         "allocations": 1,
+         "id": "nova58"
+        },
+        {
+         "allocations": 1,
+         "id": "nova59"
+        },
+        {
+         "allocations": 1,
+         "id": "nova6"
+        },
+        {
+         "allocations": 1,
+         "id": "nova60"
+        },
+        {
+         "allocations": 1,
+         "id": "nova61"
+        },
+        {
+         "allocations": 2,
+         "id": "nova62"
+        },
+        {
+         "allocations": 2,
+         "id": "nova63"
+        },
+        {
+         "allocations": 1,
+         "id": "nova64"
+        },
+        {
+         "allocations": 1,
+         "id": "nova65"
+        },
+        {
+         "allocations": 1,
+         "id": "nova66"
+        },
+        {
+         "allocations": 2,
+         "id": "nova67"
+        },
+        {
+         "allocations": 1,
+         "id": "nova68"
+        },
+        {
+         "allocations": 1,
+         "id": "nova69"
+        },
+        {
+         "allocations": 1,
+         "id": "nova7"
+        },
+        {
+         "allocations": 1,
+         "id": "nova70"
+        },
+        {
+         "allocations": 1,
+         "id": "nova71"
+        },
+        {
+         "allocations": 1,
+         "id": "nova72"
+        },
+        {
+         "allocations": 1,
+         "id": "nova73"
+        },
+        {
+         "allocations": 1,
+         "id": "nova74"
+        },
+        {
+         "allocations": 1,
+         "id": "nova75"
+        },
+        {
+         "allocations": 1,
+         "id": "nova76"
+        },
+        {
+         "allocations": 1,
+         "id": "nova77"
+        },
+        {
+         "allocations": 1,
+         "id": "nova78"
+        },
+        {
+         "allocations": 1,
+         "id": "nova79"
+        },
+        {
+         "allocations": 1,
+         "id": "nova8"
+        },
+        {
+         "allocations": 1,
+         "id": "nova80"
+        },
+        {
+         "allocations": 1,
+         "id": "nova81"
+        },
+        {
+         "allocations": 1,
+         "id": "nova82"
+        },
+        {
+         "allocations": 1,
+         "id": "nova83"
+        },
+        {
+         "allocations": 1,
+         "id": "nova84"
+        },
+        {
+         "allocations": 1,
+         "id": "nova85"
+        },
+        {
+         "allocations": 1,
+         "id": "nova86"
+        },
+        {
+         "allocations": 1,
+         "id": "nova87"
+        },
+        {
+         "allocations": 1,
+         "id": "nova88"
+        },
+        {
+         "allocations": 1,
+         "id": "nova89"
+        },
+        {
+         "allocations": 2,
+         "id": "nova9"
+        },
+        {
+         "allocations": 1,
+         "id": "nova90"
+        },
+        {
+         "allocations": 2,
+         "id": "nova91"
+        },
+        {
+         "allocations": 1,
+         "id": "nova92"
+        },
+        {
+         "allocations": 2,
+         "id": "nova93"
+        },
+        {
+         "allocations": 2,
+         "id": "nova94"
+        },
+        {
+         "allocations": 2,
+         "id": "nova95"
+        },
+        {
+         "allocations": 1,
+         "id": "nova96"
+        },
+        {
+         "allocations": 2,
+         "id": "nova97"
+        },
+        {
+         "allocations": 1,
+         "id": "nova98"
+        },
+        {
+         "allocations": 1,
+         "id": "nova99"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "image": "en-100",
+    "text": [
+     "Passive tree unavailable. Check your connection."
+    ],
+    "noText": [
+     "Take now"
+    ]
+   }
+  },
+  {
+   "pointer": {
+    "click": {
+     "label": "Gems"
+    }
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "image": "gems"
+   }
+  },
+  {
+   "host": {
+    "mode": "passive"
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "image": "game"
+   }
+  }
+ ]
+}

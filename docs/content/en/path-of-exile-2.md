@@ -322,3 +322,9 @@ like its other members.
 
 [`docs/content/examples/poe2-checklist`](../examples/poe2-checklist/) is the
 complete project this page quotes: it needs no network and no storage.
+
+The [reference widgets](widgets.md) that follow Path of Exile 2:
+
+| Widget | Features |
+| --- | --- |
+| [Build](../../../widgets/poe2-build/) | `poe2.builds`, `poe2.passives` |

@@ -48,6 +48,11 @@ test("the shipped content: every visible page in both languages, projects, refer
     names.filter((name, index) => names.indexOf(name) !== index),
     [],
   );
+  // A game's reference widget and its documentation example are two projects.
+  assert.match(
+    projectFile("examples", "poe2-build", "manifest.json"),
+    /"com\.playervox\.overcrow\./,
+  );
   assert.match(
     projectFile("examples", "poe2-checklist", "manifest.json"),
     /"nova\.poe2-checklist"/,

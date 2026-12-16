@@ -1,0 +1,2174 @@
+{
+ "scenarioVersion": 1,
+ "name": "loading",
+ "description": "Before the first answer, then while the builds cannot be read.",
+ "host": {
+  "mode": "interactive",
+  "size": {
+   "width": 320,
+   "height": 500
+  },
+  "theme": "dark",
+  "scale": 1000,
+  "locale": "en"
+ },
+ "assets": {
+  "portrait": "tests/poe2/portrait.png",
+  "icon-small": "tests/poe2/icon-small.png",
+  "icon-big": "tests/poe2/icon-big.png",
+  "gem": "tests/poe2/gem.png",
+  "frame-small-on": "tests/poe2/frame-small-on.png",
+  "frame-small-off": "tests/poe2/frame-small-off.png",
+  "frame-big-on": "tests/poe2/frame-big-on.png",
+  "frame-big-off": "tests/poe2/frame-big-off.png"
+ },
+ "steps": [
+  {
+   "expect": {
+    "fault": "none",
+    "image": "waiting",
+    "text": [
+     "Reading your builds…"
+    ]
+   }
+  },
+  {
+   "gameEvents": {
+    "poe2": {
+     "playing": false,
+     "features": {
+      "builds": "unavailable",
+      "passives": "unavailable"
+     },
+     "info": {
+      "builds": null,
+      "build": null,
+      "taken": null
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "image": "unavailable",
+    "text": [
+     "Builds unavailable"
+    ]
+   }
+  },
+  {
+   "gameEvents": {
+    "poe2": {
+     "playing": true,
+     "features": {
+      "builds": "available",
+      "passives": "available"
+     },
+     "info": {
+      "builds": {
+       "list": [
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "7ecbe53a89dbcc5474993de303f61e05",
+         "name": "Aster Shard Glint",
+         "updatedAt": 1797287978987
+        },
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "33b89f5c7ba9f806397727800646c67b",
+         "name": "Willow Edge Vigil",
+         "updatedAt": 1797287978987
+        },
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "0c222204ff52ca2b71d7d27b7f21b12a",
+         "name": "Plume Tide Dusk",
+         "updatedAt": 1797287978987
+        },
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "5f0018121e9c0367c28416f7e79f95e1",
+         "name": "Solace Edge North",
+         "updatedAt": 1797287978987
+        },
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "0bce869ad22fc7c95b3112bf4afab5a8",
+         "name": "Quill Ward Spark",
+         "updatedAt": 1797287978987
+        },
+        {
+         "ascendancy": {
+          "class": "Nova",
+          "id": "Nova1",
+          "name": "Starseer",
+          "portrait": "fixture:portrait",
+          "portraitPending": false
+         },
+         "author": "Nova",
+         "id": "39eccb038cd0d9bc8ef83d5001a33887",
+         "name": "Ivory Haze Vigil",
+         "updatedAt": 1797287978987
+        }
+       ],
+       "more": 0,
+       "unreadable": 0
+      },
+      "build": {
+       "ascendancy": {
+        "class": "Nova",
+        "id": "Nova1",
+        "name": "Starseer",
+        "portrait": "fixture:portrait",
+        "portraitPending": false
+       },
+       "author": "Nova",
+       "description": null,
+       "gems": [
+        {
+         "hint": "Gale Gale",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemBloomFrost",
+         "levels": null,
+         "name": "Gale Gale",
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Take it ",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": "AFTER",
+             "colour": "red",
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": " Opal North",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "supports": [
+          {
+           "hint": "Kestrel Willow",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemShardUrsa",
+           "levels": null,
+           "name": "Shard Solace",
+           "note": null
+          },
+          {
+           "hint": "Zephyr Cinder",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemShardQuartz",
+           "levels": null,
+           "name": "Tarn Lark",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Quartz Bloom",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemFrostEmber",
+         "levels": {
+          "min": 4,
+          "max": 100
+         },
+         "name": "Quartz Bloom",
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Take it ",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": "BEFORE",
+             "colour": "green",
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": " Gale Gale",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "supports": [
+          {
+           "hint": "Zephyr Cinder",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemShardQuartz",
+           "levels": null,
+           "name": "Tarn Lark",
+           "note": null
+          },
+          {
+           "hint": "Opal Bloom",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemIvoryLumen",
+           "levels": null,
+           "name": "Willow Tide",
+           "note": null
+          },
+          {
+           "hint": "Thorn Quill",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemVeilNorth",
+           "levels": null,
+           "name": "Quill Frost",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Aster Thorn",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemPlumeHaze",
+         "levels": null,
+         "name": "Sable Solace",
+         "note": null,
+         "supports": []
+        },
+        {
+         "hint": "Cinder Kestrel",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemZephyrSolace",
+         "levels": {
+          "max": 100,
+          "min": 6
+         },
+         "name": "Bloom Edge",
+         "note": null,
+         "supports": [
+          {
+           "hint": "North Bloom",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemPlumeShard",
+           "levels": null,
+           "name": "Opal Haze",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Frost Jade",
+         "icon": "fixture:gem",
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemHollowTarn",
+         "levels": null,
+         "name": "Opal North",
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Any colour works; ",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": "blue",
+             "colour": {
+              "r": 40,
+              "g": 60,
+              "b": 160
+             },
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": " is best, ",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": "black",
+             "colour": "black",
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": " never",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "supports": [
+          {
+           "hint": "Hollow Shard",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemLarkUrsa",
+           "levels": null,
+           "name": "Ember Shard",
+           "note": null
+          },
+          {
+           "hint": "Edge Aster",
+           "icon": "fixture:gem",
+           "iconPending": false,
+           "id": "Metadata/Items/Gems/SupportGemOpalOpal",
+           "levels": null,
+           "name": "Crest Quartz",
+           "note": null
+          }
+         ]
+        },
+        {
+         "hint": "Quartz Lark",
+         "icon": null,
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemTideQuartz",
+         "levels": null,
+         "name": null,
+         "note": null,
+         "supports": []
+        },
+        {
+         "hint": "Lumen Umber",
+         "icon": "fixture:gem",
+         "iconPending": false,
+         "id": "Metadata/Items/Gems/SkillGemWardTide",
+         "levels": {
+          "max": 100,
+          "min": 10
+         },
+         "name": "Edge Sable",
+         "note": null,
+         "supports": []
+        }
+       ],
+       "id": "0c222204ff52ca2b71d7d27b7f21b12a",
+       "name": "Plume Tide Dusk",
+       "points": 52,
+       "slots": [
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 1
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Any Two Handed Tarn",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ],
+           [
+            {
+             "text": "Stat priority",
+             "colour": null,
+             "bold": true,
+             "italic": false
+            }
+           ],
+           [
+            {
+             "text": "1. Highest ",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": "edge",
+             "colour": "orange",
+             "bold": false,
+             "italic": false
+            },
+            {
+             "text": " damage",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ],
+           [
+            {
+             "text": "2. Any rift resistance",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "weapon",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 2,
+         "levels": {
+          "max": 100,
+          "min": 1
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "North lumen"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "weapon",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 5
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Armour (Vigil base)",
+             "colour": "red",
+             "bold": false,
+             "italic": false
+            }
+           ],
+           [
+            {
+             "text": "Ward first, then solace",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "helmet",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 1
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "text": "Keep it until the last act",
+             "colour": null,
+             "bold": false,
+             "italic": false
+            }
+           ],
+           [
+            {
+             "text": "then swap for a rare",
+             "colour": null,
+             "bold": false,
+             "italic": true
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "body",
+         "unique": "Umber Kestrel Mantle",
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 1
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Lumen jade b"
+            }
+           ],
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "haze crest glint jade aster vi"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "gloves",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 5
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Zephyr sable iv"
+            }
+           ],
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "vigil quill zephyr wisp crest s"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "boots",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Willow zephy"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "amulet",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Dusk shard t"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "belt",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Bloom kes"
+            }
+           ],
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "rift tide glint mire gale zeph"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "ring",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 2,
+         "levels": null,
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Rift gale"
+            }
+           ],
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "ivory north glint brine haze l"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "ring",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 10
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Cinder aster spark"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "flask",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 4
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Dusk frost brine"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "flask",
+         "unique": null,
+         "x": 1,
+         "y": 0
+        },
+        {
+         "index": 1,
+         "levels": {
+          "max": 100,
+          "min": 5
+         },
+         "note": {
+          "lines": [
+           [
+            {
+             "bold": false,
+             "colour": null,
+             "italic": false,
+             "text": "Kestrel jade f"
+            }
+           ]
+          ],
+          "truncated": false
+         },
+         "slot": "charm",
+         "unique": null,
+         "x": 0,
+         "y": 0
+        }
+       ],
+       "steps": [
+        {
+         "passive": {
+          "frame": {
+           "allocated": "fixture:frame-big-on",
+           "canAllocate": "fixture:frame-big-off",
+           "unallocated": "fixture:frame-big-off"
+          },
+          "icon": "fixture:icon-big",
+          "id": "nova1",
+          "kind": "notable",
+          "levels": null,
+          "name": "Sable Spark",
+          "note": null,
+          "stats": [
+           "Gain 30% of Edge as Extra Damage",
+           "Gain 10% of Rift as Extra Damage",
+           "40% reduced Edge Cost"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova2",
+           "kind": "small",
+           "levels": null,
+           "name": "Rowan",
+           "note": null,
+           "stats": [
+            "Gain 28% of Edge as Extra Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova3",
+           "kind": "small",
+           "levels": null,
+           "name": "Rift",
+           "note": null,
+           "stats": [
+            "38% increased Bloom Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova4",
+           "kind": "small",
+           "levels": null,
+           "name": "Veil",
+           "note": null,
+           "stats": [
+            "12% more Plume Area of Effect"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova5",
+           "kind": "small",
+           "levels": null,
+           "name": "Crest",
+           "note": null,
+           "stats": [
+            "Gain 22% of Quartz as Extra Damage"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": "fixture:frame-big-on",
+           "canAllocate": "fixture:frame-big-off",
+           "unallocated": "fixture:frame-big-off"
+          },
+          "icon": "fixture:icon-big",
+          "id": "nova6",
+          "kind": "notable",
+          "levels": null,
+          "name": "Hollow Tide",
+          "note": null,
+          "stats": [
+           "Gain 39% of Verdant as Extra Damage",
+           "+26 to Tide Resistance"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova7",
+           "kind": "small",
+           "levels": null,
+           "name": "Quartz",
+           "note": null,
+           "stats": [
+            "7% reduced Rowan Cost"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova8",
+           "kind": "small",
+           "levels": null,
+           "name": "Edge",
+           "note": null,
+           "stats": [
+            "Gain 16% of Mire as Extra Damage"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": "fixture:frame-big-on",
+           "canAllocate": "fixture:frame-big-off",
+           "unallocated": "fixture:frame-big-off"
+          },
+          "icon": "fixture:icon-big",
+          "id": "nova9",
+          "kind": "notable",
+          "levels": null,
+          "name": "Plume Ivory",
+          "note": {
+           "lines": [
+            [
+             {
+              "text": "Wisp +5 is recommended",
+              "colour": "blue",
+              "bold": false,
+              "italic": false
+             }
+            ]
+           ],
+           "truncated": false
+          },
+          "stats": [
+           "32% increased Solace Speed",
+           "26% more Wisp Area of Effect"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova10",
+           "kind": "small",
+           "levels": null,
+           "name": "Sable",
+           "note": null,
+           "stats": [
+            "+18 to Spark Resistance"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova11",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Rowan",
+           "note": null,
+           "stats": [
+            "36% increased Mire Speed"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova12",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Brine",
+           "note": null,
+           "stats": [
+            "31% reduced Veil Cost"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova13",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Tarn",
+           "note": null,
+           "stats": [
+            "10% increased North Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova14",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Haze",
+           "note": null,
+           "stats": [
+            "+24 to Shard Resistance"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova15",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Mire",
+           "note": null,
+           "stats": [
+            "5% more Zephyr Area of Effect"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova16",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Vigil",
+           "note": null,
+           "stats": [
+            "Gain 39% of Aster as Extra Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova17",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Brine",
+           "note": null,
+           "stats": [
+            "25% reduced Tarn Cost"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova18",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Mire",
+           "note": null,
+           "stats": [
+            "Gain 32% of Vigil as Extra Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova19",
+           "kind": "small",
+           "levels": null,
+           "name": "Spark",
+           "note": null,
+           "stats": [
+            "33% increased Zephyr Speed",
+            "6% increased Wisp Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova20",
+           "kind": "small",
+           "levels": null,
+           "name": "Willow",
+           "note": null,
+           "stats": [
+            "Gain 31% of Veil as Extra Damage",
+            "27% reduced Zephyr Cost"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova21",
+           "kind": "small",
+           "levels": null,
+           "name": "Cinder",
+           "note": null,
+           "stats": [
+            "32% increased Cinder Damage",
+            "+10 to Mire Resistance"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova22",
+           "kind": "small",
+           "levels": null,
+           "name": "Edge",
+           "note": null,
+           "stats": [
+            "+21 to Bloom Resistance",
+            "18% reduced Glint Cost"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": "fixture:frame-big-on",
+           "canAllocate": "fixture:frame-big-off",
+           "unallocated": "fixture:frame-big-off"
+          },
+          "icon": "fixture:icon-big",
+          "id": "nova23",
+          "kind": "notable",
+          "levels": null,
+          "name": "Glint Mire",
+          "note": null,
+          "stats": [
+           "13% increased Jade Damage",
+           "38% more Umber Area of Effect"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova24",
+           "kind": "small",
+           "levels": null,
+           "name": "Bloom",
+           "note": null,
+           "stats": [
+            "38% more Umber Area of Effect"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": "fixture:frame-big-on",
+           "canAllocate": "fixture:frame-big-off",
+           "unallocated": "fixture:frame-big-off"
+          },
+          "icon": "fixture:icon-big",
+          "id": "nova25",
+          "kind": "notable",
+          "levels": null,
+          "name": "Haze Cinder",
+          "note": null,
+          "stats": [
+           "27% reduced Rift Cost"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova26",
+           "kind": "small",
+           "levels": null,
+           "name": "Shard",
+           "note": null,
+           "stats": [
+            "14% increased Shard Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova27",
+           "kind": "small",
+           "levels": null,
+           "name": "Rift",
+           "note": null,
+           "stats": [
+            "17% reduced Ember Cost"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": "fixture:frame-big-on",
+           "canAllocate": "fixture:frame-big-off",
+           "unallocated": "fixture:frame-big-off"
+          },
+          "icon": "fixture:icon-big",
+          "id": "nova28",
+          "kind": "notable",
+          "levels": null,
+          "name": "Mire Solace",
+          "note": null,
+          "stats": [
+           "+19 to Veil Resistance",
+           "12% increased Haze Damage"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova29",
+           "kind": "small",
+           "levels": null,
+           "name": "Plume",
+           "note": null,
+           "stats": [
+            "39% increased Aster Speed"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova30",
+           "kind": "small",
+           "levels": null,
+           "name": "Bloom",
+           "note": null,
+           "stats": [
+            "35% reduced Ursa Cost"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova31",
+           "kind": "small",
+           "levels": null,
+           "name": "Willow",
+           "note": null,
+           "stats": [
+            "6% reduced Kestrel Cost"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova32",
+           "kind": "small",
+           "levels": null,
+           "name": "Quartz",
+           "note": null,
+           "stats": [
+            "28% more Glint Area of Effect"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova33",
+           "kind": "small",
+           "levels": null,
+           "name": "Glint",
+           "note": null,
+           "stats": [
+            "33% increased Verdant Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova34",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Glint",
+           "note": null,
+           "stats": [
+            "15% increased Vigil Damage"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": "fixture:frame-big-on",
+           "canAllocate": "fixture:frame-big-off",
+           "unallocated": "fixture:frame-big-off"
+          },
+          "icon": "fixture:icon-big",
+          "id": "nova35",
+          "kind": "notable",
+          "levels": null,
+          "name": "Quill Jade",
+          "note": null,
+          "stats": [
+           "+10 to Brine Resistance",
+           "Gain 6% of Tide as Extra Damage"
+          ],
+          "weaponSet": null
+         },
+         "path": []
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": "fixture:frame-big-on",
+           "canAllocate": "fixture:frame-big-off",
+           "unallocated": "fixture:frame-big-off"
+          },
+          "icon": "fixture:icon-big",
+          "id": "nova36",
+          "kind": "notable",
+          "levels": null,
+          "name": "Ember Rowan",
+          "note": null,
+          "stats": [
+           "+37 to Tide Resistance",
+           "4% increased Vigil Speed",
+           "+27 to Shard Resistance"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova37",
+           "kind": "small",
+           "levels": null,
+           "name": "Verdant",
+           "note": null,
+           "stats": [
+            "25% increased Tarn Speed",
+            "33% increased Crest Speed"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova38",
+           "kind": "small",
+           "levels": null,
+           "name": "Crest",
+           "note": null,
+           "stats": [
+            "32% more Lark Area of Effect",
+            "22% more Spark Area of Effect"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova39",
+           "kind": "small",
+           "levels": null,
+           "name": "Shard",
+           "note": null,
+           "stats": [
+            "24% increased Thorn Damage"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": "fixture:frame-big-on",
+           "canAllocate": "fixture:frame-big-off",
+           "unallocated": "fixture:frame-big-off"
+          },
+          "icon": "fixture:icon-big",
+          "id": "nova40",
+          "kind": "notable",
+          "levels": null,
+          "name": "Lark Gale",
+          "note": null,
+          "stats": [
+           "Gain 4% of Quill as Extra Damage",
+           "Gain 26% of Shard as Extra Damage"
+          ],
+          "weaponSet": null
+         },
+         "path": []
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": "fixture:frame-big-on",
+           "canAllocate": "fixture:frame-big-off",
+           "unallocated": "fixture:frame-big-off"
+          },
+          "icon": "fixture:icon-big",
+          "id": "nova41",
+          "kind": "ascendancy_notable",
+          "levels": null,
+          "name": "Plume Frost",
+          "note": null,
+          "stats": [
+           "Gain 22% of Willow as Extra Damage",
+           "19% increased Opal Damage",
+           "13% increased Cinder Speed",
+           "+37 to Plume Resistance"
+          ],
+          "weaponSet": null
+         },
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova42",
+           "kind": "ascendancy_small",
+           "levels": null,
+           "name": "North",
+           "note": null,
+           "stats": [
+            "17% increased Ursa Speed"
+           ],
+           "weaponSet": null
+          }
+         ]
+        },
+        {
+         "passive": {
+          "frame": {
+           "allocated": "fixture:frame-big-on",
+           "canAllocate": "fixture:frame-big-off",
+           "unallocated": "fixture:frame-big-off"
+          },
+          "icon": "fixture:icon-big",
+          "id": "nova43",
+          "kind": "ascendancy_notable",
+          "levels": null,
+          "name": "Lumen Sable",
+          "note": null,
+          "stats": [
+           "17% more Lumen Area of Effect",
+           "Gain 34% of Cinder as Extra Damage",
+           "4% reduced Frost Cost"
+          ],
+          "weaponSet": null
+         },
+         "path": []
+        },
+        {
+         "passive": null,
+         "path": [
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova44",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Umber",
+           "note": null,
+           "stats": [
+            "19% more Lumen Area of Effect"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova45",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Tarn",
+           "note": null,
+           "stats": [
+            "31% increased Cinder Speed"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova46",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Dusk",
+           "note": null,
+           "stats": [
+            "17% increased Tide Damage"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova47",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Rift",
+           "note": null,
+           "stats": [
+            "15% more Brine Area of Effect"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova48",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Quill",
+           "note": null,
+           "stats": [
+            "3% more Lark Area of Effect"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova49",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Willow",
+           "note": null,
+           "stats": [
+            "8% increased Zephyr Speed"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova50",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Crest",
+           "note": null,
+           "stats": [
+            "15% more Lark Area of Effect"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova51",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Hollow",
+           "note": null,
+           "stats": [
+            "24% more Spark Area of Effect"
+           ],
+           "weaponSet": null
+          },
+          {
+           "frame": {
+            "allocated": "fixture:frame-small-on",
+            "canAllocate": "fixture:frame-small-off",
+            "unallocated": "fixture:frame-small-off"
+           },
+           "icon": "fixture:icon-small",
+           "id": "nova52",
+           "kind": "attribute",
+           "levels": null,
+           "name": "Glint",
+           "note": null,
+           "stats": [
+            "28% more Spark Area of Effect"
+           ],
+           "weaponSet": null
+          }
+         ]
+        }
+       ],
+       "tree": "ready",
+       "truncated": false,
+       "unknown": 0,
+       "updatedAt": 1797287978987
+      },
+      "taken": {
+       "more": 0,
+       "passives": [
+        {
+         "allocations": 1,
+         "id": "nova1"
+        },
+        {
+         "allocations": 1,
+         "id": "nova10"
+        },
+        {
+         "allocations": 1,
+         "id": "nova100"
+        },
+        {
+         "allocations": 1,
+         "id": "nova101"
+        },
+        {
+         "allocations": 2,
+         "id": "nova102"
+        },
+        {
+         "allocations": 2,
+         "id": "nova11"
+        },
+        {
+         "allocations": 2,
+         "id": "nova12"
+        },
+        {
+         "allocations": 2,
+         "id": "nova13"
+        },
+        {
+         "allocations": 2,
+         "id": "nova14"
+        },
+        {
+         "allocations": 1,
+         "id": "nova15"
+        },
+        {
+         "allocations": 2,
+         "id": "nova16"
+        },
+        {
+         "allocations": 1,
+         "id": "nova17"
+        },
+        {
+         "allocations": 1,
+         "id": "nova18"
+        },
+        {
+         "allocations": 1,
+         "id": "nova19"
+        },
+        {
+         "allocations": 1,
+         "id": "nova2"
+        },
+        {
+         "allocations": 1,
+         "id": "nova20"
+        },
+        {
+         "allocations": 1,
+         "id": "nova21"
+        },
+        {
+         "allocations": 1,
+         "id": "nova23"
+        },
+        {
+         "allocations": 1,
+         "id": "nova24"
+        },
+        {
+         "allocations": 1,
+         "id": "nova25"
+        },
+        {
+         "allocations": 1,
+         "id": "nova26"
+        },
+        {
+         "allocations": 1,
+         "id": "nova27"
+        },
+        {
+         "allocations": 1,
+         "id": "nova28"
+        },
+        {
+         "allocations": 1,
+         "id": "nova29"
+        },
+        {
+         "allocations": 1,
+         "id": "nova3"
+        },
+        {
+         "allocations": 1,
+         "id": "nova30"
+        },
+        {
+         "allocations": 1,
+         "id": "nova31"
+        },
+        {
+         "allocations": 1,
+         "id": "nova32"
+        },
+        {
+         "allocations": 1,
+         "id": "nova33"
+        },
+        {
+         "allocations": 1,
+         "id": "nova34"
+        },
+        {
+         "allocations": 1,
+         "id": "nova35"
+        },
+        {
+         "allocations": 1,
+         "id": "nova39"
+        },
+        {
+         "allocations": 2,
+         "id": "nova4"
+        },
+        {
+         "allocations": 1,
+         "id": "nova40"
+        },
+        {
+         "allocations": 1,
+         "id": "nova41"
+        },
+        {
+         "allocations": 1,
+         "id": "nova42"
+        },
+        {
+         "allocations": 2,
+         "id": "nova49"
+        },
+        {
+         "allocations": 1,
+         "id": "nova5"
+        },
+        {
+         "allocations": 1,
+         "id": "nova50"
+        },
+        {
+         "allocations": 2,
+         "id": "nova51"
+        },
+        {
+         "allocations": 2,
+         "id": "nova52"
+        },
+        {
+         "allocations": 1,
+         "id": "nova53"
+        },
+        {
+         "allocations": 2,
+         "id": "nova54"
+        },
+        {
+         "allocations": 1,
+         "id": "nova55"
+        },
+        {
+         "allocations": 1,
+         "id": "nova56"
+        },
+        {
+         "allocations": 1,
+         "id": "nova57"
+        },
+        {
+         "allocations": 1,
+         "id": "nova58"
+        },
+        {
+         "allocations": 1,
+         "id": "nova59"
+        },
+        {
+         "allocations": 1,
+         "id": "nova6"
+        },
+        {
+         "allocations": 1,
+         "id": "nova60"
+        },
+        {
+         "allocations": 1,
+         "id": "nova61"
+        },
+        {
+         "allocations": 2,
+         "id": "nova62"
+        },
+        {
+         "allocations": 2,
+         "id": "nova63"
+        },
+        {
+         "allocations": 1,
+         "id": "nova64"
+        },
+        {
+         "allocations": 1,
+         "id": "nova65"
+        },
+        {
+         "allocations": 1,
+         "id": "nova66"
+        },
+        {
+         "allocations": 2,
+         "id": "nova67"
+        },
+        {
+         "allocations": 1,
+         "id": "nova68"
+        },
+        {
+         "allocations": 1,
+         "id": "nova69"
+        },
+        {
+         "allocations": 1,
+         "id": "nova7"
+        },
+        {
+         "allocations": 1,
+         "id": "nova70"
+        },
+        {
+         "allocations": 1,
+         "id": "nova71"
+        },
+        {
+         "allocations": 1,
+         "id": "nova72"
+        },
+        {
+         "allocations": 1,
+         "id": "nova73"
+        },
+        {
+         "allocations": 1,
+         "id": "nova74"
+        },
+        {
+         "allocations": 1,
+         "id": "nova75"
+        },
+        {
+         "allocations": 1,
+         "id": "nova76"
+        },
+        {
+         "allocations": 1,
+         "id": "nova77"
+        },
+        {
+         "allocations": 1,
+         "id": "nova78"
+        },
+        {
+         "allocations": 1,
+         "id": "nova79"
+        },
+        {
+         "allocations": 1,
+         "id": "nova8"
+        },
+        {
+         "allocations": 1,
+         "id": "nova80"
+        },
+        {
+         "allocations": 1,
+         "id": "nova81"
+        },
+        {
+         "allocations": 1,
+         "id": "nova82"
+        },
+        {
+         "allocations": 1,
+         "id": "nova83"
+        },
+        {
+         "allocations": 1,
+         "id": "nova84"
+        },
+        {
+         "allocations": 1,
+         "id": "nova85"
+        },
+        {
+         "allocations": 1,
+         "id": "nova86"
+        },
+        {
+         "allocations": 1,
+         "id": "nova87"
+        },
+        {
+         "allocations": 1,
+         "id": "nova88"
+        },
+        {
+         "allocations": 1,
+         "id": "nova89"
+        },
+        {
+         "allocations": 2,
+         "id": "nova22"
+        },
+        {
+         "allocations": 1,
+         "id": "nova90"
+        },
+        {
+         "allocations": 2,
+         "id": "nova91"
+        },
+        {
+         "allocations": 1,
+         "id": "nova92"
+        },
+        {
+         "allocations": 2,
+         "id": "nova93"
+        },
+        {
+         "allocations": 2,
+         "id": "nova94"
+        },
+        {
+         "allocations": 2,
+         "id": "nova95"
+        },
+        {
+         "allocations": 1,
+         "id": "nova96"
+        },
+        {
+         "allocations": 2,
+         "id": "nova97"
+        },
+        {
+         "allocations": 1,
+         "id": "nova98"
+        },
+        {
+         "allocations": 1,
+         "id": "nova99"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "text": [
+     "Take now"
+    ]
+   }
+  },
+  {
+   "gameEvents": {
+    "poe2": {
+     "features": {
+      "builds": "unavailable",
+      "passives": "unavailable"
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "text": [
+     "Take now"
+    ],
+    "noText": [
+     "Builds unavailable"
+    ]
+   }
+  }
+ ]
+}

@@ -7,7 +7,7 @@ not installed by default: written against the public `@overcrow/sdk` and
 packaged with `overcrow-widget` like any creator's widget. MIT.
 
 It reads Warframe through PlayerVox OverCrow's
-[game events](https://overcrow.playervox.com/docs/en/game-events/): no
+[Warframe game events](../../docs/content/en/warframe.md): no
 network, no account.
 
 Warframe and related names remain trademarks of their respective owners

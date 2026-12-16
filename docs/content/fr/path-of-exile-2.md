@@ -342,3 +342,9 @@ build comme ses autres membres.
 
 [`docs/content/examples/poe2-checklist`](../examples/poe2-checklist/) est le projet
 complet que cite cette page : il n’a besoin ni du réseau ni du stockage.
+
+Les [widgets de référence](widgets.md) qui suivent Path of Exile 2 :
+
+| Widget | Fonctionnalités |
+| --- | --- |
+| [Build](../../../widgets/poe2-build/) | `poe2.builds`, `poe2.passives` |

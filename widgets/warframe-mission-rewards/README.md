@@ -7,7 +7,7 @@ widget of the catalog, not a built-in: written against the public
 widget. MIT.
 
 Everything comes from PlayerVox OverCrow's
-[Warframe game events](../../docs/content/en/game-events.md): the widget
+[Warframe game events](../../docs/content/en/warframe.md): the widget
 makes no request of its own. The rates are Digital Extremes' drop tables,
 shown with their source: "Rates: Digital Extremes, no guarantees".
 Warframe and related names remain trademarks of their respective owners

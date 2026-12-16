@@ -1,0 +1,467 @@
+{
+ "scenarioVersion": 1,
+ "name": "not-found",
+ "description": "The game or its builds folder is not found: no button.",
+ "host": {
+  "mode": "interactive",
+  "size": {
+   "width": 320,
+   "height": 500
+  },
+  "theme": "dark",
+  "scale": 1000,
+  "locale": "en"
+ },
+ "assets": {
+  "portrait": "tests/poe2/portrait.png",
+  "icon-small": "tests/poe2/icon-small.png",
+  "icon-big": "tests/poe2/icon-big.png",
+  "gem": "tests/poe2/gem.png",
+  "frame-small-on": "tests/poe2/frame-small-on.png",
+  "frame-small-off": "tests/poe2/frame-small-off.png",
+  "frame-big-on": "tests/poe2/frame-big-on.png",
+  "frame-big-off": "tests/poe2/frame-big-off.png"
+ },
+ "steps": [
+  {
+   "gameEvents": {
+    "poe2": {
+     "playing": true,
+     "features": {
+      "builds": "absent",
+      "passives": "available"
+     },
+     "info": {
+      "builds": null,
+      "build": null,
+      "taken": {
+       "more": 0,
+       "passives": [
+        {
+         "allocations": 1,
+         "id": "nova1"
+        },
+        {
+         "allocations": 1,
+         "id": "nova10"
+        },
+        {
+         "allocations": 1,
+         "id": "nova100"
+        },
+        {
+         "allocations": 1,
+         "id": "nova101"
+        },
+        {
+         "allocations": 2,
+         "id": "nova102"
+        },
+        {
+         "allocations": 2,
+         "id": "nova11"
+        },
+        {
+         "allocations": 2,
+         "id": "nova12"
+        },
+        {
+         "allocations": 2,
+         "id": "nova13"
+        },
+        {
+         "allocations": 2,
+         "id": "nova14"
+        },
+        {
+         "allocations": 1,
+         "id": "nova15"
+        },
+        {
+         "allocations": 2,
+         "id": "nova16"
+        },
+        {
+         "allocations": 1,
+         "id": "nova17"
+        },
+        {
+         "allocations": 1,
+         "id": "nova18"
+        },
+        {
+         "allocations": 1,
+         "id": "nova19"
+        },
+        {
+         "allocations": 1,
+         "id": "nova2"
+        },
+        {
+         "allocations": 1,
+         "id": "nova20"
+        },
+        {
+         "allocations": 1,
+         "id": "nova21"
+        },
+        {
+         "allocations": 1,
+         "id": "nova23"
+        },
+        {
+         "allocations": 1,
+         "id": "nova24"
+        },
+        {
+         "allocations": 1,
+         "id": "nova25"
+        },
+        {
+         "allocations": 1,
+         "id": "nova26"
+        },
+        {
+         "allocations": 1,
+         "id": "nova27"
+        },
+        {
+         "allocations": 1,
+         "id": "nova28"
+        },
+        {
+         "allocations": 1,
+         "id": "nova29"
+        },
+        {
+         "allocations": 1,
+         "id": "nova3"
+        },
+        {
+         "allocations": 1,
+         "id": "nova30"
+        },
+        {
+         "allocations": 1,
+         "id": "nova31"
+        },
+        {
+         "allocations": 1,
+         "id": "nova32"
+        },
+        {
+         "allocations": 1,
+         "id": "nova33"
+        },
+        {
+         "allocations": 1,
+         "id": "nova34"
+        },
+        {
+         "allocations": 1,
+         "id": "nova35"
+        },
+        {
+         "allocations": 1,
+         "id": "nova39"
+        },
+        {
+         "allocations": 2,
+         "id": "nova4"
+        },
+        {
+         "allocations": 1,
+         "id": "nova40"
+        },
+        {
+         "allocations": 1,
+         "id": "nova41"
+        },
+        {
+         "allocations": 1,
+         "id": "nova42"
+        },
+        {
+         "allocations": 2,
+         "id": "nova49"
+        },
+        {
+         "allocations": 1,
+         "id": "nova5"
+        },
+        {
+         "allocations": 1,
+         "id": "nova50"
+        },
+        {
+         "allocations": 2,
+         "id": "nova51"
+        },
+        {
+         "allocations": 2,
+         "id": "nova52"
+        },
+        {
+         "allocations": 1,
+         "id": "nova53"
+        },
+        {
+         "allocations": 2,
+         "id": "nova54"
+        },
+        {
+         "allocations": 1,
+         "id": "nova55"
+        },
+        {
+         "allocations": 1,
+         "id": "nova56"
+        },
+        {
+         "allocations": 1,
+         "id": "nova57"
+        },
+        {
+         "allocations": 1,
+         "id": "nova58"
+        },
+        {
+         "allocations": 1,
+         "id": "nova59"
+        },
+        {
+         "allocations": 1,
+         "id": "nova6"
+        },
+        {
+         "allocations": 1,
+         "id": "nova60"
+        },
+        {
+         "allocations": 1,
+         "id": "nova61"
+        },
+        {
+         "allocations": 2,
+         "id": "nova62"
+        },
+        {
+         "allocations": 2,
+         "id": "nova63"
+        },
+        {
+         "allocations": 1,
+         "id": "nova64"
+        },
+        {
+         "allocations": 1,
+         "id": "nova65"
+        },
+        {
+         "allocations": 1,
+         "id": "nova66"
+        },
+        {
+         "allocations": 2,
+         "id": "nova67"
+        },
+        {
+         "allocations": 1,
+         "id": "nova68"
+        },
+        {
+         "allocations": 1,
+         "id": "nova69"
+        },
+        {
+         "allocations": 1,
+         "id": "nova7"
+        },
+        {
+         "allocations": 1,
+         "id": "nova70"
+        },
+        {
+         "allocations": 1,
+         "id": "nova71"
+        },
+        {
+         "allocations": 1,
+         "id": "nova72"
+        },
+        {
+         "allocations": 1,
+         "id": "nova73"
+        },
+        {
+         "allocations": 1,
+         "id": "nova74"
+        },
+        {
+         "allocations": 1,
+         "id": "nova75"
+        },
+        {
+         "allocations": 1,
+         "id": "nova76"
+        },
+        {
+         "allocations": 1,
+         "id": "nova77"
+        },
+        {
+         "allocations": 1,
+         "id": "nova78"
+        },
+        {
+         "allocations": 1,
+         "id": "nova79"
+        },
+        {
+         "allocations": 1,
+         "id": "nova8"
+        },
+        {
+         "allocations": 1,
+         "id": "nova80"
+        },
+        {
+         "allocations": 1,
+         "id": "nova81"
+        },
+        {
+         "allocations": 1,
+         "id": "nova82"
+        },
+        {
+         "allocations": 1,
+         "id": "nova83"
+        },
+        {
+         "allocations": 1,
+         "id": "nova84"
+        },
+        {
+         "allocations": 1,
+         "id": "nova85"
+        },
+        {
+         "allocations": 1,
+         "id": "nova86"
+        },
+        {
+         "allocations": 1,
+         "id": "nova87"
+        },
+        {
+         "allocations": 1,
+         "id": "nova88"
+        },
+        {
+         "allocations": 1,
+         "id": "nova89"
+        },
+        {
+         "allocations": 2,
+         "id": "nova9"
+        },
+        {
+         "allocations": 1,
+         "id": "nova90"
+        },
+        {
+         "allocations": 2,
+         "id": "nova91"
+        },
+        {
+         "allocations": 1,
+         "id": "nova92"
+        },
+        {
+         "allocations": 2,
+         "id": "nova93"
+        },
+        {
+         "allocations": 2,
+         "id": "nova94"
+        },
+        {
+         "allocations": 2,
+         "id": "nova95"
+        },
+        {
+         "allocations": 1,
+         "id": "nova96"
+        },
+        {
+         "allocations": 2,
+         "id": "nova97"
+        },
+        {
+         "allocations": 1,
+         "id": "nova98"
+        },
+        {
+         "allocations": 1,
+         "id": "nova99"
+        }
+       ]
+      }
+     }
+    }
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "image": "en-100",
+    "text": [
+     "Path of Exile 2 not found",
+     "Start the game once. Your builds will show up here."
+    ],
+    "noText": [
+     "Open builds folder"
+    ]
+   }
+  },
+  {
+   "host": {
+    "scale": 1500
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "image": "en-150"
+   }
+  },
+  {
+   "host": {
+    "scale": 1000,
+    "theme": "light"
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "image": "light-100"
+   }
+  },
+  {
+   "host": {
+    "theme": "dark"
+   }
+  },
+  {
+   "host": {
+    "mode": "passive"
+   }
+  },
+  {
+   "expect": {
+    "fault": "none",
+    "image": "game"
+   }
+  }
+ ]
+}

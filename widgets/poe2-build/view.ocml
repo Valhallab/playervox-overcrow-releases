@@ -1,0 +1,447 @@
+<!-- A Path of Exile 2 build. Overlay open: the build (a drop-down), three
+     tabs to tick. In the game: what to take now, the gems to find, what
+     comes next, and nothing to click. -->
+<component name="rich" props="spans cls tip">
+  <text class={cls} tooltip={tip}>
+    <for each={spans} as="s" key={s.id}>
+      <if test={has(s.color)}>
+        <span class={s.cls} color={s.color}>{s.text}</span>
+      </if>
+      <else>
+        <span class={s.cls}>{s.text}</span>
+      </else>
+    </for>
+  </text>
+</component>
+
+<component name="node-body" props="n">
+  <box class={n.cls} label={n.name} tooltip={n.name}>
+    <if test={has(n.icon)}>
+      <image class={n.iconCls} src={n.icon}/>
+    </if>
+    <if test={has(n.frame)}>
+      <image class="nf" src={n.frame}/>
+    </if>
+  </box>
+</component>
+
+<component name="node" props="n">
+  <if test={n.ring}>
+    <box class="ring"><node-body n={n}/></box>
+  </if>
+  <else>
+    <node-body n={n}/>
+  </else>
+</component>
+
+<component name="gem-image" props="src cls">
+  <if test={has(src)}>
+    <image class={cls} src={src}/>
+  </if>
+  <else>
+    <box class={cls + " none"}/>
+  </else>
+</component>
+
+<component name="step" props="r">
+  <box class={r.cls}>
+    <node n={r.node}/>
+    <text class="nm" tooltip={r.tip}>{r.name}</text>
+    <if test={has(r.cost)}>
+      <text class="num">{r.cost}</text>
+    </if>
+    <if test={interactive()}>
+      <checkbox class="cb" label={r.tip} checked={r.done} on:change={tick(r.index, event.value)}/>
+    </if>
+  </box>
+</component>
+
+<component name="take" props="c">
+  <box class="cur">
+    <box class="cur-top">
+      <text class="lab now">Take now</text>
+      <box class="grow"/>
+      <text class="num pts">{c.points}</text>
+      <if test={interactive()}>
+        <checkbox class="cb" label={c.name} tooltip="Mark this step as taken" on:change={tick(c.index, event.value)}/>
+      </if>
+    </box>
+    <text class="cur-nm">{c.name}</text>
+    <if test={c.stats.length > 0}>
+      <box class="stats">
+        <for each={c.stats} as="s" key={s.id}>
+          <text class={s.cls} tooltip={s.tip}>{s.text}</text>
+        </for>
+      </box>
+    </if>
+    <box class="path">
+      <for each={c.path} as="n" key={n.id}>
+        <node n={n}/>
+      </for>
+      <if test={has(c.pathMore)}>
+        <text class="num">{c.pathMore}</text>
+      </if>
+    </box>
+    <if test={c.note.length > 0}>
+      <rich spans={c.note} cls={c.noteCls} tip={c.noteTip}/>
+    </if>
+  </box>
+</component>
+
+<component name="status-line" props="m">
+  <box class={m.lineCls}>
+    <if test={has(m.lineIcon)}>
+      <icon class="line-icon" name={m.lineIcon}/>
+    </if>
+    <text class="line-text">{m.line}</text>
+  </box>
+</component>
+
+<component name="gem-rows" props="rows">
+  <for each={rows} as="r" key={r.id}>
+    <if test={r.kind == "note"}>
+      <rich spans={r.note} cls={r.cls} tip={r.tip}/>
+    </if>
+    <else>
+      <box class={r.cls}>
+        <gem-image src={r.icon} cls="gi"/>
+        <text class="gem-nm" tooltip={r.tip}>{r.name}</text>
+        <if test={has(r.level)}>
+          <text class="num">{r.level}</text>
+        </if>
+        <checkbox class="cb" label={r.name} checked={r.checked} on:change={tickGem(r.key, event.value)}/>
+      </box>
+    </else>
+  </for>
+</component>
+
+<!-- What a button that shows more rows says, and which way they come. -->
+<component name="more" props="label icon">
+  <text class="more-text">{label}</text>
+  <icon class="more-icon" name={icon}/>
+</component>
+
+<component name="fold" props="label open">
+  <icon class="fold-check" name="check"/>
+  <text class="fold-text">{label}</text>
+  <icon class="chev" name={open ? "chevron-down" : "chevron-right"}/>
+</component>
+
+<!-- A line that says something is off, with its mark. -->
+<component name="notice" props="cls icon text">
+  <box class={cls}>
+    <icon class="notice-icon" name={icon}/>
+    <text class="notice-text">{text}</text>
+  </box>
+</component>
+
+<component name="notices" props="m">
+  <for each={m.notices} as="n" key={n.id}>
+    <notice cls={n.cls} icon={n.icon} text={n.text}/>
+  </for>
+</component>
+
+<!-- A last line that offers something: the button first, see `.offer`. -->
+<component name="offer" props="label icon">
+  <icon class="offer-icon" name={icon}/>
+  <text class="offer-label">{label}</text>
+</component>
+
+<!-- The last line: what was answered, for a moment; else the reset that can
+     be undone, the steps corrected by hand, or where the ticks come from. -->
+<component name="foot" props="m">
+  <if test={has(m.message)}>
+    <notice cls={m.messageCls} icon={m.messageIcon} text={m.message}/>
+  </if>
+  <else-if test={has(m.undo)}>
+    <box class="offer">
+      <button class="offer-btn" label="Undo" on:activate={undoReset}>
+        <offer label="Undo" icon="undo-2"/>
+      </button>
+      <text class="offer-text">{m.undo}</text>
+    </box>
+  </else-if>
+  <else-if test={has(m.byHand)}>
+    <box class="offer">
+      <button class="offer-btn" label="Reset to the game log" on:activate={resetPassives}>
+        <offer label="Reset to the game log" icon="refresh-cw"/>
+      </button>
+      <text class="offer-text">{m.byHand}</text>
+    </box>
+  </else-if>
+  <else-if test={has(m.hint)}>
+    <text class="hint">{m.hint}</text>
+  </else-if>
+</component>
+
+<component name="next-rows" props="m">
+  <if test={m.next.length > 0}>
+    <text class="lab px next-lab">Next</text>
+    <for each={m.next} as="r" key={r.id}>
+      <step r={r}/>
+    </for>
+    <if test={has(m.nextMore)}>
+      <button class="more" on:activate={moreNext}><more label={m.nextMore} icon="chevron-down"/></button>
+    </if>
+    <if test={has(m.nextRest)}>
+      <text class="rest">{m.nextRest}</text>
+    </if>
+  </if>
+</component>
+
+<component name="now" props="m">
+  <for each={m.cur} as="c" key={c.index}>
+    <take c={c}/>
+  </for>
+  <if test={has(m.line)}>
+    <status-line m={m}/>
+  </if>
+</component>
+
+<component name="passives" props="m">
+  <if test={has(m.doneLabel)}>
+    <button class="fold" label={m.doneLabel} on:activate={toggleDone}>
+      <fold label={m.doneLabel} open={m.doneOpen}/>
+    </button>
+  </if>
+  <if test={m.doneOpen}>
+    <!-- Unfolded, every step done comes back above the step to take, and
+         the whole tab scrolls. Held, the list starts at its end, which is
+         the end of the step to take: what comes next has only the room left
+         under it. The step is at the bottom of the view, the steps done fill
+         it; a view too small for that keeps the latest ones in sight. -->
+    <scroll class="rows unfolded" stick-to-end={m.doneHeld} on:stick={releaseDone}>
+      <if test={has(m.doneRest)}>
+        <text class="rest">{m.doneRest}</text>
+      </if>
+      <for each={m.doneEarly} as="r" key={r.id}>
+        <step r={r}/>
+      </for>
+      <box class={m.doneHeld ? "present held" : "present"}>
+        <for each={m.doneLate} as="r" key={r.id}>
+          <step r={r}/>
+        </for>
+        <now m={m}/>
+        <box class="to-come">
+          <next-rows m={m}/>
+        </box>
+      </box>
+    </scroll>
+  </if>
+  <else>
+    <!-- The step to take stays in place: only what comes next scrolls. -->
+    <now m={m}/>
+    <scroll class="rows">
+      <next-rows m={m}/>
+    </scroll>
+  </else>
+</component>
+
+<component name="gems" props="m">
+  <if test={has(m.gemsLabel)}>
+    <button class="fold" label={m.gemsLabel} on:activate={toggleGemsDone}>
+      <fold label={m.gemsLabel} open={m.gemsOpen}/>
+    </button>
+  </if>
+  <if test={has(m.empty)}>
+    <text class="line-text px">{m.empty}</text>
+  </if>
+  <scroll class="rows">
+    <gem-rows rows={m.gemsDone}/>
+    <if test={m.gemsOpen && m.gemRows.length > 0}>
+      <box class="gem-split"/>
+    </if>
+    <gem-rows rows={m.gemRows}/>
+    <if test={has(m.gemsMore)}>
+      <button class="more" on:activate={moreGems}><more label={m.gemsMore} icon="chevron-down"/></button>
+    </if>
+  </scroll>
+</component>
+
+<!-- A slot's row but its chevron: the slot, the item or the advice's first line, the levels. -->
+<component name="slot-cells" props="s">
+  <text class="slot-nm">{s.label}</text>
+  <rich spans={s.base} cls={s.open ? "slot-base open" : "slot-base"} tip={s.tip}/>
+  <if test={has(s.levels)}>
+    <text class="num">{s.levels}</text>
+  </if>
+</component>
+
+<component name="gear" props="m">
+  <if test={has(m.empty)}>
+    <text class="line-text px">{m.empty}</text>
+  </if>
+  <scroll class="rows">
+    <for each={m.slots} as="s" key={s.id}>
+      <box class={s.cls}>
+        <if test={s.more}>
+          <button class="slot-hd" label={s.label} on:activate={toggleSlot(s.id)}>
+            <slot-cells s={s}/>
+            <icon class="chev" name={s.open ? "chevron-down" : "chevron-right"}/>
+          </button>
+        </if>
+        <else>
+          <box class="slot-hd">
+            <slot-cells s={s}/>
+            <box class="nochev"/>
+          </box>
+        </else>
+        <for each={s.lines} as="l" key={l.id}>
+          <rich spans={l.spans} cls="slot-line" tip=""/>
+        </for>
+      </box>
+    </for>
+  </scroll>
+</component>
+
+<box class={rootClass()}>
+  <if test={state.model.screen == "build" && interactive()}>
+    <button ref="head" class="hd" label="Builds" on:activate={openMenu}>
+      <gem-image src={state.model.portrait} cls="art"/>
+      <box class="hd-txt">
+        <text class="sel-nm" tooltip={state.model.name}>{state.model.name}</text>
+        <if test={has(state.model.detail)}>
+          <text class="by" tooltip={state.model.detail}>{state.model.detail}</text>
+        </if>
+      </box>
+      <icon class="chev hd-chev" name="chevron-down"/>
+    </button>
+    <popover anchor="head" placement="below" open={state.menu} on:dismiss={closeMenu}>
+      <!-- Built only while open: a long list of builds costs nothing closed. -->
+      <if test={state.menu}>
+      <box class={state.model.menuCls}>
+        <!-- The date is that of the player's file, not of the guide: the column says so. -->
+        <box class="menu-cols">
+          <text class="menu-col">Build</text>
+          <text class="menu-col">Your copy</text>
+        </box>
+        <scroll class="menu-list">
+          <for each={state.model.builds} as="b" key={b.id}>
+            <button class={b.cls} label={b.name} on:activate={choose(b.id)}>
+              <box class={b.current ? "pic on" : "pic"}>
+                <gem-image src={b.portrait} cls="art sm"/>
+              </box>
+              <box class="hd-txt">
+                <text class="opt-nm">{b.name}</text>
+                <if test={has(b.detail)}>
+                  <text class="by">{b.detail}</text>
+                </if>
+              </box>
+              <text class="opt-date">{b.date}</text>
+            </button>
+          </for>
+          <for each={state.model.buildsNotes} as="n" key={n}>
+            <text class="menu-note">{n}</text>
+          </for>
+        </scroll>
+        <box class="menu-sep"/>
+        <!-- Only a build with a page has this row; it names the site the click leads to. -->
+        <if test={has(state.model.pageSite)}>
+          <button class="opt act page" label={state.model.pageLabel} on:activate={openPage}>
+            <icon class="act-icon" name="globe"/>
+            <box class="hd-txt">
+              <box class="page-line">
+                <text class="opt-act">Open build page</text>
+                <icon class="out" name="arrow-up-right"/>
+              </box>
+              <text class="page-about">{state.model.pageSite}</text>
+              <if test={has(state.model.pageCopy)}>
+                <text class="page-about">{state.model.pageCopy}</text>
+              </if>
+            </box>
+          </button>
+        </if>
+        <button class="opt act" on:activate={openFolder}>
+          <icon class="act-icon" name="folder-open"/>
+          <text class="opt-act">Open builds folder</text>
+        </button>
+      </box>
+      </if>
+    </popover>
+    <box class="tabs">
+      <for each={state.model.tabs} as="t" key={t.id}>
+        <button class={t.cls} label={t.label} on:activate={pickTab(t.id)}>
+          <text class="tab-nm">{t.label}</text>
+          <if test={has(t.count)}>
+            <text class="tab-n">{t.count}</text>
+          </if>
+        </button>
+      </for>
+    </box>
+    <notices m={state.model}/>
+    <if test={state.model.tab == "passives"}>
+      <passives m={state.model}/>
+    </if>
+    <else-if test={state.model.tab == "gems"}>
+      <gems m={state.model}/>
+    </else-if>
+    <else>
+      <gear m={state.model}/>
+    </else>
+    <foot m={state.model}/>
+  </if>
+  <else-if test={state.model.screen == "build"}>
+    <box class="pn">
+      <text class="pn-nm">{state.model.name}</text>
+      <if test={has(state.model.progress)}>
+        <text class="num">{state.model.progress}</text>
+      </if>
+    </box>
+    <now m={state.model}/>
+    <box class="rows whole">
+      <!-- The gap above the rows; first, so that a row that does not fit wraps out of sight. -->
+      <box class="z"/>
+      <if test={state.model.finds.length > 0}>
+        <box class="finds">
+          <text class="lab">Gems to find</text>
+          <for each={state.model.finds} as="f" key={f.id}>
+            <box class="find">
+              <gem-image src={f.icon} cls="gi"/>
+              <text class={f.cls}>{f.name}</text>
+              <box class="grow"/>
+              <text class="num ctx">{f.context}</text>
+            </box>
+          </for>
+          <if test={has(state.model.findsMore)}>
+            <text class="find-more">{state.model.findsMore}</text>
+          </if>
+        </box>
+      </if>
+      <for each={state.model.next} as="r" key={r.id}>
+        <if test={r.id == state.model.next[0].id}>
+          <box class="grp">
+            <text class="lab px">Next</text>
+            <step r={r}/>
+          </box>
+        </if>
+        <else>
+          <step r={r}/>
+        </else>
+      </for>
+    </box>
+  </else-if>
+  <else-if test={state.model.screen == "note"}>
+    <scroll class="rows">
+      <box class="empty">
+        <text class="empty-title">{state.model.title}</text>
+        <text class="empty-text">{state.model.text}</text>
+        <if test={state.model.button}>
+          <button class="btn" on:activate={openFolder}>
+            <icon class="btn-icon" name="folder-open"/>
+            <text class="btn-text">Open builds folder</text>
+          </button>
+        </if>
+        <if test={has(state.model.message)}>
+          <notice cls={state.model.messageCls + " flat"} icon={state.model.messageIcon} text={state.model.message}/>
+        </if>
+      </box>
+    </scroll>
+  </else-if>
+  <else>
+    <scroll class="rows">
+      <box class="empty">
+        <text class="wait">{state.model.text}</text>
+      </box>
+    </scroll>
+  </else>
+</box>

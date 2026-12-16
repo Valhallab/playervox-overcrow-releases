@@ -22,5 +22,9 @@ logo only to attribute the data's source, under Twitch's own rules; the logo
 files (`widgets/twitch-goals/assets/glitch-*.png`) are not covered by the
 MIT license. PlayerVox is not affiliated with Valve Corporation or Twitch.
 
-Path of Exile 2 is a trademark of Grinding Gear Games. PlayerVox is not
-affiliated with Grinding Gear Games.
+Path of Exile 2 is a trademark of Grinding Gear Games. The Build widget's
+catalog preview shows the game's images, © Grinding Gear Games, as the
+widget shows them to a player; these files
+(`widgets/poe2-build/tests/preview/*.png`, `widgets/poe2-build/assets/preview.png`
+and `widgets/poe2-build/tests/reference/preview/preview.png`) are not covered
+by the MIT license. PlayerVox is not affiliated with Grinding Gear Games.

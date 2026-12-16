@@ -1,0 +1,1081 @@
+/* A Path of Exile 2 build. One frame for both modes: the panel always
+   fills it, and every row shares the same left and right edges, clear of
+   the bar the host draws over the right edge of what scrolls. */
+/* logic.ts counts some of these sizes to tell what fits in the game's
+   frame (GAME_CHROME, PART_GAP, BLOCK_HEAD, FIND_ROW…): they change together. */
+.build {
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 3px 0;
+  gap: 8px;
+  overflow: hidden;
+}
+
+/* In the game the gaps are the parts' own: under the build's line, and
+   above the rows (.z). */
+.build.game { gap: 0; }
+
+/* The common edges. */
+.px,
+.hd,
+.tabs,
+.pn,
+.fold,
+.step,
+.hint,
+.notice {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.line,
+.gem-hd,
+.sup,
+.slot,
+.finds,
+.empty,
+.more {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.grow {
+  flex-grow: 1;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.num {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.lab {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.chev {
+  font-size: 13px;
+  color: var(--color-text-subtle);
+  flex-shrink: 0;
+}
+
+.b { font-weight: 600; }
+
+.i { font-style: italic; }
+
+/* The host's check box, in the row's right edge. */
+.cb {
+  flex-shrink: 0;
+  margin-left: 3px;
+}
+
+/* Header: the build is a drop-down, the whole row opens it. */
+.hd {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.hd:hover .hd-chev { color: var(--color-text); }
+
+.hd-chev {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.hd-txt {
+  flex-direction: column;
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+}
+
+.art {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border-strong);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.art.sm {
+  width: 26px;
+  height: 26px;
+}
+
+/* No image yet: a quiet disc keeps its place. */
+.none,
+.bare {
+  border-radius: 50%;
+  background: var(--color-surface-hover);
+}
+
+/* An image stays in its box: a list that scrolls counts every row at its
+   own height, and shows no bar while everything fits. */
+image,
+.none {
+  overflow: hidden;
+}
+
+.sel-nm {
+  font-size: 14px;
+  line-height: 18px;
+  font-weight: 700;
+  color: var(--color-text);
+  line-clamp: 2;
+}
+
+.by {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* In the game: the build's name and where the tree stands, one line. */
+.pn {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.pn-nm {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The list of builds. */
+.menu {
+  flex-direction: column;
+  width: 320px;
+  max-height: 404px;
+  padding: 4px;
+  gap: 1px;
+  border-radius: 9px;
+  background: var(--color-surface-popover);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-panel);
+}
+
+/* A frame smaller than the list: the logic names its size (`menuCls`), and
+   the builds scroll above the last rows. */
+.menu.w220 { width: 220px; }
+
+.menu.w240 { width: 240px; }
+
+.menu.w260 { width: 260px; }
+
+.menu.w280 { width: 280px; }
+
+.menu.w300 { width: 300px; }
+
+.menu.h160 { max-height: 160px; }
+
+.menu.h180 { max-height: 180px; }
+
+.menu.h200 { max-height: 200px; }
+
+.menu.h220 { max-height: 220px; }
+
+.menu.h240 { max-height: 240px; }
+
+.menu.h260 { max-height: 260px; }
+
+.menu.h280 { max-height: 280px; }
+
+.menu.h300 { max-height: 300px; }
+
+.menu.h320 { max-height: 320px; }
+
+.menu.h340 { max-height: 340px; }
+
+.menu.h360 { max-height: 360px; }
+
+.menu.h380 { max-height: 380px; }
+
+.menu.h400 { max-height: 400px; }
+
+/* What the two columns are: the date is the one of the player's file. */
+.menu-cols {
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 2px 8px;
+  flex-shrink: 0;
+}
+
+.menu-col {
+  font-size: 10.5px;
+  line-height: 14px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.menu-list {
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  flex-shrink: 1;
+}
+
+.opt {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.opt:hover,
+.opt.on {
+  background: var(--color-surface-hover);
+}
+
+.opt-nm {
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* The build on screen: a ring in the accent around its portrait, in the
+   room the row leaves it; the row's end is the date's. */
+.pic {
+  margin: -3px;
+  padding: 1px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pic.on { border-color: var(--color-user-accent); }
+
+.opt-date {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.opt.act {
+  min-height: 30px;
+  gap: 15px;
+  padding-left: 13px;
+}
+
+/* The build's page: the action, then the site it leads to, then the date of
+   the copy: a line each, so that the date is never read as the page's. */
+.opt.act.page {
+  align-items: start;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.opt.act.page .act-icon { margin-top: 1px; }
+
+.page-line {
+  flex-direction: row;
+  align-items: center;
+  gap: 5px;
+}
+
+.out {
+  font-size: 15px;
+  color: var(--color-user-accent-text);
+  flex-shrink: 0;
+}
+
+.page-about {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.act-icon {
+  font-size: 15px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.opt-act {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.menu-sep {
+  height: 1px;
+  margin: 3px 0;
+  background: var(--color-border);
+  flex-shrink: 0;
+}
+
+.menu-note {
+  padding: 4px 8px 4px 43px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-text-muted);
+}
+
+/* Tabs: pills, the active one filled. */
+.tabs {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.tab {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.tab-nm {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.tab-n {
+  font-size: 11px;
+  color: var(--color-text-subtle);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tab:hover .tab-nm { color: var(--color-text); }
+
+.tab.on {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-strong);
+}
+
+.tab.on .tab-nm { color: var(--color-text); }
+
+.tab.on .tab-n { color: var(--color-text-secondary); }
+
+/* A line that says something is off. */
+.notice {
+  flex-direction: row;
+  align-items: start;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.notice-icon {
+  font-size: 13px;
+  margin-top: 1px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.notice.warn .notice-icon { color: var(--color-warning); }
+
+.notice-text {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  font-size: 11px;
+  line-height: 15px;
+  color: var(--color-text-secondary);
+}
+
+/* "3 steps done": folds what is behind. */
+.fold {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.fold-check {
+  font-size: 13px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.fold-text {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+}
+
+.fold:hover .fold-text,
+.fold:hover .chev {
+  color: var(--color-text);
+}
+
+/* The steps done unfolded: they, the step to take and what comes next scroll together. */
+.rows.unfolded { margin-top: -4px; }
+
+/* The latest steps done and the step to take, then what comes next. */
+.present,
+.to-come {
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+/* Just unfolded, what comes next has only the room left under the step to
+   take, none when the steps done fill the view: the list, started at its
+   end, shows the step at the bottom and the steps done above it. No taller
+   than the view, so that a small one starts at the latest steps done. */
+.present.held {
+  flex-grow: 1;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.held .to-come {
+  flex-grow: 1;
+  flex-shrink: 1;
+  flex-basis: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.unfolded .cur,
+.unfolded .line {
+  margin-top: 4px;
+  margin-bottom: 8px;
+}
+
+/* A passive as the game draws it: its icon centred in its frame. */
+.node {
+  display: grid;
+  grid-template-columns: 100%;
+  grid-template-rows: 100%;
+  justify-items: center;
+  align-items: center;
+  flex-shrink: 0;
+  /* The images stay in the box: a list counts every row at its own height. */
+  overflow: hidden;
+}
+
+.n22 {
+  width: 22px;
+  height: 22px;
+}
+
+.n26 {
+  width: 26px;
+  height: 26px;
+}
+
+.n34 {
+  width: 34px;
+  height: 34px;
+}
+
+.ni {
+  grid-column: 1;
+  grid-row: 1;
+  border-radius: 50%;
+}
+
+.k64 {
+  width: 64%;
+  height: 64%;
+}
+
+.k60 {
+  width: 60%;
+  height: 60%;
+}
+
+.k46 {
+  width: 46%;
+  height: 46%;
+}
+
+.k40 {
+  width: 40%;
+  height: 40%;
+}
+
+.nf {
+  grid-column: 1;
+  grid-row: 1;
+  width: 100%;
+  height: 100%;
+}
+
+/* The ascendancy's frames leave a wide margin around their art. */
+.asc-small { transform: scale(1.33); }
+
+.asc-notable { transform: scale(1.16); }
+
+.dim { opacity: 0.45; }
+
+/* The next passive to take. */
+.ring {
+  padding: 1px;
+  border: 1px solid var(--color-text);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* The step to take. */
+.cur {
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 2px;
+  padding: 9px 8px 10px;
+  border-radius: 8px;
+  background: var(--color-surface-raised);
+  flex-shrink: 0;
+}
+
+/* In the game, a frame too small for the step cuts it inside its block:
+   logic.ts counts on the few pixels of padding it gives up first. */
+.game .cur {
+  flex-shrink: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cur-top,
+.cur-nm,
+.stat,
+.path,
+.cur-note {
+  flex-shrink: 0;
+}
+
+.cur-top {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.now {
+  font-weight: 600;
+  color: var(--color-user-accent-text);
+}
+
+.pts {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.cur-nm {
+  margin-top: -3px;
+  font-size: 15px;
+  line-height: 19px;
+  font-weight: 700;
+  color: var(--color-text);
+  line-clamp: 2;
+}
+
+.stats {
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.stat {
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--color-text-secondary);
+  line-clamp: 1;
+}
+
+.stat.two { line-clamp: 2; }
+
+.path {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  row-gap: 6px;
+}
+
+.cur-note {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-text-secondary);
+  line-clamp: 2;
+}
+
+.cur-note.one { line-clamp: 1; }
+
+/* In place of the step: the tree is finished, loading or out of reach. */
+.line {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  min-height: 24px;
+  flex-shrink: 0;
+}
+
+.line-icon {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.line-text {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+
+.line.all .line-icon { color: var(--color-success); }
+
+.line.all .line-text {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+/* The part that scrolls; the host's bar sits over its right edge. */
+.rows {
+  flex-direction: column;
+  flex-grow: 1;
+  flex-basis: 0;
+  min-height: 0;
+}
+
+/* In the game: a row that does not fit whole is not shown. */
+.rows.whole {
+  flex-wrap: wrap;
+  align-content: start;
+  overflow: hidden;
+}
+
+/* First in the column, so that the rows after it wrap out of sight. Its
+   height is the gap above them: it goes with them, and a step that fills
+   the frame takes its place. */
+.z {
+  width: 100%;
+  height: 8px;
+  flex-shrink: 0;
+}
+
+/* A title never shows without its first row. */
+.grp {
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.next-lab { margin-bottom: 6px; }
+
+.step {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.nm {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step.done .nm {
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.more {
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Something to click: brighter than the count a list ends on, with its arrow. */
+.more-text,
+.more-icon,
+.offer-label,
+.offer-icon {
+  font-size: 11.5px;
+  color: var(--color-text-secondary);
+}
+
+.more:hover .more-text,
+.more:hover .more-icon,
+.offer-btn:hover .offer-label,
+.offer-btn:hover .offer-icon { color: var(--color-text); }
+
+/* What a list at its bound leaves out: a count, nothing to click. */
+.rest {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  line-height: 14px;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.hint {
+  font-size: 10.5px;
+  line-height: 14px;
+  color: var(--color-text-subtle);
+  flex-shrink: 0;
+}
+
+/* In place of the hint, and as tall: a button under the boxes, and what it
+   is about. The button comes first and the row runs from the right, so that
+   a frame too narrow for both wraps the words out of sight, never the button. */
+.offer {
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  height: 20px;
+  margin: -3px 0;
+  padding: 0 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.offer-text {
+  font-size: 11px;
+  line-height: 20px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.offer-btn {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  /* Room for the focus ring around the words, the edge staying under the boxes. */
+  margin: 0 -4px;
+  padding: 0 4px;
+  cursor: pointer;
+}
+
+.offer-label { white-space: nowrap; }
+
+/* Gems to tick: the skill, then its supports. */
+.gem-hd {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  height: 38px;
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.gem-hd.top {
+  height: 30px;
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0 solid transparent;
+}
+
+.gem-split {
+  height: 1px;
+  margin: 6px 0 0;
+  background: var(--color-border);
+  flex-shrink: 0;
+}
+
+.gem-hd .gi {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.gem-nm {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sup {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding-left: 47px;
+  flex-shrink: 0;
+}
+
+.sup .gi {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.sup .gem-nm {
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+/* Owned: dimmed and ticked. */
+.has .gem-nm {
+  font-weight: 400;
+  color: var(--color-text-subtle);
+}
+
+.has .gi { opacity: 0.45; }
+
+/* A gem whose name is not available: the words read from the game's ID. */
+.unknown .gem-nm,
+.find-nm.unknown {
+  font-style: italic;
+  color: var(--color-text-muted);
+}
+
+.gem-note {
+  padding: 3px 10px 0 47px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--color-text-muted);
+  line-clamp: 1;
+  flex-shrink: 0;
+}
+
+/* In the game: the gems still to find. */
+.finds {
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding-bottom: 10px;
+  flex-shrink: 0;
+}
+
+.finds .lab { margin-bottom: 3px; }
+
+.find {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+}
+
+.find .gi {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.find-nm {
+  flex-shrink: 1;
+  min-width: 0;
+  max-width: 78%;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ctx {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.find-more {
+  height: 18px;
+  padding-left: 28px;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--color-text-muted);
+}
+
+/* Gear: a row per slot, the author's advice; the detail on demand. */
+.slot {
+  flex-direction: column;
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.slot.top { border-top: 0 solid transparent; }
+
+.slot-hd {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+
+button.slot-hd { cursor: pointer; }
+
+button.slot-hd:hover .chev { color: var(--color-text); }
+
+.slot-nm {
+  width: 84px;
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+.slot-base {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  font-size: 12.5px;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.nochev {
+  width: 13px;
+  flex-shrink: 0;
+}
+
+/* A row opened shows its first line whole, and leaves the divider its air. */
+.slot.open { padding-bottom: 7px; }
+
+.slot.open .slot-hd { align-items: start; }
+
+.slot.open .slot-nm,
+.slot.open .num,
+.slot.open .chev {
+  margin-top: 7px;
+}
+
+.slot-base.open {
+  padding: 6px 0 3px;
+  white-space: normal;
+}
+
+.slot-line {
+  padding: 0 21px 1px 92px;
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--color-text-secondary);
+}
+
+/* Nothing to show: a title, one sentence, and what to do, in the middle of
+   the frame. In a frame too short for them they start at the top and scroll. */
+.empty {
+  flex-direction: column;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.empty-title {
+  font-size: 13px;
+  line-height: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+  text-align: center;
+}
+
+.empty-text {
+  font-size: 11.5px;
+  line-height: 16px;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* What the folder answered, under the button. */
+.notice.flat {
+  align-self: stretch;
+  margin-top: 4px;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.btn {
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  margin-top: 8px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  cursor: pointer;
+}
+
+.btn:hover { background: var(--color-surface-hover); }
+
+.btn-icon {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.btn-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.wait {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted);
+  text-align: center;
+}

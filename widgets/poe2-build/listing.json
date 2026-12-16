@@ -1,0 +1,19 @@
+{
+  "author": "PlayerVox",
+  "spdxLicense": "MIT",
+  "sourceUrl": "https://github.com/Valhallab/playervox-overcrow-releases/tree/main/widgets/poe2-build",
+  "preview": "assets/preview.png",
+  "defaultLocale": "en",
+  "localizations": [
+    {
+      "locale": "en",
+      "name": "Build",
+      "description": "Follow your Path of Exile 2 build step by step: the passive to take now with its path, what comes next, the gems to find and the author’s item advice. Passives tick themselves from the game’s log; correct any step by hand. Standalone client (not Steam): add the game yourself in Games, “Add a game”. Gem names and images: RePoE, from the game’s files. Images © Grinding Gear Games. PlayerVox is not affiliated with Grinding Gear Games."
+    },
+    {
+      "locale": "fr",
+      "name": "Build",
+      "description": "Suivez votre build Path of Exile 2 pas à pas : le passif à prendre maintenant avec son chemin, la suite, les gemmes à trouver et les conseils d’équipement de l’auteur. Les passifs se cochent depuis le journal du jeu ; chaque étape se corrige à la main. Client autonome (hors Steam) : ajoutez le jeu dans Jeux, « Ajouter un jeu ». Widget en anglais. Gemmes : RePoE, d’après les fichiers du jeu. Images © Grinding Gear Games. PlayerVox n’est pas affilié à Grinding Gear Games."
+    }
+  ]
+}
