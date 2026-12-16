@@ -2,7 +2,8 @@
 
 A PlayerVox OverCrow widget can follow a Warframe session: where the player
 is, the mission and its progress, the squad, the Eidolons of the night, the
-world of the day and the week, and what a mission can reward. This page
+world of the day and the week, what a mission can reward, and the cards
+of the relic reward screen. This page
 lists what Warframe gives; the [Game events](game-events.md) page explains
 what every game shares: declaring features, privacy and tests.
 
@@ -17,6 +18,7 @@ Each line is a feature a widget can declare:
 | `warframe.eidolons` | Night and day on the Plains of Eidolon, and each Eidolon of the night: spawn, weak points, capture, kill or escape, to the millisecond. |
 | `warframe.world` | The world of the day and the week: the Sortie, the Archon Hunt, the Void Fissures, the cycles of the open worlds, Baro Ki'Teer and the resets. |
 | `warframe.rewards` | What the mission can reward, by table and rotation, with each item's chance (`info.mission.rewards`). |
+| `warframe.relicRewards` | The relic reward screen: each card and the item read on it, the player's own marked (`info.relicRewards`). |
 
 Where each one comes from:
 
@@ -25,6 +27,7 @@ Where each one comes from:
 | On the player's computer: what Warframe writes there. | `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons` |
 | Online: Warframe's public world state. | `warframe.world` |
 | Online: Digital Extremes' official drop tables. | `warframe.rewards` |
+| On the player's computer: the relic reward screen, read by PlayerVox OverCrow in the game's window. | `warframe.relicRewards` |
 
 This is the logic of the mission companion of
 [`docs/content/examples/warframe-mission`](../examples/warframe-mission/):
@@ -75,7 +78,7 @@ value at once, then a new one at each change of what the widget follows.
 | `playing` | `true` while Warframe is the active game in PlayerVox OverCrow. |
 | `session` | `{ startedAt, language }`: when Warframe was launched, in Unix milliseconds, and the game's language (`en`, `fr`, `de`…; `null` until the game says it); `null` before any launch. Each launch is a new session. |
 | `glossary` | Words of the game, in the game's language, always given: see [Glossary](#glossary). |
-| `features` | The status of each feature: `location`, `mission`, `progress`, `squad`, `eidolons`, `world` and `rewards`. |
+| `features` | The status of each feature: `location`, `mission`, `progress`, `squad`, `eidolons`, `world`, `rewards` and `relicRewards`. |
 | `info` | The state of each feature the widget follows, ready to show. `null` for the others, and while nothing is known yet. |
 | `events` | The latest 16 events of those features, oldest first. |
 
@@ -86,6 +89,10 @@ The status of a feature is one of:
   game is not found on this computer or a game update changed what it
   tells. Show what you have, and say the data is missing.
 - `undeclared`: the manifest does not list it.
+
+`relicRewards` is `unavailable` exactly when the capture is impossible on
+this system: the library shows the same answer on the widget's card,
+"Unavailable on this system".
 
 The subscription fails with `permission_denied` when `gameEvents` lists no
 `warframe.*` feature or the user did not grant it, and with `busy` when the
@@ -316,6 +323,65 @@ that is not its own:
   downloaded by PlayerVox OverCrow on the player's computer, once for each
   item a widget shows, and kept there. Nothing is shipped in a widget.
 
+## Relic reward screen (`warframe.relicRewards`)
+
+At the end of a Void Fissure mission, Warframe shows the relic reward
+screen: a row of one to four cards, one per relic of the squad, and each
+player picks one. With `warframe.relicRewards`, `info.relicRewards`
+describes it:
+
+```text
+{ state: "open" | "closed"; openedAt: number; endsAt: number | null; closedAt: number | null;
+  cards: { status: "read" | "reading" | "unreadable";
+           item: { id: string; uniqueName: string; name: string } | null;
+           mine: boolean }[];
+  row: { cardWidth: number; gap: number } }
+```
+
+- PlayerVox OverCrow reads the screen in the game's window, on the
+  player's computer. It gives the screen once it found the row of cards,
+  then updates the same screen as it reads them: `openedAt` stays the same
+  for one screen.
+- A card is `read`, with its `item`; `reading`, while PlayerVox OverCrow
+  reads it again; or `unreadable`, when it could not read it for this
+  screen. A card can stay `unreadable` until the screen closes: show it
+  cleanly, for example "Not readable" in a muted colour, never an empty or
+  broken cell.
+- `item.name` is the item's name from the game's data, in the game's
+  language, never the text read on the screen. `id` is our ID, the same as
+  `id` of [`info.mission.relic`](#infomission)'s items (`paris_prime_grip`);
+  `uniqueName` is the game's key of the item.
+- `mine` marks the card of the player's own relic: the game's log names its
+  item and a read card shows it. At most one card.
+- `state` becomes `closed` when the game says the screen closed, or at the
+  latest 3 seconds after `endsAt`, the end of its countdown (30 seconds
+  after `openedAt` without it). A closed screen stays in
+  `info.relicRewards` until the next one; `null` before the first of the
+  session.
+- `row` gives the width of a card and the space between two cards, in game
+  interface units: a pixel at 1080p with the interface at 100 % (238 and 4
+  there). A widget drawn [on demand](manifest.md#on-demand) beside the
+  cards uses it to align with them.
+
+This is the logic of the band of
+[`docs/content/examples/relic-rewards`](../examples/relic-rewards/), drawn
+above the cards while the screen is open:
+
+<!-- source: docs/content/examples/relic-rewards/logic.ts -->
+```ts
+gameEvents.warframe.subscribe((update) => {
+  if (!update.ok) return; // not declared or not granted
+  const screen = update.value.info.relicRewards;
+  state.cells = screen?.state === "open" ? screen.cards.map(cell) : [];
+});
+```
+
+Like every Warframe feature, `warframe.relicRewards` is open to every
+widget: the cards hold no personal data. The player grants it as
+"Warframe: relic rewards (reads the screen)". A version that lists it needs
+the catalog feature `game-events-warframe-relic-rewards`, beside
+`game-events-warframe` for the other Warframe features.
+
 ## Events
 
 Each event is `{ seq, at, type }` with the state its type names: the
@@ -461,8 +527,8 @@ Flawless, Radiant.
 PlayerVox OverCrow does not give the excavators of an Excavation, kill
 counts, the progress of Capture, Mobile Defense and Spy missions, the
 tier reached in the Circuit, a Nightwave challenge's completion, what Baro
-Ki'Teer sells, which item a reward gave, or which relic of the squad the
-player chose (Warframe does not write them). For those missions,
+Ki'Teer sells, which item a reward gave, or which card of the relic reward
+screen the player picks (Warframe does not write them). For those missions,
 the mission itself is given, and `progress` keeps `null` counters and a
 `null` `rotation`.
 
@@ -478,6 +544,11 @@ On the player's computer, PlayerVox OverCrow reads what Warframe writes
 there about the session. Online, it reads Warframe's public world state and
 Digital Extremes' official drop tables: see
 [When the data comes](#when-the-data-comes).
+
+For `warframe.relicRewards`, PlayerVox OverCrow reads the relic reward
+screen in the game's window, on the player's computer. A widget gets only
+the items recognized, as typed and bounded data: never an image, a text
+read on the screen, a path or a line of the game's log.
 
 The game's images come from Digital Extremes (item images) and the
 official Warframe wiki (damage symbols): PlayerVox OverCrow downloads them
@@ -546,10 +617,41 @@ the first value, the images, the checks and unit tests) is in
   `{ "icons": { "damage": { "impact": "fixture:impact" } } }` in
   `glossary`.
 
+The relic reward screen takes few words. This scenario of
+[`docs/content/examples/relic-rewards`](../examples/relic-rewards/) opens
+a screen of four cards, reads them, then closes it:
+
+<!-- source: docs/content/examples/relic-rewards/tests/screen.scenario.json -->
+```json
+    { "gameEvents": { "warframe": {
+      "info": { "relicRewards": { "cards": [
+        { "item": { "id": "paris_prime_grip", "uniqueName": "/Lotus/Types/Recipes/Weapons/WeaponParts/ParisPrimeGrip", "name": "Paris Prime Grip" }, "mine": true },
+        { "item": { "id": "forma_blueprint", "uniqueName": "/Lotus/Types/Recipes/Components/FormaBlueprint", "name": "Forma Blueprint" } },
+        { "status": "reading" },
+        { "status": "reading" }
+      ] } }
+    } } },
+    { "expect": { "drawn": true, "text": ["Paris Prime Grip", "Forma Blueprint", "Reading…"] } },
+```
+
+- A screen given while none is open is a new screen, `open`, opened at the
+  step's time; one given while a screen is open merges into it.
+- A card with an `item` is `read`, one without is `unreadable`, unless it
+  gives `status`. `mine` is `false` unless given.
+- `row` is the reference, `{ "cardWidth": 238, "gap": 4 }`, unless given.
+- `{ "state": "closed" }` closes the screen at the step's time, and `null`
+  takes it away. The scenario never closes a screen by itself.
+- Each screen is checked as PlayerVox OverCrow gives it: one to four cards,
+  an `item` exactly on the `read` ones, at most one `mine`, the `row`
+  within its bounds.
+- An on-demand widget's scenario expects `drawn` and captures it only while
+  the screen is open: see [testing an on-demand widget](testing.md#on-demand-widgets).
+
 ## Example and reference widgets
 
 [`docs/content/examples/warframe-mission`](../examples/warframe-mission/)
-is the complete project this page quotes: it needs no network and no
+and [`docs/content/examples/relic-rewards`](../examples/relic-rewards/)
+are the complete projects this page quotes: they need no network and no
 storage.
 
 The [reference widgets](widgets.md) that follow Warframe:

@@ -9,13 +9,18 @@ use std::collections::BTreeSet;
 
 use overcrow_widget_schema::catalog_v2::KNOWN_FEATURES;
 use overcrow_widget_schema::game_events::{
-    FEATURE_GAME_EVENTS_WARFRAME, GAME_EVENT_FEATURES, game_event_feature, warframe,
+    FEATURE_GAME_EVENTS_WARFRAME, FEATURE_GAME_EVENTS_WARFRAME_RELIC_REWARDS, GAME_EVENT_FEATURES,
+    game_event_feature, warframe,
 };
 use overcrow_widget_schema::limits::{
-    ALL, MAX_GAME_EVENT_NAME_BYTES, MAX_WARFRAME_CIRCUIT_REWARDS, MAX_WARFRAME_EARNED,
-    MAX_WARFRAME_FISSURES, MAX_WARFRAME_HUNTS, MAX_WARFRAME_MODIFIERS, MAX_WARFRAME_NIGHTWAVE,
-    MAX_WARFRAME_OBJECTIVE_BYTES, MAX_WARFRAME_RELIC_ITEMS, MAX_WARFRAME_REWARD_ITEMS,
-    MAX_WARFRAME_REWARD_TABLES, MAX_WARFRAME_SQUAD,
+    ALL, MAX_GAME_EVENT_NAME_BYTES, MAX_ON_DEMAND_HEIGHT, MAX_ON_DEMAND_MARGIN,
+    MAX_ON_DEMAND_SCALE, MAX_WARFRAME_CIRCUIT_REWARDS, MAX_WARFRAME_EARNED, MAX_WARFRAME_FISSURES,
+    MAX_WARFRAME_HUNTS, MAX_WARFRAME_MODIFIERS, MAX_WARFRAME_NIGHTWAVE,
+    MAX_WARFRAME_OBJECTIVE_BYTES, MAX_WARFRAME_RELIC_CARD_GAP, MAX_WARFRAME_RELIC_CARD_WIDTH,
+    MAX_WARFRAME_RELIC_CARDS, MAX_WARFRAME_RELIC_ITEMS, MAX_WARFRAME_RELIC_SCREEN_MS,
+    MAX_WARFRAME_REWARD_ITEMS, MAX_WARFRAME_REWARD_TABLES, MAX_WARFRAME_SQUAD,
+    MAX_WARFRAME_UNIQUE_NAME_BYTES, MIN_ON_DEMAND_SCALE, MIN_WARFRAME_RELIC_CARD_WIDTH,
+    WARFRAME_RELIC_SCREEN_GRACE_MS,
 };
 use overcrow_widget_schema::manifest::{Manifest, validate_manifest};
 use overcrow_widget_schema::results::{Shape, shape};
@@ -48,7 +53,7 @@ fn matches(name: &str, value: &Value) -> bool {
 }
 
 #[test]
-fn warframe_has_seven_features() {
+fn warframe_has_eight_features() {
     let table: Vec<_> = GAME_EVENT_FEATURES
         .iter()
         .filter(|feature| feature.game == "warframe")
@@ -68,14 +73,27 @@ fn warframe_has_seven_features() {
                 format!("warframe.{feature}"),
                 "warframe",
                 *feature,
-                FEATURE_GAME_EVENTS_WARFRAME,
+                // The relic reward screen came later: a reader that knows
+                // the others may not know it.
+                if *feature == "relicRewards" {
+                    FEATURE_GAME_EVENTS_WARFRAME_RELIC_REWARDS
+                } else {
+                    FEATURE_GAME_EVENTS_WARFRAME
+                },
             )
         })
         .collect();
     assert_eq!(
         warframe::FEATURES,
         [
-            "location", "mission", "progress", "squad", "eidolons", "world", "rewards"
+            "location",
+            "mission",
+            "progress",
+            "squad",
+            "eidolons",
+            "world",
+            "rewards",
+            "relicRewards"
         ]
     );
     assert_eq!(table.len(), expected.len());
@@ -141,7 +159,7 @@ fn game_events_are_not_sensitive() {
         "storage": true
     })))
     .expect("game events beside every way out");
-    assert_eq!(manifest.permissions.game_events.len(), 7);
+    assert_eq!(manifest.permissions.game_events.len(), 8);
     assert!(!manifest.permissions.has_sensitive_capability());
 }
 
@@ -415,6 +433,24 @@ fn world() -> Value {
     })
 }
 
+/// A relic reward screen open on four cards, the player's own read.
+fn relic_rewards() -> Value {
+    let item = |id: &str, key: &str, name: &str| json!({"id": id, "uniqueName": format!("/Lotus/Types/Recipes/Weapons/WeaponParts/{key}"), "name": name});
+    json!({
+        "state": "open",
+        "openedAt": 1_793_000_340_000_u64,
+        "endsAt": 1_793_000_355_000_u64,
+        "closedAt": null,
+        "cards": [
+            {"status": "read", "item": item("paris_prime_grip", "ParisPrimeGrip", "Paris Prime - Prise"), "mine": true},
+            {"status": "read", "item": item("orthos_prime_handle", "OrthosPrimeHandle", "Orthos Prime - Manche"), "mine": false},
+            {"status": "reading", "item": null, "mine": false},
+            {"status": "unreadable", "item": null, "mine": false}
+        ],
+        "row": {"cardWidth": 238, "gap": 4}
+    })
+}
+
 fn full() -> Value {
     json!({
         "playing": true,
@@ -427,7 +463,8 @@ fn full() -> Value {
             "squad": "unavailable",
             "eidolons": "undeclared",
             "world": "available",
-            "rewards": "available"
+            "rewards": "available",
+            "relicRewards": "available"
         },
         "info": {
             "location": {"kind": "mission", "place": named("SolNode195", "Hydron"), "since": 1_793_000_030_000_u64},
@@ -435,7 +472,8 @@ fn full() -> Value {
             "progress": progress(),
             "squad": {"members": [{"name": "Nova", "you": true}]},
             "eidolons": {"night": true, "hunts": [hunt()]},
-            "world": world()
+            "world": world(),
+            "relicRewards": relic_rewards()
         },
         "events": [
             {"seq": 1, "at": 1_793_000_000_000_u64, "type": "mission_selected", "mission": mission("selected")},
@@ -461,11 +499,11 @@ fn a_full_value_has_the_shape() {
         "features": {
             "location": "undeclared", "mission": "available", "progress": "undeclared",
             "squad": "undeclared", "eidolons": "undeclared", "world": "undeclared",
-            "rewards": "undeclared"
+            "rewards": "undeclared", "relicRewards": "unavailable"
         },
         "info": {
             "location": null, "mission": null, "progress": null,
-            "squad": null, "eidolons": null, "world": null
+            "squad": null, "eidolons": null, "world": null, "relicRewards": null
         },
         "events": []
     });
@@ -744,6 +782,17 @@ fn the_bounds_are_listed() {
         (&MAX_WARFRAME_RELIC_ITEMS, 6),
         (&MAX_WARFRAME_CIRCUIT_REWARDS, 4),
         (&MAX_WARFRAME_OBJECTIVE_BYTES, 512),
+        (&MAX_WARFRAME_RELIC_CARDS, 4),
+        (&MAX_WARFRAME_UNIQUE_NAME_BYTES, 256),
+        (&WARFRAME_RELIC_SCREEN_GRACE_MS, 3000),
+        (&MAX_WARFRAME_RELIC_SCREEN_MS, 30_000),
+        (&MIN_WARFRAME_RELIC_CARD_WIDTH, 160),
+        (&MAX_WARFRAME_RELIC_CARD_WIDTH, 320),
+        (&MAX_WARFRAME_RELIC_CARD_GAP, 32),
+        (&MAX_ON_DEMAND_MARGIN, 120),
+        (&MAX_ON_DEMAND_HEIGHT, 120),
+        (&MIN_ON_DEMAND_SCALE, 500),
+        (&MAX_ON_DEMAND_SCALE, 4000),
     ] {
         assert_eq!(limit.value, value, "{}", limit.key);
         assert!(

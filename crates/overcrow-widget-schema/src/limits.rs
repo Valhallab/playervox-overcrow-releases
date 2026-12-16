@@ -1263,6 +1263,72 @@ pub const MAX_WARFRAME_EARNED: Limit = fixed(
     Unit::Count,
     "Rotations a mission earned listed, the latest; its totals count them all.",
 );
+pub const MAX_WARFRAME_RELIC_CARDS: Limit = fixed(
+    "MAX_WARFRAME_RELIC_CARDS",
+    4,
+    Unit::Count,
+    "Cards of a relic reward screen, one per relic of the squad.",
+);
+pub const MAX_WARFRAME_UNIQUE_NAME_BYTES: Limit = fixed(
+    "MAX_WARFRAME_UNIQUE_NAME_BYTES",
+    256,
+    Unit::Bytes,
+    "The game's key of an item (`uniqueName`), as the game's log and public export write it.",
+);
+pub const WARFRAME_RELIC_SCREEN_GRACE_MS: Limit = fixed(
+    "WARFRAME_RELIC_SCREEN_GRACE_MS",
+    3_000,
+    Unit::Milliseconds,
+    "How long after the announced end of its countdown a relic reward screen closes when the game does not say it closed.",
+);
+pub const MAX_WARFRAME_RELIC_SCREEN_MS: Limit = fixed(
+    "MAX_WARFRAME_RELIC_SCREEN_MS",
+    30_000,
+    Unit::Milliseconds,
+    "How long a relic reward screen stays open at most when the game announced no countdown.",
+);
+pub const MIN_WARFRAME_RELIC_CARD_WIDTH: Limit = fixed(
+    "MIN_WARFRAME_RELIC_CARD_WIDTH",
+    160,
+    Unit::Pixels,
+    "Narrowest card of a relic reward screen, in game interface units (a pixel at 1080p with the interface at 100 %; 238 there).",
+);
+pub const MAX_WARFRAME_RELIC_CARD_WIDTH: Limit = fixed(
+    "MAX_WARFRAME_RELIC_CARD_WIDTH",
+    320,
+    Unit::Pixels,
+    "Widest card of a relic reward screen, in game interface units.",
+);
+pub const MAX_WARFRAME_RELIC_CARD_GAP: Limit = fixed(
+    "MAX_WARFRAME_RELIC_CARD_GAP",
+    32,
+    Unit::Pixels,
+    "Space between two cards of a relic reward screen, in game interface units (4 at 1080p with the interface at 100 %).",
+);
+pub const MAX_ON_DEMAND_MARGIN: Limit = fixed(
+    "MAX_ON_DEMAND_MARGIN",
+    120,
+    Unit::Pixels,
+    "Space between an on-demand widget's frame and what it follows (`onDemand.frame.margin`), in game interface units.",
+);
+pub const MAX_ON_DEMAND_HEIGHT: Limit = fixed(
+    "MAX_ON_DEMAND_HEIGHT",
+    120,
+    Unit::Pixels,
+    "Height of an on-demand widget's frame (`onDemand.frame.height`), in game interface units.",
+);
+pub const MIN_ON_DEMAND_SCALE: Limit = fixed(
+    "MIN_ON_DEMAND_SCALE",
+    500,
+    Unit::Permille,
+    "Smallest game scale an on-demand widget is drawn at: screen pixels per game interface unit (1000 at 1080p with the interface at 100 %, 2000 in 4K).",
+);
+pub const MAX_ON_DEMAND_SCALE: Limit = fixed(
+    "MAX_ON_DEMAND_SCALE",
+    4000,
+    Unit::Permille,
+    "Largest game scale an on-demand widget is drawn at; out of these bounds it is not drawn.",
+);
 pub const MAX_POE2_BUILDS: Limit = fixed(
     "MAX_POE2_BUILDS",
     64,
@@ -1664,6 +1730,17 @@ pub const ALL: &[&Limit] = &[
     &MAX_WARFRAME_RELIC_ITEMS,
     &MAX_WARFRAME_CIRCUIT_REWARDS,
     &MAX_WARFRAME_OBJECTIVE_BYTES,
+    &MAX_WARFRAME_RELIC_CARDS,
+    &MAX_WARFRAME_UNIQUE_NAME_BYTES,
+    &WARFRAME_RELIC_SCREEN_GRACE_MS,
+    &MAX_WARFRAME_RELIC_SCREEN_MS,
+    &MIN_WARFRAME_RELIC_CARD_WIDTH,
+    &MAX_WARFRAME_RELIC_CARD_WIDTH,
+    &MAX_WARFRAME_RELIC_CARD_GAP,
+    &MAX_ON_DEMAND_MARGIN,
+    &MAX_ON_DEMAND_HEIGHT,
+    &MIN_ON_DEMAND_SCALE,
+    &MAX_ON_DEMAND_SCALE,
     &MAX_POE2_BUILDS,
     &MAX_POE2_PASSIVES,
     &MAX_POE2_GEMS,

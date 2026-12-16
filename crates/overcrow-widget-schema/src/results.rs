@@ -972,6 +972,11 @@ pub const SHAPES: &[NamedShape] = &[
             member("eidolons", FEATURE_STATUS, FEATURE_STATUS_SUMMARY),
             member("world", FEATURE_STATUS, FEATURE_STATUS_SUMMARY),
             member("rewards", FEATURE_STATUS, FEATURE_STATUS_SUMMARY),
+            member(
+                "relicRewards",
+                FEATURE_STATUS,
+                "`available`, `unavailable` or `undeclared`. `unavailable`: the capture is impossible on this system.",
+            ),
         ]),
         "The status of each Warframe feature.",
     ),
@@ -1007,6 +1012,11 @@ pub const SHAPES: &[NamedShape] = &[
                 "world",
                 Shape::Nullable(&Shape::Named("WarframeWorld")),
                 "The world of the day and the week, whether Warframe is played or not.",
+            ),
+            member(
+                "relicRewards",
+                Shape::Nullable(&Shape::Named("WarframeRelicRewards")),
+                "The latest relic reward screen of the session, open or closed; `null` before the first.",
             ),
         ]),
         "The state of each Warframe feature; `null` for a feature the widget does not follow.",
@@ -1208,6 +1218,100 @@ pub const SHAPES: &[NamedShape] = &[
             ),
         ]),
         "An item of a relic.",
+    ),
+    named(
+        "WarframeRelicRewards",
+        Shape::Record(&[
+            member(
+                "state",
+                Shape::Keyword(warframe::RELIC_REWARDS_STATES),
+                "`open` while the screen shows, then `closed`: when the game says so, or at the latest `WARFRAME_RELIC_SCREEN_GRACE_MS` after `endsAt` (`MAX_WARFRAME_RELIC_SCREEN_MS` after `openedAt` without it). A closed screen stays until the next one.",
+            ),
+            member(
+                "openedAt",
+                Shape::Integer,
+                "When the game opened the screen, in Unix milliseconds; a new screen has a new one, an update of the same screen keeps it.",
+            ),
+            member(
+                "endsAt",
+                NULLABLE_INTEGER,
+                "When its countdown ends, as the game announced it, in Unix milliseconds; `null` until the game says it.",
+            ),
+            member(
+                "closedAt",
+                NULLABLE_INTEGER,
+                "When it closed, in Unix milliseconds; `null` while it is open.",
+            ),
+            member(
+                "cards",
+                Shape::List(&Shape::Named("WarframeRelicCard")),
+                "Its cards, left to right as the screen shows them: 1 to `MAX_WARFRAME_RELIC_CARDS`.",
+            ),
+            member(
+                "row",
+                Shape::Named("WarframeRelicRow"),
+                "The cards' width and the space between them.",
+            ),
+        ]),
+        "The screen where the player chooses a relic's reward. PlayerVox OverCrow gives it once it found the row of cards in the game's window, then updates the same screen as it reads them.",
+    ),
+    named(
+        "WarframeRelicCard",
+        Shape::Record(&[
+            member(
+                "status",
+                Shape::Keyword(warframe::RELIC_CARD_STATUSES),
+                "`read`: its item is known. `reading`: not yet, PlayerVox OverCrow reads it again. `unreadable`: not for this screen; show it as such.",
+            ),
+            member(
+                "item",
+                Shape::Nullable(&Shape::Named("WarframeRelicCardItem")),
+                "The item it shows, exactly when `status` is `read`; `null` otherwise. A read card keeps its item.",
+            ),
+            member(
+                "mine",
+                Shape::Bool,
+                "`true` for the card of the player's own relic: the game's log names its item and one read card shows it. At most one card.",
+            ),
+        ]),
+        "A card of the relic reward screen.",
+    ),
+    named(
+        "WarframeRelicCardItem",
+        Shape::Record(&[
+            member(
+                "id",
+                Shape::Text,
+                "Our ID: the item's English name in `snake_case`, as `WarframeRelicItem.id`.",
+            ),
+            member(
+                "uniqueName",
+                Shape::Text,
+                "The game's key of the item, as its log and public export write it (`/Lotus/StoreItems/…`), at most `MAX_WARFRAME_UNIQUE_NAME_BYTES`.",
+            ),
+            member(
+                "name",
+                Shape::Text,
+                "Its name in the game's language, from the game's data, never the text read on the screen; one line of at most `MAX_GAME_EVENT_NAME_BYTES`.",
+            ),
+        ]),
+        "The item a card shows, among the rewards of the game's relics.",
+    ),
+    named(
+        "WarframeRelicRow",
+        Shape::Record(&[
+            member(
+                "cardWidth",
+                Shape::Integer,
+                "The width of a card, from `MIN_WARFRAME_RELIC_CARD_WIDTH` to `MAX_WARFRAME_RELIC_CARD_WIDTH` (238 at the reference).",
+            ),
+            member(
+                "gap",
+                Shape::Integer,
+                "The space between two cards, at most `MAX_WARFRAME_RELIC_CARD_GAP` (4 at the reference).",
+            ),
+        ]),
+        "The row of cards as measured on the screen, in game interface units: a pixel at 1080p with the interface at 100 %, the reference. An on-demand widget's logical pixel is that unit.",
     ),
     named(
         "WarframeModifier",

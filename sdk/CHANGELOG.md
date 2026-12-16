@@ -7,6 +7,25 @@ version it was built with, so a new SDK never changes a published widget.
 An incompatible change would be 2.0.0. Every 1.x release needs the VM's
 runtime surface 0.1, which OverCrow keeps for widget API v1.
 
+## 1.8.0
+
+Not released yet. Ships with the release of PlayerVox OverCrow that reads
+Warframe's relic reward screen:
+
+- The `warframe.relicRewards` feature of `permissions.gameEvents`:
+  `gameEvents.warframe.subscribe` gives `info.relicRewards`, the latest
+  relic reward screen of the session (`WarframeRelicRewards`), and
+  `features.relicRewards`, `unavailable` when the capture is impossible on
+  this system. Each card is `read`, `reading` or `unreadable`; a read card
+  has its item, our ID, the game's key (`uniqueName`) and the game's own
+  name, never the text read on the screen.
+- The `WarframeRelicRewards`, `WarframeRelicCard`, `WarframeRelicCardItem`
+  and `WarframeRelicRow` types; their bounds (`MAX_WARFRAME_RELIC_CARDS`,
+  `MIN_WARFRAME_RELIC_CARD_WIDTH`…) are in the schema reference.
+- A widget drawn on demand (`onDemand` in its manifest) learns the width of
+  the cards it is drawn beside from `row`: its logical pixel is the game's
+  interface unit.
+
 ## 1.7.0
 
 Ships with PlayerVox OverCrow 0.14.0-beta.1, the first release that reads

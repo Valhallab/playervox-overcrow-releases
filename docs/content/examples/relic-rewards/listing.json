@@ -1,0 +1,10 @@
+{
+  "author": "Nova",
+  "spdxLicense": "MIT",
+  "sourceUrl": "https://github.com/example/relic-cards-widget",
+  "defaultLocale": "en",
+  "localizations": [
+    { "locale": "en", "name": "Relic cards", "description": "Over each card of Warframe's relic reward screen, the item it shows, yours marked." },
+    { "locale": "fr", "name": "Cartes des reliques", "description": "Au-dessus de chaque carte de l’écran des récompenses de reliques de Warframe, l’objet qu’elle montre, le vôtre en évidence." }
+  ]
+}

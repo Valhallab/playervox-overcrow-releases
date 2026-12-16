@@ -11,7 +11,7 @@ projet créé par `overcrow-widget init` le liste déjà : lancez-y
 `npm install`.
 
 ```sh
-npm install --save-dev --save-exact @overcrow/sdk@1.7.0
+npm install --save-dev --save-exact @overcrow/sdk@1.8.0
 ```
 
 <!-- source: widgets/clock/logic.ts -->
@@ -37,7 +37,7 @@ chaque paramètre et chaque valeur qui sort de la VM.
 
 | Export | Nature | Résumé |
 | --- | --- | --- |
-| `SDK_VERSION` | constante | `"1.7.0"`. |
+| `SDK_VERSION` | constante | `"1.8.0"`. |
 | `RUNTIME_SURFACE` | constante | `"0.1"`, la version de l’interface intégrée de la VM dont ce SDK a besoin. |
 
 ## État et vue
@@ -272,7 +272,7 @@ donc toujours à ce que PlayerVox OverCrow accepte.
 | `ServiceName`, `CallServiceName`, `SubscribeServiceName`, `GestureServiceName` | Les noms de service : tous, ceux qui répondent une seule fois, les abonnements, et ceux qui demandent une action de l’utilisateur. |
 | `ServiceParamsMap`, `ServiceResultMap` | Les paramètres et le résultat de chaque service. |
 | `ServiceErrorCode`, `ServiceErrorPayload` | Les [codes d’erreur](services.md#erreurs), et la valeur `{ code }` qui en porte un. |
-| `Session`, `Game`, `Telemetry`, `Fps`, `Stopwatch`, `Media`, `Notes`, `Note`, `NoteItem`, `CreatedNote`, `Score`, `Rating`, `RatingState`, `Review`, `ReviewsState`, `ReviewsPage`, `JournalState`, `JournalPage`, `JournalSession`, `TwitchChat`, `ChatMessage`, `ChatFragment`, `TwitchEvents`, `TwitchEvent`, `SteamEvents`, `SteamEvent`, `SteamLocalAchievements`, `SteamLocalAchievement`, `AccountStatus`, `WarframeEvents`, `WarframeEvent`, `WarframeGlossary`, `WarframeGlossaryIcons`, `WarframeEarned`, `WarframeFeatures`, `WarframeInfo`, `WarframeLocation`, `WarframeMission`, `WarframeModifier`, `WarframeRewards`, `WarframeRewardTable`, `WarframeReward`, `WarframeRelic`, `WarframeRelicItem`, `WarframeProgress`, `WarframeSquad`, `WarframeSquadMember`, `WarframeEidolons`, `WarframeEidolonHunt`, `WarframeWorld`, `WarframeWorldMission`, `WarframeCycle`, `WarframeCircuitChoice`, `WarframeCircuitReward`, `WarframeName`, `WarframeNode`, `Poe2Events`, `Poe2Features`, `Poe2Info`, `Poe2Builds`, `Poe2BuildSummary`, `Poe2Ascendancy`, `Poe2Build`, `Poe2Step`, `Poe2Passive`, `Poe2Frame`, `Poe2Gem`, `Poe2Support`, `Poe2Slot`, `Poe2Levels`, `Poe2Note`, `Poe2Segment`, `Poe2Rgb`, `Poe2Taken`, `HttpResponse`, `HttpHeaders` | Les [formes de résultat](result-shapes.md). |
+| `Session`, `Game`, `Telemetry`, `Fps`, `Stopwatch`, `Media`, `Notes`, `Note`, `NoteItem`, `CreatedNote`, `Score`, `Rating`, `RatingState`, `Review`, `ReviewsState`, `ReviewsPage`, `JournalState`, `JournalPage`, `JournalSession`, `TwitchChat`, `ChatMessage`, `ChatFragment`, `TwitchEvents`, `TwitchEvent`, `SteamEvents`, `SteamEvent`, `SteamLocalAchievements`, `SteamLocalAchievement`, `AccountStatus`, `WarframeEvents`, `WarframeEvent`, `WarframeGlossary`, `WarframeGlossaryIcons`, `WarframeEarned`, `WarframeFeatures`, `WarframeInfo`, `WarframeLocation`, `WarframeMission`, `WarframeModifier`, `WarframeRewards`, `WarframeRewardTable`, `WarframeReward`, `WarframeRelic`, `WarframeRelicItem`, `WarframeRelicRewards`, `WarframeRelicCard`, `WarframeRelicCardItem`, `WarframeRelicRow`, `WarframeProgress`, `WarframeSquad`, `WarframeSquadMember`, `WarframeEidolons`, `WarframeEidolonHunt`, `WarframeWorld`, `WarframeWorldMission`, `WarframeCycle`, `WarframeCircuitChoice`, `WarframeCircuitReward`, `WarframeName`, `WarframeNode`, `Poe2Events`, `Poe2Features`, `Poe2Info`, `Poe2Builds`, `Poe2BuildSummary`, `Poe2Ascendancy`, `Poe2Build`, `Poe2Step`, `Poe2Passive`, `Poe2Frame`, `Poe2Gem`, `Poe2Support`, `Poe2Slot`, `Poe2Levels`, `Poe2Note`, `Poe2Segment`, `Poe2Rgb`, `Poe2Taken`, `HttpResponse`, `HttpHeaders` | Les [formes de résultat](result-shapes.md). |
 | `Permission`, `Capability`, `SensitiveCapability`, `CapabilityServices`, `PermissionServices` | Les permissions et les capabilities du manifeste, et les services que chacune autorise. |
 | `AccountGrant` | L’accord d’un compte tiers, `account:<id>` : `hasGrant` le prend, `host.grants` le liste. |
 | `Locale`, `Theme`, `UserAccent`, `Mode`, `Region`, `NumberFormat`, `DateOrder` | Les valeurs de `host`. |

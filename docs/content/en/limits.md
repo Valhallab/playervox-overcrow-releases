@@ -72,6 +72,10 @@ see [limit constants](sdk.md#limit-constants).
 | `MIN_CONTENT_SCALE` | 500 ‰ | Smallest content scale (50 %). |
 | `MAX_CONTENT_SCALE` | 1750 ‰ | Largest content scale (175 %). |
 | `MAX_GAME_EVENTS` | 32 | Game event features declared by one package. |
+| `MAX_ON_DEMAND_MARGIN` | 120 px | Space between an on-demand widget's frame and what it follows (`onDemand.frame.margin`), in game interface units. |
+| `MAX_ON_DEMAND_HEIGHT` | 120 px | Height of an on-demand widget's frame (`onDemand.frame.height`), in game interface units. |
+| `MIN_ON_DEMAND_SCALE` | 500 ‰ | Smallest game scale an on-demand widget is drawn at: screen pixels per game interface unit (1000 at 1080p with the interface at 100 %, 2000 in 4K). |
+| `MAX_ON_DEMAND_SCALE` | 4000 ‰ | Largest game scale an on-demand widget is drawn at; out of these bounds it is not drawn. |
 | `MAX_MENU_ROWS` | 16 | Widget rows in `wrapper.menu`, group rows and their children included. |
 | `MAX_MENU_DEPTH` | 1 | Submenu levels: a `group` cannot contain another `group`. |
 | `MAX_MENU_LABEL_CHARS` | 80 characters | One English or French label of a row or choice. |
@@ -236,6 +240,13 @@ see [limit constants](sdk.md#limit-constants).
 | `MAX_WARFRAME_RELIC_ITEMS` | 6 | Items of a relic. |
 | `MAX_WARFRAME_CIRCUIT_REWARDS` | 4 | Items the Circuit's tiers give for one choice of the week. |
 | `MAX_WARFRAME_OBJECTIVE_BYTES` | 512 bytes | A Nightwave challenge's objective, one line. |
+| `MAX_WARFRAME_RELIC_CARDS` | 4 | Cards of a relic reward screen, one per relic of the squad. |
+| `MAX_WARFRAME_UNIQUE_NAME_BYTES` | 256 bytes | The game's key of an item (`uniqueName`), as the game's log and public export write it. |
+| `WARFRAME_RELIC_SCREEN_GRACE_MS` | 3000 ms | How long after the announced end of its countdown a relic reward screen closes when the game does not say it closed. |
+| `MAX_WARFRAME_RELIC_SCREEN_MS` | 30000 ms | How long a relic reward screen stays open at most when the game announced no countdown. |
+| `MIN_WARFRAME_RELIC_CARD_WIDTH` | 160 px | Narrowest card of a relic reward screen, in game interface units (a pixel at 1080p with the interface at 100 %; 238 there). |
+| `MAX_WARFRAME_RELIC_CARD_WIDTH` | 320 px | Widest card of a relic reward screen, in game interface units. |
+| `MAX_WARFRAME_RELIC_CARD_GAP` | 32 px | Space between two cards of a relic reward screen, in game interface units (4 at 1080p with the interface at 100 %). |
 | `MAX_POE2_BUILDS` | 64 | Path of Exile 2 builds listed, by name; `more` counts the others. |
 | `MAX_POE2_PASSIVES` | 512 | Distinct passives of a Path of Exile 2 build. |
 | `MAX_POE2_GEMS` | 32 | Skill gems of a Path of Exile 2 build. |

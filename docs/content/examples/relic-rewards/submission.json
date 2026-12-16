@@ -1,0 +1,13 @@
+{
+  "releaseNotes": {
+    "en": "First version: the item of each card of the relic reward screen, yours marked.",
+    "fr": "Première version : l’objet de chaque carte de l’écran des récompenses de reliques, le vôtre en évidence."
+  },
+  "justifications": [
+    {
+      "permission": "gameEvent:warframe.relicRewards",
+      "text": "Shows the item of each card of the relic reward screen, above the cards, while the screen is open."
+    }
+  ],
+  "reviewMessage": "Test in Warframe with a Void Fissure mission: the band shows above the cards of the reward screen. The widget has no network and stores nothing."
+}

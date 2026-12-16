@@ -297,6 +297,36 @@ pub fn manifest_diagnostic(error: ManifestError, source: &str) -> Diagnostic {
             "`accent` must be \"user-roles\" or \"user\", or be left out".into(),
             Some("see https://overcrow.playervox.com/docs/en/style/#user-accent".into()),
         ),
+        ManifestError::OnDemand => (
+            "onDemand",
+            "`onDemand` is invalid".into(),
+            Some("`during` names a game event feature drawn on demand (`warframe.relicRewards`); `frame` is `{ \"side\": \"above\" or \"below\", \"margin\": 0 to 120, \"height\": 1 to 120 }` in game interface units (a pixel at 1080p with the interface at 100 %)".into()),
+        ),
+        ManifestError::OnDemandEvent => (
+            "onDemand.during",
+            "`onDemand.during` names `warframe.relicRewards`, which `permissions.gameEvents` does not list".into(),
+            Some("add \"warframe.relicRewards\" to `permissions.gameEvents`: the widget is drawn only while that screen is open, and shows its cards".into()),
+        ),
+        ManifestError::OnDemandSizing => (
+            "sizing",
+            "an on-demand widget takes the size of its frame".into(),
+            Some("set `sizing.fit` to \"none\", remove `sizing.defaultMode`, and keep `onDemand.frame.height` within `sizing.min.height` and `sizing.max.height`".into()),
+        ),
+        ManifestError::OnDemandInput => {
+            let fields = serde_json::from_str::<serde_json::Value>(source)
+                .map(|manifest| overcrow_widget_schema::on_demand::input_fields(&manifest))
+                .unwrap_or_default();
+            let fields = match fields.split_last() {
+                Some((last, [])) => last.clone(),
+                Some((last, rest)) => format!("{} and {last}", rest.join(", ")),
+                None => "what needs input".to_owned(),
+            };
+            (
+                "onDemand",
+                format!("an on-demand widget has no toolbar and takes no input: remove {fields}"),
+                Some("they need the widget's menu, a click or an account panel, which an on-demand widget never shows".into()),
+            )
+        }
     };
     let mut diagnostic = Diagnostic::error(code, message).in_file("manifest.json");
     if !path.is_empty()
@@ -999,6 +1029,72 @@ mod tests {
         let source = serde_json::to_string_pretty(manifest).expect("JSON");
         check_manifest(source.as_bytes(), &mut report);
         report
+    }
+
+    /// The band of prices of the relic reward screen.
+    fn relic_band() -> serde_json::Value {
+        json!({
+            "schemaVersion": 1,
+            "apiVersion": 1,
+            "id": "nova.relic-prices",
+            "version": "1.0.0",
+            "name": {"en": "Relic prices", "fr": "Prix des reliques"},
+            "sizing": {
+                "fit": "none",
+                "preferred": {"width": 964, "height": 30},
+                "min": {"width": 160, "height": 24},
+                "max": {"width": 1376, "height": 40}
+            },
+            "permissions": {"gameEvents": ["warframe.relicRewards"]},
+            "onDemand": {
+                "during": "warframe.relicRewards",
+                "frame": {"side": "above", "margin": 4, "height": 30}
+            }
+        })
+    }
+
+    #[test]
+    fn each_on_demand_error_says_what_to_fix() {
+        assert!(checked(&relic_band()).diagnostics.is_empty());
+        let mut manifest = relic_band();
+        manifest["onDemand"]["frame"]["side"] = json!("left");
+        let report = checked(&manifest);
+        assert_eq!(report.diagnostics[0].code, "manifest.on_demand");
+        assert!(
+            report.diagnostics[0].position.line > 0,
+            "points at the section"
+        );
+        let mut manifest = relic_band();
+        manifest["permissions"]["gameEvents"] = json!(["warframe.mission"]);
+        let report = checked(&manifest);
+        assert_eq!(report.diagnostics[0].code, "manifest.on_demand_event");
+        assert!(
+            report.diagnostics[0]
+                .help
+                .as_deref()
+                .is_some_and(|help| help.contains("\"warframe.relicRewards\"")),
+            "names what to add"
+        );
+        let mut manifest = relic_band();
+        manifest["sizing"]["fit"] = json!("both");
+        assert_eq!(
+            checked(&manifest).diagnostics[0].code,
+            "manifest.on_demand_sizing"
+        );
+        let mut manifest = relic_band();
+        manifest["permissions"]["clipboardWrite"] = json!(true);
+        let report = checked(&manifest);
+        assert_eq!(report.diagnostics[0].code, "manifest.on_demand_input");
+        assert_eq!(
+            report.diagnostics[0].message,
+            "an on-demand widget has no toolbar and takes no input: remove `permissions.clipboardWrite`"
+        );
+        manifest["permissions"]["capabilities"] = json!(["stopwatch.control"]);
+        manifest["permissions"]["links"] = json!([{"origin": "https://market.example.com"}]);
+        assert_eq!(
+            checked(&manifest).diagnostics[0].message,
+            "an on-demand widget has no toolbar and takes no input: remove `permissions.links`, `permissions.clipboardWrite` and the capability `stopwatch.control`"
+        );
     }
 
     #[test]

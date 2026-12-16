@@ -35,7 +35,7 @@ image.
 
 `@overcrow/sdk/testing` est fourni avec le SDK : `npm install` dans un
 projet créé par `overcrow-widget init`, sinon
-`npm install --save-dev --save-exact @overcrow/sdk@1.7.0`.
+`npm install --save-dev --save-exact @overcrow/sdk@1.8.0`.
 
 `installRuntime()` met en place une doublure de PlayerVox OverCrow avant
 l’import de la logique : les appels de service renvoient des promesses que
@@ -335,6 +335,7 @@ manifeste. Voir [tester les événements de jeu](game-events.md#tests).
 | `fault` | La dernière faute de la VM du widget, ou `none`. |
 | `clipboard` | Le dernier texte que le widget a écrit dans le presse-papiers. |
 | `intents` | Exactement ces intents d’écriture ont été envoyés depuis la vérification `intents` précédente, dans l’ordre : `{ intent, fields?, outcome? }`. `fields` contient les valeurs exactes que le formulaire de PlayerVox OverCrow a envoyées. |
+| `drawn` | Un [widget à la demande](#widgets-à-la-demande) est dessiné (`true`) ou masqué (`false`). |
 
 <!-- source: templates/chart/tests/example.scenario.json -->
 ```json
@@ -356,6 +357,38 @@ Les fautes que la VM d’un widget peut signaler :
 | `invalid_bundle` | oui | `logic.js` ou la vue compilée n’a pas pu être chargé ou enregistré. |
 | `handler_exception` | non | Un gestionnaire d’événement a levé une exception ; la VM continue. |
 <!-- /generated:fault-categories -->
+
+### Widgets à la demande
+
+Un widget qui déclare [`onDemand`](manifest.md#à-la-demande) n’est
+dessiné que pendant son moment. Dans un scénario, c’est tant que les
+fixtures et les étapes `gameEvents` laissent
+[l’écran des récompenses de reliques](warframe.md#écran-des-récompenses-de-reliques-warframerelicrewards)
+ouvert. Ses scénarios suivent ses règles :
+
+- Chaque capture a la taille du cadre : aussi large que la rangée de
+  cartes de l’écran ouvert, `n × cardWidth + (n − 1) × gap` dans les
+  tailles du manifeste, et haute de `frame.height`, à l’échelle `scale`
+  du scénario. Un scénario n’a pas de fenêtre de jeu : le cadre est
+  dessiné dès que l’écran est ouvert. Un cadre de plus de 1024 pixels
+  logiques de large est une erreur du scénario.
+- `expect.drawn` dit si le widget est dessiné. Tant qu’il ne l’est pas,
+  un `expect` ne contient ni `image`, ni `text`, ni `noText`.
+- `host.size`, la `size` d’une étape `host` et `host.frame` sont
+  refusés : le widget prend la taille de son cadre, et PlayerVox OverCrow
+  ne dessine rien autour. Les étapes `pointer`, `key`, `text` et `menu`
+  aussi : il ne reçoit aucune saisie.
+- Le scénario ne ferme jamais un écran de lui-même : une étape
+  `gameEvents` le ferme, comme le jeu.
+- `drawn` est propre aux widgets à la demande : le scénario d’un autre
+  widget ne peut pas l’attendre.
+
+<!-- source: docs/content/examples/relic-rewards/tests/screen.scenario.json -->
+```json
+    { "advance": { "ms": 13000 } },
+    { "gameEvents": { "warframe": { "info": { "relicRewards": { "state": "closed" } } } } },
+    { "expect": { "drawn": false, "fault": "none" } }
+```
 
 ## Images de référence
 

@@ -213,6 +213,17 @@ Lengths are logical pixels at 100 % content scale. Text limits count UTF-8 bytes
 | `MAX_WARFRAME_RELIC_ITEMS` | 6 | fixed | Items of a relic. |
 | `MAX_WARFRAME_CIRCUIT_REWARDS` | 4 | fixed | Items the Circuit's tiers give for one choice of the week. |
 | `MAX_WARFRAME_OBJECTIVE_BYTES` | 512 bytes | fixed | A Nightwave challenge's objective, one line. |
+| `MAX_WARFRAME_RELIC_CARDS` | 4 | fixed | Cards of a relic reward screen, one per relic of the squad. |
+| `MAX_WARFRAME_UNIQUE_NAME_BYTES` | 256 bytes | fixed | The game's key of an item (`uniqueName`), as the game's log and public export write it. |
+| `WARFRAME_RELIC_SCREEN_GRACE_MS` | 3000 ms | fixed | How long after the announced end of its countdown a relic reward screen closes when the game does not say it closed. |
+| `MAX_WARFRAME_RELIC_SCREEN_MS` | 30000 ms | fixed | How long a relic reward screen stays open at most when the game announced no countdown. |
+| `MIN_WARFRAME_RELIC_CARD_WIDTH` | 160 px | fixed | Narrowest card of a relic reward screen, in game interface units (a pixel at 1080p with the interface at 100 %; 238 there). |
+| `MAX_WARFRAME_RELIC_CARD_WIDTH` | 320 px | fixed | Widest card of a relic reward screen, in game interface units. |
+| `MAX_WARFRAME_RELIC_CARD_GAP` | 32 px | fixed | Space between two cards of a relic reward screen, in game interface units (4 at 1080p with the interface at 100 %). |
+| `MAX_ON_DEMAND_MARGIN` | 120 px | fixed | Space between an on-demand widget's frame and what it follows (`onDemand.frame.margin`), in game interface units. |
+| `MAX_ON_DEMAND_HEIGHT` | 120 px | fixed | Height of an on-demand widget's frame (`onDemand.frame.height`), in game interface units. |
+| `MIN_ON_DEMAND_SCALE` | 500 ‰ | fixed | Smallest game scale an on-demand widget is drawn at: screen pixels per game interface unit (1000 at 1080p with the interface at 100 %, 2000 in 4K). |
+| `MAX_ON_DEMAND_SCALE` | 4000 ‰ | fixed | Largest game scale an on-demand widget is drawn at; out of these bounds it is not drawn. |
 | `MAX_POE2_BUILDS` | 64 | fixed | Path of Exile 2 builds listed, by name; `more` counts the others. |
 | `MAX_POE2_PASSIVES` | 512 | fixed | Distinct passives of a Path of Exile 2 build. |
 | `MAX_POE2_GEMS` | 32 | fixed | Skill gems of a Path of Exile 2 build. |
@@ -800,6 +811,7 @@ Every icon of the pinned `egui-lucide 0.1.0` crate (Lucide 1.34.0, 1777 names) i
 | `wrapper` | `wrapper` | no | Widget rows of the host options menu. |
 | `accent` | `user-roles` \| `user` | no | `user-roles`: the widget follows the user's accent colour, with the `--color-user-accent…` tokens of every role, the host value `userAccent`, and the controls PlayerVox OverCrow draws in that colour. `user`, the reduced form: only the `--color-user-accent` and `--color-on-user-accent` tokens and `userAccent`. Absent, it gets none of them. No permission: any widget may declare it. Needs the catalog feature `user-accent`, and `user-accent-roles` for `user-roles`. |
 | `requires` | `host features` | no | Distinct host data sources the widget cannot work without, as in a `wrapper.menu` row's `requires`. On a machine that lacks one, the host neither starts nor shows the widget and keeps its layout; the widget comes back when the source does. |
+| `onDemand` | `OnDemand` | no | Draws the widget only during a moment of a game its `gameEvents` follow, in a frame beside what the game shows, in game interface units: while the relic reward screen is open, above or below its cards. No toolbar, options menu, input, fit or resize; `sizing.fit` is `none`. Needs the catalog feature `on-demand`. |
 
 ### `WidgetName`
 
@@ -837,6 +849,23 @@ A widget that needs more than the default heap requests it here; nothing else ab
 | --- | --- | --- | --- |
 | `heapMiB` | integer 16..=48 | yes | QuickJS heap ceiling in MiB, from `VM_HEAP_BYTES` to `VM_MAX_HEAP_BYTES`. The VM process ceiling (`VM_PROCESS_MEMORY_BYTES`) does not change. |
 
+### `OnDemand`
+
+A widget drawn only during a moment of a game, in a frame PlayerVox OverCrow places beside what the game shows, in both modes, without toolbar, wrapper frame or input. Its unit is the game's interface unit: a pixel at 1080p with the interface at 100 %. The frame is as wide as the row of cards, `n × cardWidth + (n − 1) × gap`, within `sizing.min.width` and `sizing.max.width` and centred on the row; a frame that does not fit in the game's window on its side is not drawn for that moment. The widget declares `sizing.fit: "none"` and no `sizing.defaultMode`; `wrapper`, `permissions.links`, `permissions.clipboardWrite: true`, `permissions.accounts` and the capabilities of no use without input reject it. Catalog v2 lists the feature `on-demand` for it.
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `during` | `warframe.relicRewards` | yes | The game event feature whose moment draws the widget, listed in `permissions.gameEvents`. `warframe.relicRewards`: while the relic reward screen is open. |
+| `frame` | `OnDemandFrame` | yes | Where the widget is drawn: beside the row of cards, as wide as it. |
+
+### `OnDemandFrame`
+
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `side` | `above` \| `below` | yes | `above` the cards' top edge or `below` their bottom edge: the frame never covers them. |
+| `margin` | integer 0..=120 | yes | Space between the frame and the cards, in game interface units. |
+| `height` | integer 1..=120 | yes | Height of the frame, in game interface units; within `sizing.min.height` and `sizing.max.height`. |
+
 ### `Permissions`
 
 Keys are the permissions of [Permissions](#permissions); a sensitive capability rejects `network` rules, `links` rules and `clipboardWrite: true`.
@@ -848,7 +877,7 @@ Keys are the permissions of [Permissions](#permissions); a sensitive capability 
 | `links` | list of `LinkRule` ≤ `MAX_LINK_RULES` | no | Web pages the widget may open in the user's browser with `links.open`, after a click: distinct rules, none covering another of its origin. Not with a sensitive capability; with an account, only on the account's service. Needs the catalog feature `open-links`. |
 | `storage` | boolean | no | Host key-value storage; default `false`. |
 | `clipboardWrite` | boolean | no | Clipboard text writes; default `false`. |
-| `gameEvents` | list of `game event` ≤ `MAX_GAME_EVENTS` | no | Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `poe2.builds`, `poe2.passives`. |
+| `gameEvents` | list of `game event` ≤ `MAX_GAME_EVENTS` | no | Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `warframe.relicRewards`, `poe2.builds`, `poe2.passives`. |
 | `capabilities` | `capability names` | no | Distinct capabilities of the schema. |
 
 ## Wrapper menu
@@ -1710,7 +1739,7 @@ The rotations a mission earned. `{ rotations, totals }`
 
 #### `WarframeFeatures`
 
-The status of each Warframe feature. `{ location, mission, progress, squad, eidolons, world, rewards }`
+The status of each Warframe feature. `{ location, mission, progress, squad, eidolons, world, rewards, relicRewards }`
 
 | Member | Shape | Meaning |
 | --- | --- | --- |
@@ -1721,10 +1750,11 @@ The status of each Warframe feature. `{ location, mission, progress, squad, eido
 | `eidolons` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` or `undeclared`. |
 | `world` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` or `undeclared`. |
 | `rewards` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` or `undeclared`. |
+| `relicRewards` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` or `undeclared`. `unavailable`: the capture is impossible on this system. |
 
 #### `WarframeInfo`
 
-The state of each Warframe feature; `null` for a feature the widget does not follow. `{ location, mission, progress, squad, eidolons, world }`
+The state of each Warframe feature; `null` for a feature the widget does not follow. `{ location, mission, progress, squad, eidolons, world, relicRewards }`
 
 | Member | Shape | Meaning |
 | --- | --- | --- |
@@ -1734,6 +1764,7 @@ The state of each Warframe feature; `null` for a feature the widget does not fol
 | `squad` | `WarframeSquad` or `null` | The squad. |
 | `eidolons` | `WarframeEidolons` or `null` | The night on the Plains of Eidolon. |
 | `world` | `WarframeWorld` or `null` | The world of the day and the week, whether Warframe is played or not. |
+| `relicRewards` | `WarframeRelicRewards` or `null` | The latest relic reward screen of the session, open or closed; `null` before the first. |
 
 #### `WarframeLocation`
 
@@ -1803,6 +1834,48 @@ An item of a relic. `{ id, name, quantity, rarity, chance, icon, iconPending, ca
 | `icon` | `asset:` handle or `null` | As `WarframeReward.icon`. |
 | `iconPending` | boolean | As `WarframeReward.iconPending`. |
 | `category` | `relic` \| `mod` \| `resource` \| `blueprint` \| `warframe_part` \| `weapon_part` \| `arcane` \| `currency` \| `other` | As `WarframeReward.category`. |
+
+#### `WarframeRelicRewards`
+
+The screen where the player chooses a relic's reward. PlayerVox OverCrow gives it once it found the row of cards in the game's window, then updates the same screen as it reads them. `{ state, openedAt, endsAt, closedAt, cards, row }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `state` | `open` \| `closed` | `open` while the screen shows, then `closed`: when the game says so, or at the latest `WARFRAME_RELIC_SCREEN_GRACE_MS` after `endsAt` (`MAX_WARFRAME_RELIC_SCREEN_MS` after `openedAt` without it). A closed screen stays until the next one. |
+| `openedAt` | integer | When the game opened the screen, in Unix milliseconds; a new screen has a new one, an update of the same screen keeps it. |
+| `endsAt` | integer or `null` | When its countdown ends, as the game announced it, in Unix milliseconds; `null` until the game says it. |
+| `closedAt` | integer or `null` | When it closed, in Unix milliseconds; `null` while it is open. |
+| `cards` | list of `WarframeRelicCard` | Its cards, left to right as the screen shows them: 1 to `MAX_WARFRAME_RELIC_CARDS`. |
+| `row` | `WarframeRelicRow` | The cards' width and the space between them. |
+
+#### `WarframeRelicCard`
+
+A card of the relic reward screen. `{ status, item, mine }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `status` | `read` \| `reading` \| `unreadable` | `read`: its item is known. `reading`: not yet, PlayerVox OverCrow reads it again. `unreadable`: not for this screen; show it as such. |
+| `item` | `WarframeRelicCardItem` or `null` | The item it shows, exactly when `status` is `read`; `null` otherwise. A read card keeps its item. |
+| `mine` | boolean | `true` for the card of the player's own relic: the game's log names its item and one read card shows it. At most one card. |
+
+#### `WarframeRelicCardItem`
+
+The item a card shows, among the rewards of the game's relics. `{ id, uniqueName, name }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `id` | text | Our ID: the item's English name in `snake_case`, as `WarframeRelicItem.id`. |
+| `uniqueName` | text | The game's key of the item, as its log and public export write it (`/Lotus/StoreItems/…`), at most `MAX_WARFRAME_UNIQUE_NAME_BYTES`. |
+| `name` | text | Its name in the game's language, from the game's data, never the text read on the screen; one line of at most `MAX_GAME_EVENT_NAME_BYTES`. |
+
+#### `WarframeRelicRow`
+
+The row of cards as measured on the screen, in game interface units: a pixel at 1080p with the interface at 100 %, the reference. An on-demand widget's logical pixel is that unit. `{ cardWidth, gap }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `cardWidth` | integer | The width of a card, from `MIN_WARFRAME_RELIC_CARD_WIDTH` to `MAX_WARFRAME_RELIC_CARD_WIDTH` (238 at the reference). |
+| `gap` | integer | The space between two cards, at most `MAX_WARFRAME_RELIC_CARD_GAP` (4 at the reference). |
 
 #### `WarframeModifier`
 

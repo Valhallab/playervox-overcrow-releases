@@ -41,6 +41,23 @@ Windows before each change is merged.
 prints a report. For a scenario with `assets`, `--project …` gives the
 project the runtime reads them from, with the same checks as the CLI.
 
+For an on-demand widget (`onDemand` in the manifest), the runtime sizes
+each capture with `Scenario::on_demand_frames`: the frame of the moment
+the fixtures and the steps leave open after each step, `None` while none
+is; `expect.drawn` compares with it, and a scenario has no game window, so
+an open moment is always drawn. The scenario crate refuses before anything
+runs what such a widget cannot get: `host.size` or a step's `size`,
+`host.frame`, `pointer`, `key`, `text` and `menu` steps, an `image`,
+`text` or `noText` expectation while it is not drawn, and a frame wider
+than `MAX_SIDE`; it refuses `expect.drawn` for another widget. A runtime
+that predates `onDemand` refuses such a manifest, so these scenarios run
+only once the CLI pins a runtime that knows it.
+
+A whole `gameEvents.warframe.subscribe` value written without
+`relicRewards` gets `features.relicRewards: "undeclared"` and
+`info.relicRewards: null` when the scenario is read, so the scenarios
+written before that feature stay valid unchanged.
+
 Only the runtime's VM runs on virtual time with a seeded `Math.random()`;
 the overlay's VM refuses it. Images are compared within the schema's
 `PARITY_CHANNEL_TOLERANCE` and `PARITY_MAX_DIFFERENT_PIXELS`. The Linux and

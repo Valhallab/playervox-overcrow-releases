@@ -23,6 +23,7 @@ use std::fmt;
 use overcrow_widget_schema::accounts::{
     RESERVED_ACCOUNT_IDS, account_id_grammar, valid_account_id,
 };
+use overcrow_widget_schema::game_events::game_event_feature;
 use overcrow_widget_schema::ipc::FAULT_CATEGORY_NAMES;
 use overcrow_widget_schema::limits::{
     MAX_CLIPBOARD_BYTES, MAX_CONTENT_SCALE, MAX_HTTP_DECLARED_RESPONSE_BYTES,
@@ -31,6 +32,7 @@ use overcrow_widget_schema::limits::{
     STORAGE_QUOTA_BYTES,
 };
 use overcrow_widget_schema::manifest::Manifest;
+use overcrow_widget_schema::on_demand::OnDemand;
 use overcrow_widget_schema::permissions::capability_named;
 use overcrow_widget_schema::results::{self, Shape};
 use overcrow_widget_schema::services::{
@@ -884,6 +886,11 @@ pub struct Expect {
     /// expectation (or the start), in order.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub intents: Option<Vec<ExpectedIntent>>,
+    /// Whether an on-demand widget is drawn: `true` while its moment lasts
+    /// (a relic reward screen is open), `false` otherwise. Only for a
+    /// manifest that declares `onDemand`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drawn: Option<bool>,
 }
 
 /// A write intent the user submitted: the values come from the form's
@@ -1178,7 +1185,7 @@ fn check_value(
             format!("the value does not have the shape of the `{service}` result"),
         ));
     }
-    Ok(())
+    game_events::check_relic_screen(&format!("{path}.info"), &value["info"])
 }
 
 /// `value` with each `fixture:<name>` where `shape` has an `asset:` handle
@@ -1589,9 +1596,20 @@ impl Scenario {
     }
 
     /// The checks that need the widget's manifest: grants within the
-    /// declaration, menu rows and option values that exist, and the
-    /// services a fixture answers declared.
+    /// declaration, menu rows and option values that exist, the services a
+    /// fixture answers declared, and an on-demand widget's rules.
     pub fn check_against(&self, manifest: &Manifest) -> Checked {
+        if manifest.on_demand.is_none()
+            && let Some(index) = self
+                .steps
+                .iter()
+                .position(|step| matches!(step, Step::Expect(expect) if expect.drawn.is_some()))
+        {
+            return Err(ScenarioError::new(
+                format!("steps[{index}].expect.drawn"),
+                "only an on-demand widget (`onDemand`) is drawn or not on its own",
+            ));
+        }
         for (index, step) in self.steps.iter().enumerate() {
             if let Step::GameEvents(step) = step {
                 let path = format!("steps[{index}]");
@@ -1605,7 +1623,10 @@ impl Scenario {
                 }
             }
         }
-        self.game_event_updates(&manifest.permissions.game_events)?;
+        let updates = self.game_event_updates(&manifest.permissions.game_events)?;
+        if let Some(on_demand) = &manifest.on_demand {
+            self.check_on_demand(on_demand, &self.frames(on_demand, &updates))?;
+        }
         if !manifest.accent.follows_user() {
             let here = if self.host.user_accent.is_some() {
                 Some("host.userAccent".to_owned())
@@ -1755,7 +1776,124 @@ impl Scenario {
         Ok(())
     }
 
+    /// An on-demand widget takes the size of its frame, without wrapper
+    /// frame or input, and is captured only while it is drawn.
+    fn check_on_demand(&self, on_demand: &OnDemand, frames: &[Option<Size>]) -> Checked {
+        const SIZED: &str = "an on-demand widget takes the size of its frame: remove `size`";
+        if self.host.size.is_some() {
+            return Err(ScenarioError::new("host.size", SIZED));
+        }
+        if self.host.frame {
+            return Err(ScenarioError::new(
+                "host.frame",
+                "an on-demand widget has no wrapper frame: remove `frame`",
+            ));
+        }
+        for (index, step) in self.steps.iter().enumerate() {
+            let path = format!("steps[{index}]");
+            let input = match step {
+                Step::Host(HostChange { size: Some(_), .. }) => {
+                    return Err(ScenarioError::new(format!("{path}.host.size"), SIZED));
+                }
+                Step::Pointer(_) => Some("pointer"),
+                Step::Key(_) => Some("key"),
+                Step::Text(_) => Some("text"),
+                Step::Menu(_) => Some("menu"),
+                _ => None,
+            };
+            if let Some(input) = input {
+                return Err(ScenarioError::new(
+                    format!("{path}.{input}"),
+                    "an on-demand widget takes no input",
+                ));
+            }
+            match (step, frames[index]) {
+                (Step::Expect(expect), None) => {
+                    let shown = [
+                        ("image", expect.image.is_some()),
+                        ("text", expect.text.is_some()),
+                        ("noText", expect.no_text.is_some()),
+                    ];
+                    if let Some((member, _)) = shown.iter().find(|(_, given)| *given) {
+                        return Err(ScenarioError::new(
+                            format!("{path}.expect.{member}"),
+                            format!(
+                                "not drawn: no `{}` moment lasts here; expect `drawn: false`",
+                                on_demand.during
+                            ),
+                        ));
+                    }
+                }
+                (_, Some(frame)) if frame.width > MAX_SIDE => {
+                    return Err(ScenarioError::new(
+                        path,
+                        format!(
+                            "the frame is {} logical px wide, beyond the {MAX_SIDE} of a scenario: narrow the row of cards",
+                            frame.width
+                        ),
+                    ));
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// An on-demand widget's frame after each step, as the fake hosts
+    /// publish its moment: its size while the moment lasts, `None`
+    /// otherwise. Empty for another widget. The headless runtime sizes
+    /// its captures this way.
+    pub fn on_demand_frames(
+        &self,
+        manifest: &Manifest,
+    ) -> Result<Vec<Option<Size>>, ScenarioError> {
+        let Some(on_demand) = &manifest.on_demand else {
+            return Ok(Vec::new());
+        };
+        let updates = self.game_event_updates(&manifest.permissions.game_events)?;
+        Ok(self.frames(on_demand, &updates))
+    }
+
+    /// [`Self::on_demand_frames`] from the updates the fake hosts publish.
+    fn frames(&self, on_demand: &OnDemand, updates: &[GameEventUpdate]) -> Vec<Option<Size>> {
+        let Some((service, feature)) = game_event_feature(on_demand.during)
+            .and_then(|feature| Some((game_service(feature.game)?, feature.feature)))
+        else {
+            return vec![None; self.steps.len()];
+        };
+        let moment = |value: &Value| value["info"][feature].clone();
+        let mut current = self
+            .fixtures
+            .subscriptions
+            .get(service)
+            .map_or(Value::Null, moment);
+        // Another game's updates leave the moment as it is.
+        let mut updates = updates
+            .iter()
+            .filter(|update| update.service == service)
+            .peekable();
+        let mut frames = Vec::with_capacity(self.steps.len());
+        for (index, step) in self.steps.iter().enumerate() {
+            if let Step::Publish(publish) = step
+                && publish.service == service
+            {
+                // An error ends the subscription, and the moment with it.
+                current = publish.value.as_ref().map_or(Value::Null, moment);
+            }
+            while let Some(update) = updates.next_if(|update| update.step == index) {
+                current = moment(&update.value);
+            }
+            let frame = (current["state"] == "open")
+                .then(|| on_demand.frame_size(&current))
+                .flatten()
+                .map(|(width, height)| Size { width, height });
+            frames.push(frame);
+        }
+        frames
+    }
+
     /// The widget's size: the scenario's, or the manifest's preferred one.
+    /// An on-demand widget's is its frame's ([`Self::on_demand_frames`]).
     pub fn size(&self, manifest: &Manifest) -> Option<Size> {
         self.host.size.or_else(|| {
             let preferred = &manifest.value["sizing"]["preferred"];
