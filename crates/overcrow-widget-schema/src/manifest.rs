@@ -19,9 +19,9 @@ use crate::limits::{
     MAX_FILE_EXTENSION_BYTES, MAX_FILE_EXTENSIONS, MAX_FILE_PARAMETER_BYTES, MAX_GAME_EVENTS,
     MAX_HTTP_DECLARED_RESPONSE_BYTES, MAX_LINK_RULES, MAX_MANIFEST_BYTES, MAX_NETWORK_PATH_BYTES,
     MAX_NETWORK_RULES, MAX_ON_DEMAND_HEIGHT, MAX_ON_DEMAND_MARGIN, MAX_PARAMETER_NAME_BYTES,
-    MAX_PATH_PARAMS, MAX_QUERY_PARAMS,
-    MAX_SLUG_PARAMETER_BYTES, MAX_STRING_PARAMETER_BYTES, MAX_WIDGET_EDGE_PX, MAX_WIDGET_ID_BYTES,
-    MAX_WIDGET_NAME_CHARS, MIN_WIDGET_ID_BYTES, VM_HEAP_BYTES, VM_MAX_HEAP_BYTES,
+    MAX_PATH_PARAMS, MAX_QUERY_PARAMS, MAX_SLUG_PARAMETER_BYTES, MAX_STRING_PARAMETER_BYTES,
+    MAX_WIDGET_EDGE_PX, MAX_WIDGET_ID_BYTES, MAX_WIDGET_NAME_CHARS, MIN_WIDGET_ID_BYTES,
+    VM_HEAP_BYTES, VM_MAX_HEAP_BYTES,
 };
 use crate::links::{FEATURE_OPEN_LINKS, LinkRule, validate_links};
 use crate::model::{Field, ValueType, field, is_keyword};
@@ -526,8 +526,7 @@ fn validate_on_demand(
         .get("frame")
         .and_then(Value::as_object)
         .ok_or(ManifestError::Shape)?;
-    if !has_exact_fields(object, &[ON_DEMAND_FIELDS]) || !has_exact_fields(frame, &[FRAME_FIELDS])
-    {
+    if !has_exact_fields(object, &[ON_DEMAND_FIELDS]) || !has_exact_fields(frame, &[FRAME_FIELDS]) {
         return Err(ManifestError::Shape);
     }
     fn text(value: &Value) -> Result<&str, ManifestError> {
@@ -540,11 +539,7 @@ fn validate_on_demand(
         .iter()
         .find(|feature| **feature == during)
         .ok_or(ManifestError::OnDemand)?;
-    let side = match side {
-        "above" => Side::Above,
-        "below" => Side::Below,
-        _ => return Err(ManifestError::OnDemand),
-    };
+    let side = Side::named(side).ok_or(ManifestError::OnDemand)?;
     if !(0..=MAX_ON_DEMAND_MARGIN.value as i64).contains(&margin)
         || !(1..=MAX_ON_DEMAND_HEIGHT.value as i64).contains(&height)
     {
@@ -553,26 +548,25 @@ fn validate_on_demand(
     if !permissions.game_events.contains(*during) {
         return Err(ManifestError::OnDemandEvent);
     }
-    // Validated with the manifest: each edge is an integer within bounds.
     let sizing = &manifest["sizing"];
-    let edge = |dimensions: &str, axis: &str| sizing[dimensions][axis].as_i64().unwrap_or(0);
+    let (min, max) = (dimensions(&sizing["min"])?, dimensions(&sizing["max"])?);
     if sizing["fit"] != "none"
         || sizing.get("defaultMode").is_some()
-        || !(edge("min", "height")..=edge("max", "height")).contains(&height)
+        || !(min.1..=max.1).contains(&height)
     {
         return Err(ManifestError::OnDemandSizing);
     }
     if !input_fields(manifest).is_empty() {
         return Err(ManifestError::OnDemandInput);
     }
-    let width = |dimensions: &str| u32::try_from(edge(dimensions, "width")).unwrap_or(0);
+    // Within 1 to `MAX_WIDGET_EDGE_PX`, as `dimensions` checked.
     Ok(OnDemand {
         during,
         side,
         margin: margin as u32,
         height: height as u32,
-        min_width: width("min"),
-        max_width: width("max"),
+        min_width: min.0 as u32,
+        max_width: max.0 as u32,
     })
 }
 

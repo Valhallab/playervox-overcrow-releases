@@ -72,7 +72,10 @@ fn a_widget_declares_its_moment_and_its_frame() {
     );
     assert_eq!(
         manifest.features().into_iter().collect::<Vec<_>>(),
-        [FEATURE_GAME_EVENTS_WARFRAME_RELIC_REWARDS, FEATURE_ON_DEMAND]
+        [
+            FEATURE_GAME_EVENTS_WARFRAME_RELIC_REWARDS,
+            FEATURE_ON_DEMAND
+        ]
     );
     assert_eq!(FEATURE_ON_DEMAND, "on-demand");
     assert!(KNOWN_FEATURES.contains(&FEATURE_ON_DEMAND));
@@ -83,7 +86,10 @@ fn a_widget_declares_its_moment_and_its_frame() {
     })
     .expect("below");
     let on_demand = below.on_demand.expect("on demand");
-    assert_eq!((on_demand.side, on_demand.margin, on_demand.height), (Side::Below, 120, 24));
+    assert_eq!(
+        (on_demand.side, on_demand.margin, on_demand.height),
+        (Side::Below, 120, 24)
+    );
     changed(|value| {
         value["sizing"]["max"]["height"] = json!(120);
         value["onDemand"]["frame"] = json!({"side": "above", "margin": 0, "height": 120});
@@ -108,7 +114,10 @@ fn the_section_is_an_exact_record() {
             value["onDemand"].as_object_mut().unwrap().remove("frame");
         },
         |value| {
-            value["onDemand"]["frame"].as_object_mut().unwrap().remove("margin");
+            value["onDemand"]["frame"]
+                .as_object_mut()
+                .unwrap()
+                .remove("margin");
         },
         |value| value["onDemand"] = json!("warframe.relicRewards"),
         |value| value["onDemand"]["frame"] = json!([]),
@@ -148,7 +157,10 @@ fn its_moment_is_a_listed_game_event() {
     );
     assert_eq!(
         changed(|value| {
-            value["permissions"].as_object_mut().unwrap().remove("gameEvents");
+            value["permissions"]
+                .as_object_mut()
+                .unwrap()
+                .remove("gameEvents");
         })
         .err(),
         Some("on_demand_event")
@@ -255,7 +267,10 @@ fn capabilities_of_no_use_without_input_are_listed() {
 
 #[test]
 fn the_frame_is_as_wide_as_the_row() {
-    let on_demand = validate(&widget()).expect("valid").on_demand.expect("on demand");
+    let on_demand = validate(&widget())
+        .expect("valid")
+        .on_demand
+        .expect("on demand");
     assert_eq!(on_demand.frame_size(&screen(4, 238, 4)), Some((964, 30)));
     assert_eq!(on_demand.frame_size(&screen(1, 238, 4)), Some((238, 30)));
     assert_eq!(on_demand.frame_size(&screen(4, 320, 32)), Some((1376, 30)));

@@ -1060,7 +1060,10 @@ mod tests {
         manifest["onDemand"]["frame"]["side"] = json!("left");
         let report = checked(&manifest);
         assert_eq!(report.diagnostics[0].code, "manifest.on_demand");
-        assert!(report.diagnostics[0].position.line > 0, "points at the section");
+        assert!(
+            report.diagnostics[0].position.line > 0,
+            "points at the section"
+        );
         let mut manifest = relic_band();
         manifest["permissions"]["gameEvents"] = json!(["warframe.mission"]);
         let report = checked(&manifest);

@@ -23,6 +23,7 @@ use std::fmt;
 use overcrow_widget_schema::accounts::{
     RESERVED_ACCOUNT_IDS, account_id_grammar, valid_account_id,
 };
+use overcrow_widget_schema::game_events::game_event_feature;
 use overcrow_widget_schema::ipc::FAULT_CATEGORY_NAMES;
 use overcrow_widget_schema::limits::{
     MAX_CLIPBOARD_BYTES, MAX_CONTENT_SCALE, MAX_HTTP_DECLARED_RESPONSE_BYTES,
@@ -1184,13 +1185,7 @@ fn check_value(
             format!("the value does not have the shape of the `{service}` result"),
         ));
     }
-    // A relic reward screen holds together: its cards, items and times.
-    let screen = &value["info"]["relicRewards"];
-    if game_service("warframe") == Some(service) && !screen.is_null() {
-        overcrow_widget_schema::game_events::warframe::check_relic_rewards(screen)
-            .map_err(|message| ScenarioError::new(format!("{path}.info.relicRewards"), message))?;
-    }
-    Ok(())
+    game_events::check_relic_screen(&format!("{path}.info"), &value["info"])
 }
 
 /// `value` with each `fixture:<name>` where `shape` has an `asset:` handle
@@ -1604,18 +1599,16 @@ impl Scenario {
     /// declaration, menu rows and option values that exist, the services a
     /// fixture answers declared, and an on-demand widget's rules.
     pub fn check_against(&self, manifest: &Manifest) -> Checked {
-        match &manifest.on_demand {
-            Some(on_demand) => self.check_on_demand(on_demand, manifest)?,
-            None => {
-                if let Some(index) = self.steps.iter().position(
-                    |step| matches!(step, Step::Expect(expect) if expect.drawn.is_some()),
-                ) {
-                    return Err(ScenarioError::new(
-                        format!("steps[{index}].expect.drawn"),
-                        "only an on-demand widget (`onDemand`) is drawn or not on its own",
-                    ));
-                }
-            }
+        if manifest.on_demand.is_none()
+            && let Some(index) = self
+                .steps
+                .iter()
+                .position(|step| matches!(step, Step::Expect(expect) if expect.drawn.is_some()))
+        {
+            return Err(ScenarioError::new(
+                format!("steps[{index}].expect.drawn"),
+                "only an on-demand widget (`onDemand`) is drawn or not on its own",
+            ));
         }
         for (index, step) in self.steps.iter().enumerate() {
             if let Step::GameEvents(step) = step {
@@ -1630,7 +1623,10 @@ impl Scenario {
                 }
             }
         }
-        self.game_event_updates(&manifest.permissions.game_events)?;
+        let updates = self.game_event_updates(&manifest.permissions.game_events)?;
+        if let Some(on_demand) = &manifest.on_demand {
+            self.check_on_demand(on_demand, &self.frames(on_demand, &updates))?;
+        }
         if !manifest.accent.follows_user() {
             let here = if self.host.user_accent.is_some() {
                 Some("host.userAccent".to_owned())
@@ -1782,7 +1778,7 @@ impl Scenario {
 
     /// An on-demand widget takes the size of its frame, without wrapper
     /// frame or input, and is captured only while it is drawn.
-    fn check_on_demand(&self, on_demand: &OnDemand, manifest: &Manifest) -> Checked {
+    fn check_on_demand(&self, on_demand: &OnDemand, frames: &[Option<Size>]) -> Checked {
         const SIZED: &str = "an on-demand widget takes the size of its frame: remove `size`";
         if self.host.size.is_some() {
             return Err(ScenarioError::new("host.size", SIZED));
@@ -1793,7 +1789,6 @@ impl Scenario {
                 "an on-demand widget has no wrapper frame: remove `frame`",
             ));
         }
-        let frames = self.on_demand_frames(manifest)?;
         for (index, step) in self.steps.iter().enumerate() {
             let path = format!("steps[{index}]");
             let input = match step {
@@ -1812,7 +1807,7 @@ impl Scenario {
                     "an on-demand widget takes no input",
                 ));
             }
-            match (step, frames.get(index).copied().flatten()) {
+            match (step, frames[index]) {
                 (Step::Expect(expect), None) => {
                     let shown = [
                         ("image", expect.image.is_some()),
@@ -1848,16 +1843,23 @@ impl Scenario {
     /// publish its moment: its size while the moment lasts, `None`
     /// otherwise. Empty for another widget. The headless runtime sizes
     /// its captures this way.
-    pub fn on_demand_frames(&self, manifest: &Manifest) -> Result<Vec<Option<Size>>, ScenarioError> {
+    pub fn on_demand_frames(
+        &self,
+        manifest: &Manifest,
+    ) -> Result<Vec<Option<Size>>, ScenarioError> {
         let Some(on_demand) = &manifest.on_demand else {
             return Ok(Vec::new());
         };
-        let Some((service, feature)) = on_demand
-            .during
-            .split_once('.')
-            .and_then(|(game, feature)| Some((game_service(game)?, feature)))
+        let updates = self.game_event_updates(&manifest.permissions.game_events)?;
+        Ok(self.frames(on_demand, &updates))
+    }
+
+    /// [`Self::on_demand_frames`] from the updates the fake hosts publish.
+    fn frames(&self, on_demand: &OnDemand, updates: &[GameEventUpdate]) -> Vec<Option<Size>> {
+        let Some((service, feature)) = game_event_feature(on_demand.during)
+            .and_then(|feature| Some((game_service(feature.game)?, feature.feature)))
         else {
-            return Ok(vec![None; self.steps.len()]);
+            return vec![None; self.steps.len()];
         };
         let moment = |value: &Value| value["info"][feature].clone();
         let mut current = self
@@ -1865,9 +1867,10 @@ impl Scenario {
             .subscriptions
             .get(service)
             .map_or(Value::Null, moment);
-        let mut updates = self
-            .game_event_updates(&manifest.permissions.game_events)?
-            .into_iter()
+        // Another game's updates leave the moment as it is.
+        let mut updates = updates
+            .iter()
+            .filter(|update| update.service == service)
             .peekable();
         let mut frames = Vec::with_capacity(self.steps.len());
         for (index, step) in self.steps.iter().enumerate() {
@@ -1886,7 +1889,7 @@ impl Scenario {
                 .map(|(width, height)| Size { width, height });
             frames.push(frame);
         }
-        Ok(frames)
+        frames
     }
 
     /// The widget's size: the scenario's, or the manifest's preferred one.

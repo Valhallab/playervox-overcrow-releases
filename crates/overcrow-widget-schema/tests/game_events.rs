@@ -435,9 +435,7 @@ fn world() -> Value {
 
 /// A relic reward screen open on four cards, the player's own read.
 fn relic_rewards() -> Value {
-    let item = |id: &str, key: &str, name: &str| {
-        json!({"id": id, "uniqueName": format!("/Lotus/Types/Recipes/Weapons/WeaponParts/{key}"), "name": name})
-    };
+    let item = |id: &str, key: &str, name: &str| json!({"id": id, "uniqueName": format!("/Lotus/Types/Recipes/Weapons/WeaponParts/{key}"), "name": name});
     json!({
         "state": "open",
         "openedAt": 1_793_000_340_000_u64,

@@ -153,20 +153,24 @@ fn cards_follow_their_status() {
         value["cards"] = cards;
         check(&value)
     };
-    assert_eq!(
-        with_cards(json!([])),
-        Err("a screen has 1 to 4 cards")
-    );
+    assert_eq!(with_cards(json!([])), Err("a screen has 1 to 4 cards"));
     let five = vec![card("unreadable", Value::Null, false); 5];
     assert_eq!(
         with_cards(Value::Array(five)),
         Err("a screen has 1 to 4 cards")
     );
     let exactly = Err("a card has an `item` exactly when its `status` is `read`");
-    assert_eq!(with_cards(json!([card("read", Value::Null, false)])), exactly);
+    assert_eq!(
+        with_cards(json!([card("read", Value::Null, false)])),
+        exactly
+    );
     for status in ["reading", "unreadable"] {
         assert_eq!(
-            with_cards(json!([card(status, item("forma_blueprint", "FormaBlueprint", "Forma"), false)])),
+            with_cards(json!([card(
+                status,
+                item("forma_blueprint", "FormaBlueprint", "Forma"),
+                false
+            )])),
             exactly,
             "{status}"
         );
@@ -178,7 +182,10 @@ fn cards_follow_their_status() {
     }
     let mine = item("forma_blueprint", "FormaBlueprint", "Forma");
     assert_eq!(
-        with_cards(json!([card("read", mine.clone(), true), card("read", mine, true)])),
+        with_cards(json!([
+            card("read", mine.clone(), true),
+            card("read", mine, true)
+        ])),
         Err("at most one card is `mine`")
     );
     let mut value = screen();

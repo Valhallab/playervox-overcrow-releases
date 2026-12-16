@@ -247,36 +247,49 @@ pub(crate) fn complete_fixtures(fixtures: &mut Fixtures) {
 /// Warframe's relic reward screen, an `info` member and a feature.
 const RELIC_REWARDS: &str = "relicRewards";
 
-/// The row of cards at the reference: 1080p, the interface at 100 %.
-const REFERENCE_ROW: (u64, u64) = (238, 4);
+/// A relic reward screen in `info`, at `path`, holds together: its cards,
+/// items and times. Only Warframe's `info` has one.
+pub(crate) fn check_relic_screen(path: &str, info: &Value) -> Result<(), ScenarioError> {
+    let screen = &info[RELIC_REWARDS];
+    if screen.is_null() {
+        return Ok(());
+    }
+    warframe::check_relic_rewards(screen)
+        .map_err(|message| ScenarioError::new(format!("{path}.{RELIC_REWARDS}"), message))
+}
 
 /// The relic reward screen after a step that gives `given`: `null`, or the
 /// current screen with `given` merged in while it is open, a new screen
 /// otherwise, with the defaults of the module's documentation. The
 /// remaining members are completed with the rest of `info`.
-fn relic_screen(here: &str, current: &Value, given: &Value, now_ms: u64) -> Result<Value, ScenarioError> {
-    let given = match given {
+fn relic_screen(
+    here: &str,
+    current: &Value,
+    given: &Value,
+    now_ms: u64,
+) -> Result<Value, ScenarioError> {
+    let mut screen = match given {
         Value::Null => return Ok(Value::Null),
-        Value::Object(_) => given,
+        Value::Object(_) if current["state"] == "open" => merge(current, given),
+        Value::Object(_) => given.clone(),
         _ => return Err(ScenarioError::new(here, "an object or `null`")),
-    };
-    let mut screen = if current["state"] == "open" {
-        merge(current, given)
-    } else {
-        given.clone()
     };
     let Some(object) = screen.as_object_mut() else {
         return Err(ScenarioError::new(here, "an object or `null`"));
     };
-    let state = object.entry("state").or_insert_with(|| json!("open")).clone();
+    let state = object
+        .entry("state")
+        .or_insert_with(|| json!("open"))
+        .clone();
     if state == "closed" && object.get("closedAt").is_none_or(Value::is_null) {
         object.insert("closedAt".to_owned(), json!(now_ms));
     }
-    let (card_width, gap) = REFERENCE_ROW;
-    let reference = json!({"cardWidth": card_width, "gap": gap});
-    let row = object
-        .get("row")
-        .map_or(reference.clone(), |row| merge(&reference, row));
+    // The row of cards at the reference: 1080p, the interface at 100 %.
+    let reference = json!({"cardWidth": 238, "gap": 4});
+    let row = match object.remove("row") {
+        Some(row) => merge(&reference, &row),
+        None => reference,
+    };
     object.insert("row".to_owned(), row);
     if let Some(Value::Array(cards)) = object.get_mut("cards") {
         for card in cards.iter_mut().filter_map(Value::as_object_mut) {
@@ -439,20 +452,18 @@ fn change_game(
         }
         let mut given = change.info.clone();
         // The screen replaces the current one: a new screen keeps nothing
-        // of the previous.
-        let screen = match given.remove(RELIC_REWARDS) {
-            Some(screen) if game == "warframe" => Some(relic_screen(
-                &format!("{here}.info.{RELIC_REWARDS}"),
-                &object["info"][RELIC_REWARDS],
-                &screen,
-                now_ms,
-            )?),
-            Some(screen) => {
-                given.insert(RELIC_REWARDS.to_owned(), screen);
-                None
-            }
-            None => None,
-        };
+        // of the previous. Only Warframe's `info` has it (checked above).
+        let screen = given
+            .remove(RELIC_REWARDS)
+            .map(|screen| {
+                relic_screen(
+                    &format!("{here}.info.{RELIC_REWARDS}"),
+                    &object["info"][RELIC_REWARDS],
+                    &screen,
+                    now_ms,
+                )
+            })
+            .transpose()?;
         let mut merged = merge(&object["info"], &Value::Object(given));
         if let (Some(screen), Some(members)) = (screen, merged.as_object_mut()) {
             members.insert(RELIC_REWARDS.to_owned(), screen);
@@ -464,14 +475,7 @@ fn change_game(
             &format!("{here}.info"),
             now_ms,
         )?;
-        if game == "warframe" && change.info.contains_key(RELIC_REWARDS) {
-            let screen = &info[RELIC_REWARDS];
-            if !screen.is_null() {
-                warframe::check_relic_rewards(screen).map_err(|message| {
-                    ScenarioError::new(format!("{here}.info.{RELIC_REWARDS}"), message)
-                })?;
-            }
-        }
+        check_relic_screen(&format!("{here}.info"), &info)?;
         object.insert("info".to_owned(), info);
     }
     if let Some(event) = &change.event {

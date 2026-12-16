@@ -88,7 +88,10 @@ fn a_screen_is_opened_read_and_closed_in_few_words() {
         .iter()
         .map(|update| update.value["info"]["relicRewards"].clone())
         .collect();
-    assert_eq!(updates[0].value["features"]["relicRewards"], json!("available"));
+    assert_eq!(
+        updates[0].value["features"]["relicRewards"],
+        json!("available")
+    );
     assert_eq!(
         screens[0],
         json!({
@@ -170,11 +173,20 @@ fn a_closed_screen_is_followed_by_a_new_one() {
     assert_eq!(
         frames,
         [
-            Some(Size { width: 300, height: 30 }),
+            Some(Size {
+                width: 300,
+                height: 30
+            }),
             None,
             None,
-            Some(Size { width: 480, height: 30 }),
-            Some(Size { width: 480, height: 30 }),
+            Some(Size {
+                width: 480,
+                height: 30
+            }),
+            Some(Size {
+                width: 480,
+                height: 30
+            }),
             None,
             None
         ]
@@ -221,7 +233,11 @@ fn a_screen_that_does_not_hold_together_is_refused() {
         ),
     ] {
         let error = read(&scenario(json!({}), json!([screen(info.clone())]))).expect_err("refused");
-        assert_eq!((error.path.as_str(), error.message.as_str()), (path, message), "{info}");
+        assert_eq!(
+            (error.path.as_str(), error.message.as_str()),
+            (path, message),
+            "{info}"
+        );
     }
     // A fixture or a published value holds together too.
     let mut whole = read(&session())
@@ -254,8 +270,14 @@ fn an_older_fixture_does_not_follow_the_screen() {
         .expect("played")[0]
         .value
         .clone();
-    whole["features"].as_object_mut().unwrap().remove("relicRewards");
-    whole["info"].as_object_mut().unwrap().remove("relicRewards");
+    whole["features"]
+        .as_object_mut()
+        .unwrap()
+        .remove("relicRewards");
+    whole["info"]
+        .as_object_mut()
+        .unwrap()
+        .remove("relicRewards");
     let value = json!({
         "scenarioVersion": 1,
         "name": "older",
@@ -321,7 +343,10 @@ fn an_on_demand_widget_takes_no_input_and_no_size() {
             .expect("valid alone")
             .check_against(&manifest)
             .expect_err(path);
-        assert_eq!((error.path.as_str(), error.message.as_str()), (path, message));
+        assert_eq!(
+            (error.path.as_str(), error.message.as_str()),
+            (path, message)
+        );
     }
     // A change of scale or mode stays.
     let value = scenario(
@@ -400,5 +425,30 @@ fn drawn_is_only_for_an_on_demand_widget() {
     assert_eq!(
         error.message,
         "only an on-demand widget (`onDemand`) is drawn or not on its own"
+    );
+}
+
+#[test]
+fn another_game_leaves_the_frame_as_it_is() {
+    let mut value = manifest(true).value;
+    value["permissions"]["gameEvents"] = json!(["warframe.relicRewards", "poe2.passives"]);
+    let manifest = validate_manifest(value.to_string().as_bytes()).expect("valid manifest");
+    let scenario = read(&scenario(
+        json!({}),
+        json!([
+            screen(json!({"cards": [{}, {}]})),
+            {"gameEvents": {"poe2": {"features": {"passives": "absent"}}}},
+            {"expect": {"drawn": true}}
+        ]),
+    ))
+    .expect("valid");
+    scenario.check_against(&manifest).expect("on demand");
+    let frame = Some(Size {
+        width: 480,
+        height: 30,
+    });
+    assert_eq!(
+        scenario.on_demand_frames(&manifest).expect("frames"),
+        [frame, frame, frame]
     );
 }

@@ -31,7 +31,7 @@ pub const FEATURE_ON_DEMAND: &str = "on-demand";
 pub const ON_DEMAND_FEATURES: &[&str] = &["warframe.relicRewards"];
 
 /// The sides of the cards a frame may take (`onDemand.frame.side`).
-pub const SIDES: &[&str] = &["above", "below"];
+pub const SIDES: &[&str] = &[Side::Above.as_str(), Side::Below.as_str()];
 
 pub const ON_DEMAND_FIELDS: &[Field] = &[
     Field::required(
@@ -84,6 +84,13 @@ impl Side {
             Self::Above => "above",
             Self::Below => "below",
         }
+    }
+
+    /// The side a manifest names, if any.
+    pub fn named(name: &str) -> Option<Self> {
+        [Self::Above, Self::Below]
+            .into_iter()
+            .find(|side| side.as_str() == name)
     }
 }
 

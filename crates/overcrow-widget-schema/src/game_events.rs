@@ -659,7 +659,7 @@ pub mod warframe {
     fn valid_card_item(item: &serde_json::Value) -> bool {
         use crate::limits::{MAX_GAME_EVENT_NAME_BYTES, MAX_WARFRAME_UNIQUE_NAME_BYTES};
         let text = |name: &str| item[name].as_str().unwrap_or_default();
-        let (id, key, name) = (text("id"), text("uniqueName"), text("name"));
+        let (id, key) = (text("id"), text("uniqueName"));
         let snake = !id.is_empty()
             && id.len() as u64 <= MAX_GAME_EVENT_NAME_BYTES.value
             && id.split('_').all(|word| {
@@ -671,10 +671,8 @@ pub mod warframe {
         let game_key = key.starts_with("/Lotus/")
             && key.len() as u64 <= MAX_WARFRAME_UNIQUE_NAME_BYTES.value
             && key.bytes().all(|byte| byte.is_ascii_graphic());
-        let line = !name.is_empty()
-            && name.trim() == name
-            && name.len() as u64 <= MAX_GAME_EVENT_NAME_BYTES.value
-            && !name.chars().any(char::is_control);
+        let line = crate::json::plain_text(&item["name"], MAX_GAME_EVENT_NAME_BYTES.value)
+            .is_some_and(|name| name.trim() == name);
         snake && game_key && line
     }
 }
