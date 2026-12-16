@@ -9,7 +9,7 @@ runtime surface 0.1, which OverCrow keeps for widget API v1.
 
 ## 1.7.0
 
-Not released yet. Ships with the release of PlayerVox OverCrow that reads
+Ships with PlayerVox OverCrow 0.14.0-beta.1, the first release that reads
 Path of Exile 2's builds and the passives taken:
 
 - `gameEvents.poe2.subscribe({ build? })`: the builds of the game's builds
