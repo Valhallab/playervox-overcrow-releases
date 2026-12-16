@@ -88,6 +88,7 @@ valeurs qu’il remplit. Voici un manifeste avec des permissions et un menu :
 | `wrapper` | `wrapper` | non | Lignes du widget dans le menu d’options de l’hôte. |
 | `accent` | `user-roles` \| `user` | non | `user-roles` : le widget suit la couleur d’accent de l’utilisateur, avec les tokens `--color-user-accent…` de chaque rôle, la valeur d’hôte `userAccent`, et les contrôles que PlayerVox OverCrow dessine à cette couleur. `user`, la forme réduite : seulement les tokens `--color-user-accent` et `--color-on-user-accent`, et `userAccent`. Absent, il n’a rien de tout cela. Aucune permission : tout widget peut le déclarer. Demande la fonctionnalité de catalogue `user-accent`, et `user-accent-roles` pour `user-roles`. |
 | `requires` | `host features` | non | Sources de données de l’hôte, distinctes, sans lesquelles le widget ne peut pas fonctionner, comme le `requires` d’une ligne de `wrapper.menu`. Sur une machine à laquelle il en manque une, l’hôte ne démarre ni n’affiche le widget et conserve sa place ; le widget revient quand la source revient. |
+| `onDemand` | `OnDemand` | non | Ne dessine le widget que pendant un moment d’un jeu que suivent ses `gameEvents`, dans un cadre à côté de ce que le jeu affiche, en unités de l’interface du jeu : tant que l’écran des récompenses de reliques est ouvert, au-dessus ou au-dessous de ses cartes. Ni barre d’outils, ni menu d’options, ni saisie, ni ajustement, ni redimensionnement ; `sizing.fit` vaut `none`. Exige la fonctionnalité de catalogue `on-demand`. |
 <!-- /generated:manifest-fields -->
 
 ### Identité et version
@@ -183,7 +184,7 @@ qu’elle autorise.
 | `links` | liste de `LinkRule` ≤ 8 | non | Pages web que le widget peut ouvrir dans le navigateur de l’utilisateur avec `links.open`, après un clic : des règles distinctes, aucune ne couvrant une autre de son origine. Pas avec une capability sensible ; avec un compte, seulement sur le service du compte. Demande la fonctionnalité de catalogue `open-links`. |
 | `storage` | booléen | non | Stockage clé-valeur tenu par l’hôte ; `false` par défaut. |
 | `clipboardWrite` | booléen | non | Écriture de texte dans le presse-papiers ; `false` par défaut. |
-| `gameEvents` | liste de `game event` ≤ 32 | non | Fonctionnalités d’événements de jeu distinctes, chacune `<game>.<feature>` : `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `poe2.builds`, `poe2.passives`. |
+| `gameEvents` | liste de `game event` ≤ 32 | non | Fonctionnalités d’événements de jeu distinctes, chacune `<game>.<feature>` : `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `warframe.relicRewards`, `poe2.builds`, `poe2.passives`. |
 | `capabilities` | `capability names` | non | Capabilities du schéma, distinctes. |
 <!-- /generated:manifest-permissions -->
 
@@ -385,6 +386,62 @@ place dans la disposition ; le widget revient quand la source revient.
 Utilisez-le pour un widget qui n’a rien d’autre à afficher, comme un
 compteur d’images par seconde sans source de fréquence d’images. Pour une
 seule valeur facultative, préférez le `requires` d’une ligne.
+
+## À la demande
+
+Un widget peut n’être dessiné que pendant un moment d’un jeu, à côté de ce
+que le jeu affiche, au lieu de là où l’utilisateur le place. Un moment
+aujourd’hui : l’[écran des récompenses de reliques](warframe.md#écran-des-récompenses-de-reliques-warframerelicrewards)
+de Warframe. `onDemand` nomme le moment et le cadre :
+
+<!-- source: docs/content/examples/relic-rewards/manifest.json -->
+```json
+  "onDemand": {
+    "during": "warframe.relicRewards",
+    "frame": { "side": "above", "margin": 4, "height": 30 }
+  }
+```
+
+<!-- generated:manifest-on-demand -->
+| Champ | Type | Obligatoire | Signification |
+| --- | --- | --- | --- |
+| `during` | `warframe.relicRewards` | oui | La fonctionnalité d’événements de jeu dont le moment dessine le widget, listée dans `permissions.gameEvents`. `warframe.relicRewards` : tant que l’écran des récompenses de reliques est ouvert. |
+| `frame` | `OnDemandFrame` | oui | Où le widget est dessiné : à côté de la rangée de cartes, aussi large qu’elle. |
+<!-- /generated:manifest-on-demand -->
+
+<!-- generated:manifest-on-demand-frame -->
+| Champ | Type | Obligatoire | Signification |
+| --- | --- | --- | --- |
+| `side` | `above` \| `below` | oui | `above` au-dessus du bord haut des cartes ou `below` au-dessous de leur bord bas : le cadre ne les couvre jamais. |
+| `margin` | entier de 0 à 120 | oui | Espace entre le cadre et les cartes, en unités de l’interface du jeu. |
+| `height` | entier de 1 à 120 | oui | Hauteur du cadre, en unités de l’interface du jeu ; entre `sizing.min.height` et `sizing.max.height`. |
+<!-- /generated:manifest-on-demand-frame -->
+
+- PlayerVox OverCrow ne dessine le widget que tant que l’écran des
+  récompenses de reliques est ouvert, dans les deux modes, au-dessus ou
+  au-dessous de la rangée de cartes, jamais sur elles. Le reste du temps,
+  le widget est caché et sa logique continue de tourner.
+- Son unité est l’unité de l’interface du jeu : un pixel en 1080p avec
+  l’interface à 100 %. Un pixel logique du widget vaut une unité ;
+  PlayerVox OverCrow le met à l’échelle du jeu. Le widget n’apprend jamais
+  sa place à l’écran ni la taille de l’écran.
+- Le cadre est aussi large que la rangée de cartes,
+  `n × cardWidth + (n − 1) × gap` avec la `row` de
+  [`info.relicRewards`](warframe.md#écran-des-récompenses-de-reliques-warframerelicrewards),
+  entre `sizing.min.width` et `sizing.max.width`, et centré sur la rangée.
+  Sa hauteur est `frame.height`. Un cadre qui ne tient pas dans la fenêtre
+  du jeu de son côté des cartes n’est pas dessiné pour cet écran.
+- Le widget n’a ni barre d’outils ni menu d’options, et ne reçoit aucune
+  saisie. Son manifeste déclare `sizing.fit` à `"none"`, aucun
+  `sizing.defaultMode`, une `frame.height` entre `sizing.min.height` et
+  `sizing.max.height`, et ni `wrapper`, ni `permissions.links`, ni
+  `permissions.clipboardWrite`, ni `permissions.accounts`, ni une capacité
+  qui ne sert à rien sans clic ou sans compte.
+- `gameEvents` liste la fonctionnalité du moment, `warframe.relicRewards` :
+  le widget y apprend les cartes.
+- Une version qui déclare `onDemand` exige la fonctionnalité de catalogue
+  `on-demand`. `onDemand` n’est pas une permission, mais l’ajouter, le
+  retirer ou le changer demande une revue complète.
 
 ## Un budget de mémoire plus grand
 

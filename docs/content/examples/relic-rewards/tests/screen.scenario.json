@@ -1,0 +1,30 @@
+{
+  "scenarioVersion": 1,
+  "name": "screen",
+  "description": "A relic reward screen of four cards: two read at once, the third later, the fourth never; then it closes. Each gameEvents step says what PlayerVox OverCrow saw, in the words of gameEvents.warframe.subscribe (https://overcrow.playervox.com/docs/en/warframe/).",
+  "steps": [
+    { "expect": { "state": "running", "drawn": false } },
+    { "gameEvents": { "warframe": {
+      "info": { "relicRewards": { "cards": [
+        { "item": { "id": "paris_prime_grip", "uniqueName": "/Lotus/Types/Recipes/Weapons/WeaponParts/ParisPrimeGrip", "name": "Paris Prime Grip" }, "mine": true },
+        { "item": { "id": "forma_blueprint", "uniqueName": "/Lotus/Types/Recipes/Components/FormaBlueprint", "name": "Forma Blueprint" } },
+        { "status": "reading" },
+        { "status": "reading" }
+      ] } }
+    } } },
+    { "expect": { "drawn": true, "text": ["Paris Prime Grip", "Forma Blueprint", "Reading…"] } },
+    { "advance": { "ms": 2000 } },
+    { "gameEvents": { "warframe": {
+      "info": { "relicRewards": { "cards": [
+        { "item": { "id": "paris_prime_grip", "uniqueName": "/Lotus/Types/Recipes/Weapons/WeaponParts/ParisPrimeGrip", "name": "Paris Prime Grip" }, "mine": true },
+        { "item": { "id": "forma_blueprint", "uniqueName": "/Lotus/Types/Recipes/Components/FormaBlueprint", "name": "Forma Blueprint" } },
+        { "item": { "id": "orthos_prime_handle", "uniqueName": "/Lotus/Types/Recipes/Weapons/WeaponParts/OrthosPrimeHandle", "name": "Orthos Prime Handle" } },
+        {}
+      ] } }
+    } } },
+    { "expect": { "text": ["Orthos Prime Handle", "Not readable"], "noText": ["Reading…"] } },
+    { "advance": { "ms": 13000 } },
+    { "gameEvents": { "warframe": { "info": { "relicRewards": { "state": "closed" } } } } },
+    { "expect": { "drawn": false, "fault": "none" } }
+  ]
+}

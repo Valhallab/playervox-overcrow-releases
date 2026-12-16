@@ -74,6 +74,10 @@ que la logique peut lire sont aussi des constantes du SDK : voir
 | `MIN_CONTENT_SCALE` | 500 ‰ | Plus petite échelle du contenu (50 %). |
 | `MAX_CONTENT_SCALE` | 1750 ‰ | Plus grande échelle du contenu (175 %). |
 | `MAX_GAME_EVENTS` | 32 | Fonctionnalités d’événements de jeu déclarées par un paquet. |
+| `MAX_ON_DEMAND_MARGIN` | 120 px | Espace entre le cadre d’un widget à la demande et ce qu’il suit (`onDemand.frame.margin`), en unités de l’interface du jeu. |
+| `MAX_ON_DEMAND_HEIGHT` | 120 px | Hauteur du cadre d’un widget à la demande (`onDemand.frame.height`), en unités de l’interface du jeu. |
+| `MIN_ON_DEMAND_SCALE` | 500 ‰ | Plus petite échelle du jeu à laquelle un widget à la demande est dessiné : pixels de l’écran par unité de l’interface du jeu (1000 en 1080p avec l’interface à 100 %, 2000 en 4K). |
+| `MAX_ON_DEMAND_SCALE` | 4000 ‰ | Plus grande échelle du jeu à laquelle un widget à la demande est dessiné ; hors de ces bornes, il n’est pas dessiné. |
 | `MAX_MENU_ROWS` | 16 | Lignes du widget dans `wrapper.menu`, lignes de groupe et leurs enfants compris. |
 | `MAX_MENU_DEPTH` | 1 | Niveaux de sous-menu : un `group` ne peut pas contenir un autre `group`. |
 | `MAX_MENU_LABEL_CHARS` | 80 caractères | Un libellé de ligne ou de choix, en anglais ou en français. |
@@ -238,6 +242,13 @@ que la logique peut lire sont aussi des constantes du SDK : voir
 | `MAX_WARFRAME_RELIC_ITEMS` | 6 | Objets d’une relique. |
 | `MAX_WARFRAME_CIRCUIT_REWARDS` | 4 | Objets que donnent les paliers du Circuit pour un choix de la semaine. |
 | `MAX_WARFRAME_OBJECTIVE_BYTES` | 512 octets | L’objectif d’un défi des Ondes Nocturnes, sur une ligne. |
+| `MAX_WARFRAME_RELIC_CARDS` | 4 | Cartes d’un écran des récompenses de reliques, une par relique de l’escouade. |
+| `MAX_WARFRAME_UNIQUE_NAME_BYTES` | 256 octets | Clé d’un objet dans le jeu (`uniqueName`), telle que l’écrivent le journal du jeu et son export public. |
+| `WARFRAME_RELIC_SCREEN_GRACE_MS` | 3000 ms | Délai, après la fin annoncée de son compte à rebours, au bout duquel un écran des récompenses de reliques se ferme quand le jeu ne dit pas qu’il s’est fermé. |
+| `MAX_WARFRAME_RELIC_SCREEN_MS` | 30000 ms | Durée maximale pendant laquelle un écran des récompenses de reliques reste ouvert quand le jeu n’a annoncé aucun compte à rebours. |
+| `MIN_WARFRAME_RELIC_CARD_WIDTH` | 160 px | Carte la plus étroite d’un écran des récompenses de reliques, en unités de l’interface du jeu (un pixel en 1080p avec l’interface à 100 % ; 238 alors). |
+| `MAX_WARFRAME_RELIC_CARD_WIDTH` | 320 px | Carte la plus large d’un écran des récompenses de reliques, en unités de l’interface du jeu. |
+| `MAX_WARFRAME_RELIC_CARD_GAP` | 32 px | Espace entre deux cartes d’un écran des récompenses de reliques, en unités de l’interface du jeu (4 en 1080p avec l’interface à 100 %). |
 | `MAX_POE2_BUILDS` | 64 | Builds Path of Exile 2 listés, par nom ; `more` compte les autres. |
 | `MAX_POE2_PASSIVES` | 512 | Passifs distincts d’un build Path of Exile 2. |
 | `MAX_POE2_GEMS` | 32 | Gemmes de compétence d’un build Path of Exile 2. |

@@ -39,7 +39,7 @@ gameEvents.warframe.subscribe((update) => {
 
 | Game | Features |
 | --- | --- |
-| [Warframe](warframe.md) | `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards` |
+| [Warframe](warframe.md) | `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `warframe.relicRewards` |
 | [Path of Exile 2](path-of-exile-2.md) | `poe2.builds`, `poe2.passives` |
 
 ### Warframe
@@ -72,8 +72,9 @@ IDs.
 - A version that lists a Warframe feature needs the catalog feature
   `game-events-warframe`: the catalog offers it only to a PlayerVox OverCrow
   that has Warframe game events, and an older application keeps the
-  previous version. A Path of Exile 2 feature needs `game-events-poe2` the
-  same way.
+  previous version. `warframe.relicRewards` needs
+  `game-events-warframe-relic-rewards` instead, and a Path of Exile 2
+  feature needs `game-events-poe2`, the same way.
 - Game events are not sensitive: a widget may follow them and also use the
   network, links, the clipboard or an account. See [Privacy](#privacy).
 - For the review, each feature is a permission key,
@@ -126,7 +127,9 @@ See [security](security.md#permissions-and-consent).
 
 What PlayerVox OverCrow reads on the player's computer and what it
 downloads depends on the game: see [Warframe](warframe.md#privacy) and
-[Path of Exile 2](path-of-exile-2.md#privacy).
+[Path of Exile 2](path-of-exile-2.md#privacy). When it reads the game's
+window, as for Warframe's relic reward screen, the widget gets only typed
+data: never an image or the text read.
 
 ## Testing
 
@@ -152,6 +155,8 @@ game itself. Each game's page shows the scenario of its example:
 - Each step is checked when the scenario is read: a value without the
   service's shape is an error with the path of the first wrong member, and
   a step may only touch the features the manifest lists.
+- A widget drawn [on demand](manifest.md#on-demand) is drawn only while
+  its moment lasts: see [on-demand widgets](testing.md#on-demand-widgets).
 
 In a unit test, `push("gameEvents.warframe.subscribe", value)` or
 `push("gameEvents.poe2.subscribe", value)` sends a whole value to the

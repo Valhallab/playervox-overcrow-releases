@@ -325,6 +325,7 @@ may only touch the features the manifest lists. See
 | `fault` | The last fault of the widget's VM, or `none`. |
 | `clipboard` | The last text the widget wrote to the clipboard. |
 | `intents` | Exactly these write intents were submitted since the previous `intents` expectation, in order: `{ intent, fields?, outcome? }`. `fields` are the exact values PlayerVox OverCrow's form sent. |
+| `drawn` | An [on-demand widget](#on-demand-widgets) is drawn (`true`) or hidden (`false`). |
 
 <!-- source: templates/chart/tests/example.scenario.json -->
 ```json
@@ -346,6 +347,37 @@ The faults a widget's VM can report:
 | `invalid_bundle` | yes | `logic.js` or the compiled view failed to load or register. |
 | `handler_exception` | no | An event handler threw; the VM keeps running. |
 <!-- /generated:fault-categories -->
+
+### On-demand widgets
+
+A widget that declares [`onDemand`](manifest.md#on-demand) is drawn only
+while its moment lasts. In a scenario, that is while the fixtures and the
+`gameEvents` steps leave the
+[relic reward screen](warframe.md#relic-reward-screen-warframerelicrewards)
+open. Its scenarios follow its rules:
+
+- Each capture has the size of the frame: as wide as the row of cards of
+  the open screen, `n × cardWidth + (n − 1) × gap` within the manifest's
+  sizing, and `frame.height` high, at the scenario's `scale`. A scenario
+  has no game window: the frame is drawn whenever the screen is open. A
+  frame wider than 1024 logical pixels is an error of the scenario.
+- `expect.drawn` says whether the widget is drawn. While it is not, an
+  `expect` holds no `image`, `text` or `noText`.
+- `host.size`, the `size` of a `host` step and `host.frame` are refused:
+  the widget takes the size of its frame, and PlayerVox OverCrow draws
+  nothing around it. So are `pointer`, `key`, `text` and `menu` steps: it
+  takes no input.
+- The scenario never closes a screen by itself: a `gameEvents` step
+  closes it, as the game does.
+- `drawn` belongs to on-demand widgets: another widget's scenario cannot
+  expect it.
+
+<!-- source: docs/content/examples/relic-rewards/tests/screen.scenario.json -->
+```json
+    { "advance": { "ms": 13000 } },
+    { "gameEvents": { "warframe": { "info": { "relicRewards": { "state": "closed" } } } } },
+    { "expect": { "drawn": false, "fault": "none" } }
+```
 
 ## Reference images
 

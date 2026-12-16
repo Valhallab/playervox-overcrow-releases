@@ -2,8 +2,9 @@
 
 Un widget PlayerVox OverCrow peut suivre une session de Warframe : où est
 le joueur, la mission et sa progression, l’escouade, les Eidolons de la
-nuit, le monde du jour et de la semaine, et ce qu’une mission peut
-rapporter. Cette page liste ce que donne Warframe ; la page
+nuit, le monde du jour et de la semaine, ce qu’une mission peut
+rapporter, et les cartes de l’écran des récompenses de reliques. Cette
+page liste ce que donne Warframe ; la page
 [Événements de jeu](game-events.md) explique ce que tous les jeux
 partagent : déclarer les fonctionnalités, la confidentialité et les tests.
 
@@ -18,6 +19,7 @@ Chaque ligne est une fonctionnalité qu’un widget peut déclarer :
 | `warframe.eidolons` | La nuit et le jour sur les Plaines d’Eidolon, et chaque Eidolon de la nuit : apparition, points faibles, capture, mort ou fuite, à la milliseconde. |
 | `warframe.world` | Le monde du jour et de la semaine : la Sortie, la Chasse aux Archontes, les Fissures du Néant, les cycles des mondes ouverts, Baro Ki’Teer et les réinitialisations. |
 | `warframe.rewards` | Ce que la mission peut rapporter, par table et par rotation, avec la chance de chaque objet (`info.mission.rewards`). |
+| `warframe.relicRewards` | L’écran des récompenses de reliques : chaque carte et l’objet lu dessus, celle du joueur repérée (`info.relicRewards`). |
 
 D’où vient chacune :
 
@@ -26,6 +28,7 @@ D’où vient chacune :
 | Sur le PC du joueur : ce que Warframe y écrit. | `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons` |
 | En ligne : l’état du monde public de Warframe. | `warframe.world` |
 | En ligne : les tables de butin officielles de Digital Extremes. | `warframe.rewards` |
+| Sur le PC du joueur : l’écran des récompenses de reliques, lu par PlayerVox OverCrow dans la fenêtre du jeu. | `warframe.relicRewards` |
 
 C’est la logique du compagnon de mission de
 [`docs/content/examples/warframe-mission`](../examples/warframe-mission/) :
@@ -78,7 +81,7 @@ aussitôt, puis une nouvelle à chaque changement de ce que le widget suit.
 | `playing` | `true` tant que Warframe est le jeu actif dans PlayerVox OverCrow. |
 | `session` | `{ startedAt, language }` : quand Warframe a été lancé, en millisecondes Unix, et la langue du jeu (`en`, `fr`, `de`… ; `null` tant que le jeu ne l’a pas dite) ; `null` avant tout lancement. Chaque lancement est une nouvelle session. |
 | `glossary` | Des mots du jeu, dans la langue du jeu, toujours donnés : voir [Glossaire](#glossaire). |
-| `features` | Le statut de chaque fonctionnalité : `location`, `mission`, `progress`, `squad`, `eidolons`, `world` et `rewards`. |
+| `features` | Le statut de chaque fonctionnalité : `location`, `mission`, `progress`, `squad`, `eidolons`, `world`, `rewards` et `relicRewards`. |
 | `info` | L’état de chaque fonctionnalité que le widget suit, prêt à afficher. `null` pour les autres, et tant que rien n’est encore connu. |
 | `events` | Les 16 derniers événements de ces fonctionnalités, du plus ancien au plus récent. |
 
@@ -90,6 +93,10 @@ Le statut d’une fonctionnalité est l’un de :
   jeu a changé ce qu’il dit. Affichez ce que vous avez, et dites que la
   donnée manque.
 - `undeclared` : le manifeste ne la liste pas.
+
+`relicRewards` vaut `unavailable` exactement quand la capture est
+impossible sur ce système : la bibliothèque donne la même réponse sur la
+carte du widget, « Indisponible sur ce système ».
 
 L’abonnement échoue avec `permission_denied` quand `gameEvents` ne liste
 aucune fonctionnalité `warframe.*` ou que l’utilisateur ne l’a pas
@@ -329,6 +336,66 @@ d’après une table qui n’est pas la sienne :
   joueur, une fois pour chaque objet qu'un widget affiche, et gardé sur
   ce PC. Rien n'est embarqué dans un widget.
 
+## Écran des récompenses de reliques (`warframe.relicRewards`)
+
+À la fin d’une mission de Fissure du Néant, Warframe affiche l’écran des
+récompenses de reliques : une rangée d’une à quatre cartes, une par
+relique de l’escouade, et chaque joueur en choisit une. Avec
+`warframe.relicRewards`, `info.relicRewards` le décrit :
+
+```text
+{ state: "open" | "closed"; openedAt: number; endsAt: number | null; closedAt: number | null;
+  cards: { status: "read" | "reading" | "unreadable";
+           item: { id: string; uniqueName: string; name: string } | null;
+           mine: boolean }[];
+  row: { cardWidth: number; gap: number } }
+```
+
+- PlayerVox OverCrow lit l’écran dans la fenêtre du jeu, sur le PC du
+  joueur. Il donne l’écran dès qu’il a trouvé la rangée de cartes, puis
+  met à jour le même écran à mesure qu’il les lit : `openedAt` reste le
+  même pour un écran.
+- Une carte est `read`, avec son `item` ; `reading`, pendant que
+  PlayerVox OverCrow la relit ; ou `unreadable`, quand il n’a pas pu la
+  lire pour cet écran. Une carte peut rester `unreadable` jusqu’à la
+  fermeture de l’écran : affichez-la proprement, par exemple « Illisible »
+  dans une couleur atténuée, jamais une case vide ou cassée.
+- `item.name` est le nom de l’objet tiré des données du jeu, dans la
+  langue du jeu, jamais le texte lu à l’écran. `id` est notre ID, le même
+  que l’`id` des objets de [`info.mission.relic`](#infomission)
+  (`paris_prime_grip`) ; `uniqueName` est la clé de l’objet dans le jeu.
+- `mine` repère la carte de la relique du joueur : le journal du jeu nomme
+  son objet et une carte lue le montre. Une carte au plus.
+- `state` passe à `closed` quand le jeu dit que l’écran s’est fermé, ou au
+  plus tard 3 secondes après `endsAt`, la fin de son compte à rebours
+  (30 secondes après `openedAt` sans lui). Un écran fermé reste dans
+  `info.relicRewards` jusqu’au suivant ; `null` avant le premier de la
+  session.
+- `row` donne la largeur d’une carte et l’espace entre deux cartes, en
+  unités de l’interface du jeu : un pixel en 1080p avec l’interface à
+  100 % (238 et 4 alors). Un widget dessiné [à la demande](manifest.md#à-la-demande)
+  à côté des cartes s’en sert pour s’aligner sur elles.
+
+C’est la logique du bandeau de
+[`docs/content/examples/relic-rewards`](../examples/relic-rewards/),
+dessiné au-dessus des cartes tant que l’écran est ouvert :
+
+<!-- source: docs/content/examples/relic-rewards/logic.ts -->
+```ts
+gameEvents.warframe.subscribe((update) => {
+  if (!update.ok) return; // not declared or not granted
+  const screen = update.value.info.relicRewards;
+  state.cells = screen?.state === "open" ? screen.cards.map(cell) : [];
+});
+```
+
+Comme toute fonctionnalité Warframe, `warframe.relicRewards` est ouverte à
+tous les widgets : les cartes ne portent aucune donnée personnelle. Le
+joueur l’accorde sous le nom « Warframe : récompenses des reliques
+(lecture de l’écran) ». Une version qui la liste exige la fonctionnalité de
+catalogue `game-events-warframe-relic-rewards`, à côté de
+`game-events-warframe` pour les autres fonctionnalités Warframe.
+
 ## Événements
 
 Chaque événement est `{ seq, at, type }` avec l’état que nomme son type :
@@ -482,8 +549,8 @@ PlayerVox OverCrow ne donne pas les excavatrices d’une Excavation, les
 compteurs d’ennemis tués, la progression des missions de Capture, de
 Défense Mobile et d’Espionnage, le palier atteint au Circuit, la fin d’un
 défi des Ondes Nocturnes, ce que vend Baro Ki’Teer, quel objet une
-récompense a donné, ni quelle relique de l’escouade le joueur a choisie
-(Warframe ne les écrit pas). Pour ces missions, la mission elle-même est
+récompense a donné, ni quelle carte de l’écran des récompenses de reliques
+le joueur choisit (Warframe ne les écrit pas). Pour ces missions, la mission elle-même est
 donnée, et `progress` garde des compteurs `null` et une `rotation`
 `null`.
 
@@ -500,6 +567,12 @@ Sur le PC du joueur, PlayerVox OverCrow lit ce que Warframe y écrit de la
 session. En ligne, il lit l’état du monde public de Warframe et les tables
 de butin officielles de Digital Extremes : voir
 [Quand les données arrivent](#quand-les-données-arrivent).
+
+Pour `warframe.relicRewards`, PlayerVox OverCrow lit l’écran des
+récompenses de reliques dans la fenêtre du jeu, sur le PC du joueur. Un
+widget ne reçoit que les objets reconnus, en données typées et bornées :
+jamais une image, un texte lu à l’écran, un chemin ou une ligne du journal
+du jeu.
 
 Les images du jeu viennent de Digital Extremes (images des objets) et du
 wiki officiel de Warframe (symboles des dégâts) : PlayerVox OverCrow les
@@ -570,11 +643,45 @@ unitaires) est dans
   `{ "icons": { "damage": { "impact": "fixture:impact" } } }` dans
   `glossary`.
 
+L’écran des récompenses de reliques s’écrit en peu de mots. Ce scénario
+de [`docs/content/examples/relic-rewards`](../examples/relic-rewards/)
+ouvre un écran de quatre cartes, les lit, puis le ferme :
+
+<!-- source: docs/content/examples/relic-rewards/tests/screen.scenario.json -->
+```json
+    { "gameEvents": { "warframe": {
+      "info": { "relicRewards": { "cards": [
+        { "item": { "id": "paris_prime_grip", "uniqueName": "/Lotus/Types/Recipes/Weapons/WeaponParts/ParisPrimeGrip", "name": "Paris Prime Grip" }, "mine": true },
+        { "item": { "id": "forma_blueprint", "uniqueName": "/Lotus/Types/Recipes/Components/FormaBlueprint", "name": "Forma Blueprint" } },
+        { "status": "reading" },
+        { "status": "reading" }
+      ] } }
+    } } },
+    { "expect": { "drawn": true, "text": ["Paris Prime Grip", "Forma Blueprint", "Reading…"] } },
+```
+
+- Un écran donné quand aucun n’est ouvert est un nouvel écran, `open`,
+  ouvert à l’heure de l’étape ; un écran donné quand un écran est ouvert
+  se fusionne avec lui.
+- Une carte avec un `item` est `read`, une carte sans est `unreadable`,
+  sauf si elle donne `status`. `mine` vaut `false` sauf s’il est donné.
+- `row` est la référence, `{ "cardWidth": 238, "gap": 4 }`, sauf si elle
+  est donnée.
+- `{ "state": "closed" }` ferme l’écran à l’heure de l’étape, et `null`
+  le retire. Le scénario ne ferme jamais un écran de lui-même.
+- Chaque écran est vérifié comme PlayerVox OverCrow le donne : une à
+  quatre cartes, un `item` exactement sur celles qui sont `read`, un
+  `mine` au plus, la `row` dans ses bornes.
+- Le scénario d’un widget à la demande attend `drawn` et ne le capture que
+  tant que l’écran est ouvert : voir
+  [tester un widget à la demande](testing.md#widgets-à-la-demande).
+
 ## Exemple et widgets de référence
 
 [`docs/content/examples/warframe-mission`](../examples/warframe-mission/)
-est le projet complet que cite cette page : il n’a besoin ni du réseau ni
-du stockage.
+et [`docs/content/examples/relic-rewards`](../examples/relic-rewards/)
+sont les projets complets que cite cette page : ils n’ont besoin ni du
+réseau ni du stockage.
 
 Les [widgets de référence](widgets.md) qui suivent Warframe :
 

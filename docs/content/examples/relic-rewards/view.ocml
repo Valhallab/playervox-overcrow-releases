@@ -1,0 +1,10 @@
+<!-- Over each card of the relic reward screen, the item it shows. The band
+     is as wide as the row of cards; each cell takes a card's width, with
+     the cards' gap between them. -->
+<box class="band">
+  <for each={state.cells} as="cell" key={cell.key}>
+    <box class={cellClass(cell)}>
+      <text class="name">{cell.text}</text>
+    </box>
+  </for>
+</box>
