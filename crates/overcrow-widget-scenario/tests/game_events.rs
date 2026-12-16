@@ -75,7 +75,7 @@ fn a_session_is_played_without_writing_a_line() {
         json!({
             "location": "undeclared", "mission": "available", "progress": "available",
             "squad": "undeclared", "eidolons": "undeclared", "world": "undeclared",
-            "rewards": "undeclared"
+            "rewards": "undeclared", "relicRewards": "undeclared"
         })
     );
     assert_eq!(

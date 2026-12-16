@@ -40,6 +40,11 @@ const fn warframe(
     }
 }
 
+/// The relic reward screen of Warframe (`warframe.relicRewards`), its own
+/// catalog feature: a reader that knows Warframe's first features but not
+/// this one refuses the manifest.
+pub const FEATURE_GAME_EVENTS_WARFRAME_RELIC_REWARDS: &str = "game-events-warframe-relic-rewards";
+
 /// The Path of Exile 2 features. A reader that does not know them refuses
 /// the manifest.
 pub const FEATURE_GAME_EVENTS_POE2: &str = "game-events-poe2";
@@ -95,6 +100,13 @@ pub const GAME_EVENT_FEATURES: &[GameEventFeature] = &[
         "rewards",
         "What the node of the mission can reward, by table and rotation, with each item's chance, from Digital Extremes' drop tables.",
     ),
+    GameEventFeature {
+        name: "warframe.relicRewards",
+        game: "warframe",
+        feature: "relicRewards",
+        catalog_feature: FEATURE_GAME_EVENTS_WARFRAME_RELIC_REWARDS,
+        summary: "The screen where the player chooses a relic's reward: open or closed, its cards left to right with the item each shows, the player's own card, the end of its countdown and the cards' width. PlayerVox OverCrow reads the game's window to know the cards.",
+    },
     poe2(
         "poe2.builds",
         "builds",
@@ -137,8 +149,23 @@ pub mod warframe {
 
     /// The features, in the order of `info` and `features`.
     pub const FEATURES: &[&str] = &[
-        "location", "mission", "progress", "squad", "eidolons", "world", "rewards",
+        "location",
+        "mission",
+        "progress",
+        "squad",
+        "eidolons",
+        "world",
+        "rewards",
+        "relicRewards",
     ];
+
+    /// Whether the relic reward screen is open (`WarframeRelicRewards.state`).
+    pub const RELIC_REWARDS_STATES: &[&str] = &["open", "closed"];
+
+    /// What PlayerVox OverCrow knows of a card (`WarframeRelicCard.status`):
+    /// its item (`read`), not yet (`reading`: it reads again), or never
+    /// for this screen (`unreadable`).
+    pub const RELIC_CARD_STATUSES: &[&str] = &["read", "reading", "unreadable"];
 
     /// The tables of a node's rewards (`kind`): the mission's own, the
     /// caches of a Sabotage, Exterminate or Hive node, an additional one,
@@ -566,6 +593,90 @@ pub mod warframe {
         "alert",
         "lich",
     ];
+
+    /// Why a relic reward screen (`WarframeRelicRewards`) breaks the
+    /// contract, if it does: its shape; 1 to `MAX_WARFRAME_RELIC_CARDS`
+    /// cards; an `item` exactly on a `read` card; at most one `mine`, on a
+    /// read card; `closedAt` exactly when `closed`; no time before
+    /// `openedAt`; the row and each item within their bounds. The host
+    /// checks what it sends with it, a scenario each of its steps.
+    pub fn check_relic_rewards(value: &serde_json::Value) -> Result<(), &'static str> {
+        use crate::limits::{
+            MAX_WARFRAME_RELIC_CARD_GAP, MAX_WARFRAME_RELIC_CARD_WIDTH, MAX_WARFRAME_RELIC_CARDS,
+            MIN_WARFRAME_RELIC_CARD_WIDTH,
+        };
+        let shaped = crate::results::shape("WarframeRelicRewards")
+            .is_some_and(|named| named.shape.matches(value));
+        if !shaped {
+            return Err("not of the shape of `WarframeRelicRewards`");
+        }
+        let cards = value["cards"].as_array().map_or(&[][..], Vec::as_slice);
+        if cards.is_empty() || cards.len() as u64 > MAX_WARFRAME_RELIC_CARDS.value {
+            return Err("a screen has 1 to 4 cards");
+        }
+        let mut mine = 0;
+        for card in cards {
+            let read = card["status"] == "read";
+            if read == card["item"].is_null() {
+                return Err("a card has an `item` exactly when its `status` is `read`");
+            }
+            if read && !valid_card_item(&card["item"]) {
+                return Err(
+                    "an item has a snake_case `id`, a `uniqueName` of the game (`/Lotus/…`, visible ASCII, at most 256 bytes) and a one-line `name` of at most 128 bytes",
+                );
+            }
+            if card["mine"] == true {
+                if !read {
+                    return Err("`mine` is only on a card that is `read`");
+                }
+                mine += 1;
+            }
+        }
+        if mine > 1 {
+            return Err("at most one card is `mine`");
+        }
+        let width = value["row"]["cardWidth"].as_u64().unwrap_or(0);
+        let gap = value["row"]["gap"].as_u64().unwrap_or(u64::MAX);
+        if !(MIN_WARFRAME_RELIC_CARD_WIDTH.value..=MAX_WARFRAME_RELIC_CARD_WIDTH.value)
+            .contains(&width)
+            || gap > MAX_WARFRAME_RELIC_CARD_GAP.value
+        {
+            return Err("`row.cardWidth` is 160 to 320 and `row.gap` 0 to 32");
+        }
+        let opened = value["openedAt"].as_u64().unwrap_or(0);
+        let closed = value["closedAt"].as_u64();
+        if (value["state"] == "closed") != closed.is_some() {
+            return Err("`closedAt` is set exactly when `state` is `closed`");
+        }
+        let after = |at: Option<u64>| at.is_none_or(|at| at >= opened);
+        if !after(closed) || !after(value["endsAt"].as_u64()) {
+            return Err("`endsAt` and `closedAt` are not before `openedAt`");
+        }
+        Ok(())
+    }
+
+    /// A card's item: our ID, the game's key and a name of one line.
+    fn valid_card_item(item: &serde_json::Value) -> bool {
+        use crate::limits::{MAX_GAME_EVENT_NAME_BYTES, MAX_WARFRAME_UNIQUE_NAME_BYTES};
+        let text = |name: &str| item[name].as_str().unwrap_or_default();
+        let (id, key, name) = (text("id"), text("uniqueName"), text("name"));
+        let snake = !id.is_empty()
+            && id.len() as u64 <= MAX_GAME_EVENT_NAME_BYTES.value
+            && id.split('_').all(|word| {
+                !word.is_empty()
+                    && word
+                        .bytes()
+                        .all(|byte| byte.is_ascii_lowercase() || byte.is_ascii_digit())
+            });
+        let game_key = key.starts_with("/Lotus/")
+            && key.len() as u64 <= MAX_WARFRAME_UNIQUE_NAME_BYTES.value
+            && key.bytes().all(|byte| byte.is_ascii_graphic());
+        let line = !name.is_empty()
+            && name.trim() == name
+            && name.len() as u64 <= MAX_GAME_EVENT_NAME_BYTES.value
+            && !name.chars().any(char::is_control);
+        snake && game_key && line
+    }
 }
 
 /// Path of Exile 2: the features and the words of the shapes. Its IDs are

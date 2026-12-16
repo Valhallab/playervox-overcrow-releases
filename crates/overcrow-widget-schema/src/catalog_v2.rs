@@ -97,8 +97,12 @@ pub const FEATURE_NETWORK_FILE_PARAM: &str = "network-file-param";
 /// manifest.
 pub const FEATURE_ACTIVE_GAME: &str = "active-game";
 
-pub use crate::game_events::{FEATURE_GAME_EVENTS_POE2, FEATURE_GAME_EVENTS_WARFRAME};
+pub use crate::game_events::{
+    FEATURE_GAME_EVENTS_POE2, FEATURE_GAME_EVENTS_WARFRAME,
+    FEATURE_GAME_EVENTS_WARFRAME_RELIC_REWARDS,
+};
 pub use crate::links::FEATURE_OPEN_LINKS;
+pub use crate::on_demand::FEATURE_ON_DEMAND;
 pub use crate::tokens::{FEATURE_USER_ACCENT, FEATURE_USER_ACCENT_ROLES};
 pub use crate::wrapper::FEATURE_MENU_CLOSES;
 
@@ -121,6 +125,8 @@ pub const KNOWN_FEATURES: &[&str] = &[
     FEATURE_GAME_EVENTS_POE2,
     FEATURE_USER_ACCENT,
     FEATURE_USER_ACCENT_ROLES,
+    FEATURE_GAME_EVENTS_WARFRAME_RELIC_REWARDS,
+    FEATURE_ON_DEMAND,
 ];
 
 pub const ENVELOPE_FIELDS: &[Field] = &[
@@ -1926,7 +1932,9 @@ mod tests {
                 "game-events-warframe",
                 "game-events-poe2",
                 "user-accent",
-                "user-accent-roles"
+                "user-accent-roles",
+                "game-events-warframe-relic-rewards",
+                "on-demand"
             ]
         );
         let mut payload = valid();
