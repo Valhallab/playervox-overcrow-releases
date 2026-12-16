@@ -77,6 +77,16 @@ pub enum Side {
     Below,
 }
 
+impl Side {
+    /// Its name in the manifest.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Above => "above",
+            Self::Below => "below",
+        }
+    }
+}
+
 /// A validated `onDemand` section. Units are game interface units.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct OnDemand {

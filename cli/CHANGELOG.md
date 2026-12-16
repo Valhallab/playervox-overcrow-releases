@@ -7,6 +7,30 @@ change between betas; 1.0.0 will freeze them under semantic versioning.
 The CLI's version enters no package: a package depends only on the
 widget's sources and the embedded SDK.
 
+## Unreleased
+
+- A manifest may list `warframe.relicRewards` in `permissions.gameEvents`:
+  the screen where the squad chooses a relic's reward, each card with the
+  item PlayerVox OverCrow recognized on it. It needs the catalog feature
+  `game-events-warframe-relic-rewards`.
+- A manifest may declare `onDemand`: the widget is drawn only while the
+  relic reward screen is open, in a frame above or below the row of cards
+  and as wide as it, without toolbar or input. It needs the catalog
+  feature `on-demand`. `check` explains each new refusal
+  (`manifest.on_demand`, `manifest.on_demand_event`,
+  `manifest.on_demand_sizing`, `manifest.on_demand_input`, which names
+  what to remove).
+- `inspect` and `admit` show where and when an on-demand widget is drawn
+  (review kind `onDemand`); adding, removing or changing `onDemand` needs a
+  full review.
+- A scenario opens, reads and closes the relic reward screen in a few
+  words (`info.relicRewards`), sizes an on-demand widget's captures to its
+  frame and may expect `drawn`. An on-demand widget's scenario has no
+  `size`, `frame`, pointer, key, text or menu step, and captures nothing
+  while the screen is closed. A Warframe fixture written without the
+  screen does not follow it.
+- It embeds `@overcrow/sdk` 1.8.0.
+
 ## 1.0.0-beta.14
 
 Released in the creator tools ZIPs of PlayerVox OverCrow 0.14.0-beta.1's

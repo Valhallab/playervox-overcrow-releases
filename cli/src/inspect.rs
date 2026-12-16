@@ -212,6 +212,16 @@ pub fn render(package: &Package, archive_len: usize) -> String {
     if let Some(menu) = value["wrapper"]["menu"].as_array() {
         let _ = writeln!(out, "\nMenu rows       {}", menu.len());
     }
+    if let Some(on_demand) = &manifest.on_demand {
+        let _ = writeln!(
+            out,
+            "\nOn demand       drawn only during {}, without toolbar or input:\n      {} the cards, {} from them, {} high (game interface units)",
+            on_demand.during,
+            on_demand.side.as_str(),
+            on_demand.margin,
+            on_demand.height
+        );
+    }
 
     let _ = writeln!(out, "\nFiles (ledger: SHA-256 and size of every entry)");
     for path in package.paths() {
