@@ -1136,6 +1136,8 @@ export interface WarframeFeatures {
   readonly world: "available" | "unavailable" | "undeclared";
   /** `available`, `unavailable` or `undeclared`. */
   readonly rewards: "available" | "unavailable" | "undeclared";
+  /** `available`, `unavailable` or `undeclared`. `unavailable`: the capture is impossible on this system. */
+  readonly relicRewards: "available" | "unavailable" | "undeclared";
 }
 
 /** The state of each Warframe feature; `null` for a feature the widget does not follow. */
@@ -1152,6 +1154,8 @@ export interface WarframeInfo {
   readonly eidolons: WarframeEidolons | null;
   /** The world of the day and the week, whether Warframe is played or not. */
   readonly world: WarframeWorld | null;
+  /** The latest relic reward screen of the session, open or closed; `null` before the first. */
+  readonly relicRewards: WarframeRelicRewards | null;
 }
 
 /** Where the player is. */
@@ -1251,6 +1255,50 @@ export interface WarframeRelicItem {
   readonly iconPending: boolean;
   /** As `WarframeReward.category`. */
   readonly category: "relic" | "mod" | "resource" | "blueprint" | "warframe_part" | "weapon_part" | "arcane" | "currency" | "other";
+}
+
+/** The screen where the player chooses a relic's reward. PlayerVox OverCrow gives it once it found the row of cards in the game's window, then updates the same screen as it reads them. */
+export interface WarframeRelicRewards {
+  /** `open` while the screen shows, then `closed`: when the game says so, or at the latest `WARFRAME_RELIC_SCREEN_GRACE_MS` after `endsAt` (`MAX_WARFRAME_RELIC_SCREEN_MS` after `openedAt` without it). A closed screen stays until the next one. */
+  readonly state: "open" | "closed";
+  /** When the game opened the screen, in Unix milliseconds; a new screen has a new one, an update of the same screen keeps it. */
+  readonly openedAt: number;
+  /** When its countdown ends, as the game announced it, in Unix milliseconds; `null` until the game says it. */
+  readonly endsAt: number | null;
+  /** When it closed, in Unix milliseconds; `null` while it is open. */
+  readonly closedAt: number | null;
+  /** Its cards, left to right as the screen shows them: 1 to `MAX_WARFRAME_RELIC_CARDS`. */
+  readonly cards: ReadonlyArray<WarframeRelicCard>;
+  /** The cards' width and the space between them. */
+  readonly row: WarframeRelicRow;
+}
+
+/** A card of the relic reward screen. */
+export interface WarframeRelicCard {
+  /** `read`: its item is known. `reading`: not yet, PlayerVox OverCrow reads it again. `unreadable`: not for this screen; show it as such. */
+  readonly status: "read" | "reading" | "unreadable";
+  /** The item it shows, exactly when `status` is `read`; `null` otherwise. A read card keeps its item. */
+  readonly item: WarframeRelicCardItem | null;
+  /** `true` for the card of the player's own relic: the game's log names its item and one read card shows it. At most one card. */
+  readonly mine: boolean;
+}
+
+/** The item a card shows, among the rewards of the game's relics. */
+export interface WarframeRelicCardItem {
+  /** Our ID: the item's English name in `snake_case`, as `WarframeRelicItem.id`. */
+  readonly id: string;
+  /** The game's key of the item, as its log and public export write it (`/Lotus/StoreItems/…`), at most `MAX_WARFRAME_UNIQUE_NAME_BYTES`. */
+  readonly uniqueName: string;
+  /** Its name in the game's language, from the game's data, never the text read on the screen; one line of at most `MAX_GAME_EVENT_NAME_BYTES`. */
+  readonly name: string;
+}
+
+/** The row of cards as measured on the screen, in game interface units: a pixel at 1080p with the interface at 100 %, the reference. An on-demand widget's logical pixel is that unit. */
+export interface WarframeRelicRow {
+  /** The width of a card, from `MIN_WARFRAME_RELIC_CARD_WIDTH` to `MAX_WARFRAME_RELIC_CARD_WIDTH` (238 at the reference). */
+  readonly cardWidth: number;
+  /** The space between two cards, at most `MAX_WARFRAME_RELIC_CARD_GAP` (4 at the reference). */
+  readonly gap: number;
 }
 
 /** What changes a mission. */

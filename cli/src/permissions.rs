@@ -12,7 +12,9 @@
 //! detail is its declaration without its `events` and `local` data: any
 //! change of it is `changed`, and a route that gains `account` is a changed
 //! route. An account that gains events or local data changes no key, yet
-//! calls for a full review.
+//! calls for a full review, and so does a change of `onDemand` (added,
+//! removed or changed): it is no permission, but where and when the widget
+//! is drawn over the game.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -139,12 +141,15 @@ pub fn compare(previous: &Manifest, current: &Manifest) -> Comparison {
         .filter(|(key, details)| before.get(*key).is_some_and(|old| !details.is_subset(old)))
         .map(|(key, _)| key.clone())
         .collect();
-    let review =
-        if added.is_empty() && changed.is_empty() && !gains_events_or_local(previous, current) {
-            ReviewType::Quick
-        } else {
-            ReviewType::Full
-        };
+    let review = if added.is_empty()
+        && changed.is_empty()
+        && !gains_events_or_local(previous, current)
+        && previous.on_demand == current.on_demand
+    {
+        ReviewType::Quick
+    } else {
+        ReviewType::Full
+    };
     Comparison {
         added,
         removed,
@@ -389,6 +394,45 @@ mod tests {
             assert_eq!(comparison.changed, ["account:twitch"]);
             assert_eq!(comparison.review, ReviewType::Full);
         }
+    }
+
+    /// A band drawn above the relic reward screen's cards, or below them,
+    /// or an ordinary widget that follows the screen.
+    fn relic_band(frame: Option<Value>) -> Manifest {
+        let mut value = json!({
+            "schemaVersion": 1,
+            "apiVersion": 1,
+            "id": "nova.relic-prices",
+            "version": "1.0.0",
+            "name": {"en": "Relic prices", "fr": "Prix des reliques"},
+            "sizing": {
+                "fit": "none",
+                "preferred": {"width": 964, "height": 30},
+                "min": {"width": 160, "height": 24},
+                "max": {"width": 1376, "height": 40}
+            },
+            "permissions": {"gameEvents": ["warframe.relicRewards"]},
+        });
+        if let Some(frame) = frame {
+            value["onDemand"] = json!({"during": "warframe.relicRewards", "frame": frame});
+        }
+        validate_manifest(value.to_string().as_bytes()).expect("valid test manifest")
+    }
+
+    #[test]
+    fn a_change_of_on_demand_needs_a_full_review() {
+        let above = relic_band(Some(json!({"side": "above", "margin": 4, "height": 30})));
+        let below = relic_band(Some(json!({"side": "below", "margin": 4, "height": 30})));
+        let ordinary = relic_band(None);
+        for (before, after) in [(&ordinary, &above), (&above, &ordinary), (&above, &below)] {
+            let comparison = compare(before, after);
+            // Not a permission: no key changes.
+            assert!(comparison.added.is_empty() && comparison.removed.is_empty());
+            assert!(comparison.changed.is_empty());
+            assert_eq!(comparison.review, ReviewType::Full);
+        }
+        assert_eq!(compare(&above, &above).review, ReviewType::Quick);
+        assert!(!keys(&above).keys().any(|key| key.contains("onDemand")));
     }
 
     #[test]

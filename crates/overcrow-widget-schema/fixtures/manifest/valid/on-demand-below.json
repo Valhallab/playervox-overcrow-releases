@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "com.example.relic-pills",
+  "version": "1.0.0",
+  "name": {
+    "en": "Relic pills",
+    "fr": "Pastilles des reliques"
+  },
+  "sizing": {
+    "fit": "none",
+    "preferred": {
+      "width": 964,
+      "height": 28
+    },
+    "min": {
+      "width": 160,
+      "height": 24
+    },
+    "max": {
+      "width": 1376,
+      "height": 40
+    }
+  },
+  "permissions": {
+    "network": [
+      {
+        "origin": "https://api.example.com",
+        "method": "GET",
+        "path": "/v1/items/{item}/price",
+        "pathParams": {
+          "item": {
+            "type": "slug",
+            "maxLength": 128
+          }
+        }
+      }
+    ],
+    "storage": true,
+    "capabilities": [
+      "telemetry.read"
+    ],
+    "gameEvents": [
+      "warframe.mission",
+      "warframe.relicRewards"
+    ]
+  },
+  "onDemand": {
+    "during": "warframe.relicRewards",
+    "frame": {
+      "side": "below",
+      "margin": 8,
+      "height": 28
+    }
+  }
+}

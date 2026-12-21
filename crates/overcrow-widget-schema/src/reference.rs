@@ -32,6 +32,7 @@ use crate::manifest::{
     DIMENSION_FIELDS, MANIFEST_FIELDS, NAME_FIELDS, PERMISSION_FIELDS, SIZING_FIELDS, VM_FIELDS,
 };
 use crate::model::{Field, Limit, Status, Unit};
+use crate::on_demand::{FRAME_FIELDS, ON_DEMAND_FIELDS};
 use crate::package::FILE_CLASSES;
 use crate::permissions::{
     CAPABILITIES, NETWORK_RULE_FIELDS, PARAMETER_CONSTRAINTS, PERMISSIONS, SensitiveRule,
@@ -431,6 +432,20 @@ characters.\n\n",
 nothing else about the VM budgets can be changed by a manifest.\n\n",
     );
     fields_table(out, VM_FIELDS);
+    out.push_str(
+        "### `OnDemand`\n\nA widget drawn only during a moment of a game, in a frame PlayerVox \
+OverCrow places beside what the game shows, in both modes, without toolbar, wrapper frame or \
+input. Its unit is the game's interface unit: a pixel at 1080p with the interface at 100 %. The \
+frame is as wide as the row of cards, `n × cardWidth + (n − 1) × gap`, within `sizing.min.width` \
+and `sizing.max.width` and centred on the row; a frame that does not fit in the game's window on \
+its side is not drawn for that moment. The widget declares `sizing.fit: \"none\"` and no \
+`sizing.defaultMode`; `wrapper`, `permissions.links`, `permissions.clipboardWrite: true`, \
+`permissions.accounts` and the capabilities of no use without input reject it. Catalog v2 lists \
+the feature `on-demand` for it.\n\n",
+    );
+    fields_table(out, ON_DEMAND_FIELDS);
+    out.push_str("### `OnDemandFrame`\n\n");
+    fields_table(out, FRAME_FIELDS);
     out.push_str(
         "### `Permissions`\n\nKeys are the permissions of [Permissions](#permissions); a \
 sensitive capability rejects `network` rules, `links` rules and `clipboardWrite: true`.\n\n",

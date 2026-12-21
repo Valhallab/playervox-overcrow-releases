@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "com.example.relic-prices",
+  "version": "1.0.0",
+  "name": {
+    "en": "Relic prices",
+    "fr": "Prix des reliques"
+  },
+  "sizing": {
+    "fit": "none",
+    "preferred": {
+      "width": 964,
+      "height": 30
+    },
+    "min": {
+      "width": 160,
+      "height": 24
+    },
+    "max": {
+      "width": 1376,
+      "height": 40
+    }
+  },
+  "permissions": {
+    "storage": true,
+    "gameEvents": [
+      "warframe.relicRewards"
+    ],
+    "clipboardWrite": true
+  },
+  "onDemand": {
+    "during": "warframe.relicRewards",
+    "frame": {
+      "side": "above",
+      "margin": 4,
+      "height": 30
+    }
+  }
+}

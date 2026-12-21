@@ -822,6 +822,16 @@ fn review_against(manifest: &Manifest, previous: Option<&Manifest>) -> Vec<Value
     for event in &permissions.game_events {
         items.push(json!({"kind": "gameEvent", "name": event}));
     }
+    // Not a permission: where and when the widget is drawn over the game.
+    if let Some(on_demand) = &manifest.on_demand {
+        items.push(json!({
+            "kind": "onDemand",
+            "during": on_demand.during,
+            "side": on_demand.side.as_str(),
+            "margin": on_demand.margin,
+            "height": on_demand.height,
+        }));
+    }
     items
 }
 
@@ -1130,6 +1140,13 @@ pub fn render_human(report: &Value) -> String {
                 }
             }
             Some("gameEvent") => format!("gameEvent       {}", text(&item["name"])),
+            Some("onDemand") => format!(
+                "onDemand        drawn only during {}, {} the cards ({} from them, {} high)",
+                text(&item["during"]),
+                text(&item["side"]),
+                text(&item["margin"]),
+                text(&item["height"])
+            ),
             // A kind this CLI does not know stays visible.
             _ => format!("other           {}", text(&item["kind"])),
         };
@@ -1452,6 +1469,52 @@ mod tests {
                 "GET https://api.quests.example/v1/me/quests",
                 "POST https://api.quests.example/v1/me/track"
             ])
+        );
+    }
+
+    #[test]
+    fn the_review_shows_where_an_on_demand_widget_is_drawn() {
+        let value = json!({
+            "schemaVersion": 1,
+            "apiVersion": 1,
+            "id": "nova.relic-prices",
+            "version": "1.0.0",
+            "name": {"en": "Relic prices", "fr": "Prix des reliques"},
+            "sizing": {
+                "fit": "none",
+                "preferred": {"width": 964, "height": 28},
+                "min": {"width": 160, "height": 24},
+                "max": {"width": 1376, "height": 40}
+            },
+            "permissions": {"gameEvents": ["warframe.relicRewards"]},
+            "onDemand": {
+                "during": "warframe.relicRewards",
+                "frame": {"side": "below", "margin": 8, "height": 28}
+            }
+        });
+        let manifest = validate_manifest(value.to_string().as_bytes()).expect("valid");
+        let items = review(&manifest);
+        assert_eq!(
+            items,
+            [
+                json!({"kind": "gameEvent", "name": "warframe.relicRewards"}),
+                json!({"kind": "onDemand", "during": "warframe.relicRewards",
+                       "side": "below", "margin": 8, "height": 28})
+            ]
+        );
+        let report = json!({
+            "id": "nova.relic-prices",
+            "version": "1.0.0",
+            "publisher": "nova",
+            "package": {"bytes": 1, "sha256": "00"},
+            "reproducible": {"viewJson": true},
+            "review": items,
+            "permissions": {"previous": null},
+        });
+        let text = render_human(&report);
+        assert!(
+            text.contains("onDemand        drawn only during warframe.relicRewards, below the cards (8 from them, 28 high)"),
+            "{text}"
         );
     }
 

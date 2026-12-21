@@ -18,12 +18,17 @@ use crate::limits::{
     MAX_ACCOUNTS, MAX_DNS_LABEL_BYTES, MAX_DNS_NAME_BYTES, MAX_ENUM_VALUE_BYTES, MAX_ENUM_VALUES,
     MAX_FILE_EXTENSION_BYTES, MAX_FILE_EXTENSIONS, MAX_FILE_PARAMETER_BYTES, MAX_GAME_EVENTS,
     MAX_HTTP_DECLARED_RESPONSE_BYTES, MAX_LINK_RULES, MAX_MANIFEST_BYTES, MAX_NETWORK_PATH_BYTES,
-    MAX_NETWORK_RULES, MAX_PARAMETER_NAME_BYTES, MAX_PATH_PARAMS, MAX_QUERY_PARAMS,
-    MAX_SLUG_PARAMETER_BYTES, MAX_STRING_PARAMETER_BYTES, MAX_WIDGET_EDGE_PX, MAX_WIDGET_ID_BYTES,
-    MAX_WIDGET_NAME_CHARS, MIN_WIDGET_ID_BYTES, VM_HEAP_BYTES, VM_MAX_HEAP_BYTES,
+    MAX_NETWORK_RULES, MAX_ON_DEMAND_HEIGHT, MAX_ON_DEMAND_MARGIN, MAX_PARAMETER_NAME_BYTES,
+    MAX_PATH_PARAMS, MAX_QUERY_PARAMS, MAX_SLUG_PARAMETER_BYTES, MAX_STRING_PARAMETER_BYTES,
+    MAX_WIDGET_EDGE_PX, MAX_WIDGET_ID_BYTES, MAX_WIDGET_NAME_CHARS, MIN_WIDGET_ID_BYTES,
+    VM_HEAP_BYTES, VM_MAX_HEAP_BYTES,
 };
 use crate::links::{FEATURE_OPEN_LINKS, LinkRule, validate_links};
 use crate::model::{Field, ValueType, field, is_keyword};
+use crate::on_demand::{
+    FEATURE_ON_DEMAND, FRAME_FIELDS, ON_DEMAND_FEATURES, ON_DEMAND_FIELDS, OnDemand, Side,
+    input_fields,
+};
 use crate::permissions::{
     CAPABILITIES, NETWORK_RULE_FIELDS, PARAMETER_CONSTRAINTS, capability_named,
 };
@@ -97,6 +102,11 @@ pub const MANIFEST_FIELDS: &[Field] = &[
         "requires",
         ValueType::Record("host features"),
         "Distinct host data sources the widget cannot work without, as in a `wrapper.menu` row's `requires`. On a machine that lacks one, the host neither starts nor shows the widget and keeps its layout; the widget comes back when the source does.",
+    ),
+    Field::optional(
+        "onDemand",
+        ValueType::Record("OnDemand"),
+        "Draws the widget only during a moment of a game its `gameEvents` follow, in a frame beside what the game shows, in game interface units: while the relic reward screen is open, above or below its cards. No toolbar, options menu, input, fit or resize; `sizing.fit` is `none`. Needs the catalog feature `on-demand`.",
     ),
 ];
 
@@ -175,7 +185,7 @@ pub const PERMISSION_FIELDS: &[Field] = &[
     Field::optional(
         "gameEvents",
         ValueType::ListOf("game event", &MAX_GAME_EVENTS),
-        "Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `poe2.builds`, `poe2.passives`.",
+        "Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `warframe.relicRewards`, `poe2.builds`, `poe2.passives`.",
     ),
     Field::optional(
         "capabilities",
@@ -239,6 +249,18 @@ pub enum ManifestError {
     /// method other than the service's, or a path outside its allowed
     /// prefixes or that may reach a refused one.
     ServiceRoute,
+    /// `onDemand`: `during` is not a feature drawn on demand, or the
+    /// frame's side, margin or height is out of its words or bounds.
+    OnDemand,
+    /// `onDemand.during` names a feature `permissions.gameEvents` does not
+    /// list.
+    OnDemandEvent,
+    /// With `onDemand`, a `sizing` that fits or resizes the widget, or a
+    /// frame height outside `sizing.min.height..=max.height`.
+    OnDemandSizing,
+    /// With `onDemand`, something that needs the toolbar, a click or an
+    /// account panel (`on_demand::input_fields`).
+    OnDemandInput,
 }
 
 impl ManifestError {
@@ -270,6 +292,10 @@ impl ManifestError {
             Self::AccountScope => "account_scope",
             Self::AccountService => "account_service",
             Self::ServiceRoute => "service_route",
+            Self::OnDemand => "on_demand",
+            Self::OnDemandEvent => "on_demand_event",
+            Self::OnDemandSizing => "on_demand_sizing",
+            Self::OnDemandInput => "on_demand_input",
         }
     }
 }
@@ -290,6 +316,8 @@ pub struct Manifest {
     pub accent: AccentDeclaration,
     /// The declared third-party account, at most `MAX_ACCOUNTS`.
     pub accounts: Vec<Account>,
+    /// `onDemand`: the moment that draws the widget and its frame.
+    pub on_demand: Option<OnDemand>,
     pub value: Value,
 }
 
@@ -307,9 +335,10 @@ impl Manifest {
     /// for a Steam declaration that lists `local` `achievements`,
     /// `open-links` for `permissions.links`, `active-game` for
     /// `game.read` or the PlayerVox score beside a way out,
-    /// `game-events-warframe` for a `warframe.*` game event,
-    /// `game-events-poe2` for a `poe2.*` one, and
-    /// `user-accent` for `accent`, with `user-accent-roles` for
+    /// `game-events-warframe` for a `warframe.*` game event but
+    /// `game-events-warframe-relic-rewards` for `warframe.relicRewards`,
+    /// `game-events-poe2` for a `poe2.*` one, `on-demand` for `onDemand`,
+    /// and `user-accent` for `accent`, with `user-accent-roles` for
     /// `"accent": "user-roles"`); empty for a manifest without any.
     pub fn features(&self) -> BTreeSet<&'static str> {
         let mut features: BTreeSet<&'static str> = self
@@ -359,6 +388,9 @@ impl Manifest {
                 .map(|feature| feature.catalog_feature),
         );
         features.extend(self.accent.features());
+        if self.on_demand.is_some() {
+            features.insert(FEATURE_ON_DEMAND);
+        }
         features
     }
 
@@ -465,6 +497,10 @@ pub fn validate_manifest_value(value: Value) -> Result<Manifest, ManifestError> 
             .and_then(AccentDeclaration::from_manifest)
             .ok_or(ManifestError::Accent)?,
     };
+    let on_demand = match object.get("onDemand") {
+        Some(section) => Some(validate_on_demand(section, &value, &permissions)?),
+        None => None,
+    };
     Ok(Manifest {
         id: id.to_owned(),
         version,
@@ -473,7 +509,64 @@ pub fn validate_manifest_value(value: Value) -> Result<Manifest, ManifestError> 
         requires,
         accent,
         accounts,
+        on_demand,
         value,
+    })
+}
+
+/// `onDemand`: its section, the game event feature it needs, a size only
+/// its frame sets, and nothing that needs the toolbar or input.
+fn validate_on_demand(
+    section: &Value,
+    manifest: &Value,
+    permissions: &Permissions,
+) -> Result<OnDemand, ManifestError> {
+    let object = section.as_object().ok_or(ManifestError::Shape)?;
+    let frame = object
+        .get("frame")
+        .and_then(Value::as_object)
+        .ok_or(ManifestError::Shape)?;
+    if !has_exact_fields(object, &[ON_DEMAND_FIELDS]) || !has_exact_fields(frame, &[FRAME_FIELDS]) {
+        return Err(ManifestError::Shape);
+    }
+    fn text(value: &Value) -> Result<&str, ManifestError> {
+        value.as_str().ok_or(ManifestError::Shape)
+    }
+    let number = |value: &Value| value.as_i64().ok_or(ManifestError::Shape);
+    let (during, side) = (text(&object["during"])?, text(&frame["side"])?);
+    let (margin, height) = (number(&frame["margin"])?, number(&frame["height"])?);
+    let during = ON_DEMAND_FEATURES
+        .iter()
+        .find(|feature| **feature == during)
+        .ok_or(ManifestError::OnDemand)?;
+    let side = Side::named(side).ok_or(ManifestError::OnDemand)?;
+    if !(0..=MAX_ON_DEMAND_MARGIN.value as i64).contains(&margin)
+        || !(1..=MAX_ON_DEMAND_HEIGHT.value as i64).contains(&height)
+    {
+        return Err(ManifestError::OnDemand);
+    }
+    if !permissions.game_events.contains(*during) {
+        return Err(ManifestError::OnDemandEvent);
+    }
+    let sizing = &manifest["sizing"];
+    let (min, max) = (dimensions(&sizing["min"])?, dimensions(&sizing["max"])?);
+    if sizing["fit"] != "none"
+        || sizing.get("defaultMode").is_some()
+        || !(min.1..=max.1).contains(&height)
+    {
+        return Err(ManifestError::OnDemandSizing);
+    }
+    if !input_fields(manifest).is_empty() {
+        return Err(ManifestError::OnDemandInput);
+    }
+    // Within 1 to `MAX_WIDGET_EDGE_PX`, as `dimensions` checked.
+    Ok(OnDemand {
+        during,
+        side,
+        margin: margin as u32,
+        height: height as u32,
+        min_width: min.0 as u32,
+        max_width: max.0 as u32,
     })
 }
 

@@ -39,7 +39,7 @@ gameEvents.warframe.subscribe((update) => {
 
 | Jeu | Fonctionnalités |
 | --- | --- |
-| [Warframe](warframe.md) | `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards` |
+| [Warframe](warframe.md) | `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `warframe.relicRewards` |
 | [Path of Exile 2](path-of-exile-2.md) | `poe2.builds`, `poe2.passives` |
 
 ### Warframe
@@ -74,8 +74,10 @@ chacune `<game>.<feature>` :
 - Une version qui liste une fonctionnalité Warframe exige la fonctionnalité
   de catalogue `game-events-warframe` : le catalogue ne la propose qu’à un
   PlayerVox OverCrow qui a les événements de jeu Warframe, et une
-  application plus ancienne garde la version précédente. Une fonctionnalité
-  Path of Exile 2 exige de même `game-events-poe2`.
+  application plus ancienne garde la version précédente.
+  `warframe.relicRewards` exige à la place
+  `game-events-warframe-relic-rewards`, et une fonctionnalité Path of
+  Exile 2 `game-events-poe2`, de la même façon.
 - Les événements de jeu ne sont pas sensibles : un widget peut les suivre
   et utiliser aussi le réseau, des liens, le presse-papiers ou un compte.
   Voir [Confidentialité](#confidentialité).
@@ -131,7 +133,10 @@ confidentialité du widget dit ce qu’il envoie. Voir
 
 Ce que PlayerVox OverCrow lit sur le PC du joueur et ce qu’il télécharge
 dépend du jeu : voir [Warframe](warframe.md#confidentialité) et
-[Path of Exile 2](path-of-exile-2.md#confidentialité).
+[Path of Exile 2](path-of-exile-2.md#confidentialité). Quand il lit la
+fenêtre du jeu, comme pour l’écran des récompenses de reliques de Warframe,
+le widget ne reçoit que des données typées : jamais une image ni le texte
+lu.
 
 ## Tests
 
@@ -160,6 +165,9 @@ jeu lui-même. La page de chaque jeu montre le scénario de son exemple :
   la forme du service est une erreur avec le chemin du premier membre
   fautif, et une étape ne peut toucher que les fonctionnalités que liste le
   manifeste.
+- Un widget dessiné [à la demande](manifest.md#à-la-demande) ne l’est que
+  pendant son moment : voir
+  [les widgets à la demande](testing.md#widgets-à-la-demande).
 
 Dans un test unitaire, `push("gameEvents.warframe.subscribe", value)` ou
 `push("gameEvents.poe2.subscribe", value)` envoie une valeur complète à la

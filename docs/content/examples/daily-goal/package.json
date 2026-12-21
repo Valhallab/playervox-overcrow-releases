@@ -9,7 +9,7 @@
     "package": "overcrow-widget package"
   },
   "devDependencies": {
-    "@overcrow/sdk": "1.7.0",
+    "@overcrow/sdk": "1.8.0",
     "typescript": "6.0.3"
   }
 }

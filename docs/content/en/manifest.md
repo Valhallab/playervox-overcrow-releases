@@ -88,6 +88,7 @@ values it fills in. A manifest with permissions and a menu:
 | `wrapper` | `wrapper` | no | Widget rows of the host options menu. |
 | `accent` | `user-roles` \| `user` | no | `user-roles`: the widget follows the user's accent colour, with the `--color-user-accent…` tokens of every role, the host value `userAccent`, and the controls PlayerVox OverCrow draws in that colour. `user`, the reduced form: only the `--color-user-accent` and `--color-on-user-accent` tokens and `userAccent`. Absent, it gets none of them. No permission: any widget may declare it. Needs the catalog feature `user-accent`, and `user-accent-roles` for `user-roles`. |
 | `requires` | `host features` | no | Distinct host data sources the widget cannot work without, as in a `wrapper.menu` row's `requires`. On a machine that lacks one, the host neither starts nor shows the widget and keeps its layout; the widget comes back when the source does. |
+| `onDemand` | `OnDemand` | no | Draws the widget only during a moment of a game its `gameEvents` follow, in a frame beside what the game shows, in game interface units: while the relic reward screen is open, above or below its cards. No toolbar, options menu, input, fit or resize; `sizing.fit` is `none`. Needs the catalog feature `on-demand`. |
 <!-- /generated:manifest-fields -->
 
 ### Identity and version
@@ -178,7 +179,7 @@ it allows.
 | `links` | list of `LinkRule` ≤ 8 | no | Web pages the widget may open in the user's browser with `links.open`, after a click: distinct rules, none covering another of its origin. Not with a sensitive capability; with an account, only on the account's service. Needs the catalog feature `open-links`. |
 | `storage` | boolean | no | Host key-value storage; default `false`. |
 | `clipboardWrite` | boolean | no | Clipboard text writes; default `false`. |
-| `gameEvents` | list of `game event` ≤ 32 | no | Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `poe2.builds`, `poe2.passives`. |
+| `gameEvents` | list of `game event` ≤ 32 | no | Distinct game event features, each `<game>.<feature>`: `warframe.location`, `warframe.mission`, `warframe.progress`, `warframe.squad`, `warframe.eidolons`, `warframe.world`, `warframe.rewards`, `warframe.relicRewards`, `poe2.builds`, `poe2.passives`. |
 | `capabilities` | `capability names` | no | Distinct capabilities of the schema. |
 <!-- /generated:manifest-permissions -->
 
@@ -372,6 +373,61 @@ place in the layout; the widget comes back when the source does. Use it for
 a widget that has nothing to show otherwise, such as a frame-rate counter
 without a frame-rate source. For a single optional value, prefer a row's
 `requires`.
+
+## On demand
+
+A widget may be drawn only during a moment of a game, beside what the game
+shows, instead of where the user places it. One moment today: Warframe's
+[relic reward screen](warframe.md#relic-reward-screen-warframerelicrewards).
+`onDemand` names the moment and the frame:
+
+<!-- source: docs/content/examples/relic-rewards/manifest.json -->
+```json
+  "onDemand": {
+    "during": "warframe.relicRewards",
+    "frame": { "side": "above", "margin": 4, "height": 30 }
+  }
+```
+
+<!-- generated:manifest-on-demand -->
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `during` | `warframe.relicRewards` | yes | The game event feature whose moment draws the widget, listed in `permissions.gameEvents`. `warframe.relicRewards`: while the relic reward screen is open. |
+| `frame` | `OnDemandFrame` | yes | Where the widget is drawn: beside the row of cards, as wide as it. |
+<!-- /generated:manifest-on-demand -->
+
+<!-- generated:manifest-on-demand-frame -->
+| Field | Type | Required | Meaning |
+| --- | --- | --- | --- |
+| `side` | `above` \| `below` | yes | `above` the cards' top edge or `below` their bottom edge: the frame never covers them. |
+| `margin` | integer 0 to 120 | yes | Space between the frame and the cards, in game interface units. |
+| `height` | integer 1 to 120 | yes | Height of the frame, in game interface units; within `sizing.min.height` and `sizing.max.height`. |
+<!-- /generated:manifest-on-demand-frame -->
+
+- PlayerVox OverCrow draws the widget only while the relic reward screen is
+  open, in both modes, above or below the row of cards, never over them.
+  The rest of the time, the widget is hidden and its logic keeps running.
+- Its unit is the game's interface unit: a pixel at 1080p with the
+  interface at 100 %. One logical pixel of the widget is one unit;
+  PlayerVox OverCrow scales it with the game. The widget never learns its
+  place on the screen nor the screen's size.
+- The frame is as wide as the row of cards,
+  `n × cardWidth + (n − 1) × gap` with the `row` of
+  [`info.relicRewards`](warframe.md#relic-reward-screen-warframerelicrewards),
+  within `sizing.min.width` and `sizing.max.width`, and centred on the
+  row. Its height is `frame.height`. A frame that does not fit in the
+  game's window on its side of the cards is not drawn for that screen.
+- The widget has no toolbar, no options menu and takes no input. Its
+  manifest declares `sizing.fit` `"none"`, no `sizing.defaultMode`, a
+  `frame.height` within `sizing.min.height` and `sizing.max.height`, and
+  none of `wrapper`, `permissions.links`, `permissions.clipboardWrite`,
+  `permissions.accounts`, nor a capability of no use without a click or
+  an account.
+- `gameEvents` lists the moment's feature, `warframe.relicRewards`: the
+  widget learns the cards from it.
+- A version that declares `onDemand` needs the catalog feature
+  `on-demand`. `onDemand` is no permission, yet adding, removing or
+  changing it calls for a full review.
 
 ## A larger memory budget
 

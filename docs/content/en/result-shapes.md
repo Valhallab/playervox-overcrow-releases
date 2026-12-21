@@ -588,7 +588,7 @@ The rotations a mission earned. `{ rotations, totals }`
 
 ### `WarframeFeatures`
 
-The status of each Warframe feature. `{ location, mission, progress, squad, eidolons, world, rewards }`
+The status of each Warframe feature. `{ location, mission, progress, squad, eidolons, world, rewards, relicRewards }`
 
 | Member | Shape | Meaning |
 | --- | --- | --- |
@@ -599,10 +599,11 @@ The status of each Warframe feature. `{ location, mission, progress, squad, eido
 | `eidolons` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` or `undeclared`. |
 | `world` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` or `undeclared`. |
 | `rewards` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` or `undeclared`. |
+| `relicRewards` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` or `undeclared`. `unavailable`: the capture is impossible on this system. |
 
 ### `WarframeInfo`
 
-The state of each Warframe feature; `null` for a feature the widget does not follow. `{ location, mission, progress, squad, eidolons, world }`
+The state of each Warframe feature; `null` for a feature the widget does not follow. `{ location, mission, progress, squad, eidolons, world, relicRewards }`
 
 | Member | Shape | Meaning |
 | --- | --- | --- |
@@ -612,6 +613,7 @@ The state of each Warframe feature; `null` for a feature the widget does not fol
 | `squad` | [`WarframeSquad`](#warframesquad) or `null` | The squad. |
 | `eidolons` | [`WarframeEidolons`](#warframeeidolons) or `null` | The night on the Plains of Eidolon. |
 | `world` | [`WarframeWorld`](#warframeworld) or `null` | The world of the day and the week, whether Warframe is played or not. |
+| `relicRewards` | [`WarframeRelicRewards`](#warframerelicrewards) or `null` | The latest relic reward screen of the session, open or closed; `null` before the first. |
 
 ### `WarframeLocation`
 
@@ -681,6 +683,48 @@ An item of a relic. `{ id, name, quantity, rarity, chance, icon, iconPending, ca
 | `icon` | `asset:` handle or `null` | As `WarframeReward.icon`. |
 | `iconPending` | boolean | As `WarframeReward.iconPending`. |
 | `category` | `relic` \| `mod` \| `resource` \| `blueprint` \| `warframe_part` \| `weapon_part` \| `arcane` \| `currency` \| `other` | As `WarframeReward.category`. |
+
+### `WarframeRelicRewards`
+
+The screen where the player chooses a relic's reward. PlayerVox OverCrow gives it once it found the row of cards in the game's window, then updates the same screen as it reads them. `{ state, openedAt, endsAt, closedAt, cards, row }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `state` | `open` \| `closed` | `open` while the screen shows, then `closed`: when the game says so, or at the latest 3000 ms after `endsAt` (30000 ms after `openedAt` without it). A closed screen stays until the next one. |
+| `openedAt` | integer | When the game opened the screen, in Unix milliseconds; a new screen has a new one, an update of the same screen keeps it. |
+| `endsAt` | integer or `null` | When its countdown ends, as the game announced it, in Unix milliseconds; `null` until the game says it. |
+| `closedAt` | integer or `null` | When it closed, in Unix milliseconds; `null` while it is open. |
+| `cards` | list of [`WarframeRelicCard`](#warframereliccard) | Its cards, left to right as the screen shows them: 1 to 4. |
+| `row` | [`WarframeRelicRow`](#warframerelicrow) | The cards' width and the space between them. |
+
+### `WarframeRelicCard`
+
+A card of the relic reward screen. `{ status, item, mine }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `status` | `read` \| `reading` \| `unreadable` | `read`: its item is known. `reading`: not yet, PlayerVox OverCrow reads it again. `unreadable`: not for this screen; show it as such. |
+| `item` | [`WarframeRelicCardItem`](#warframereliccarditem) or `null` | The item it shows, exactly when `status` is `read`; `null` otherwise. A read card keeps its item. |
+| `mine` | boolean | `true` for the card of the player's own relic: the game's log names its item and one read card shows it. At most one card. |
+
+### `WarframeRelicCardItem`
+
+The item a card shows, among the rewards of the game's relics. `{ id, uniqueName, name }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `id` | text | Our ID: the item's English name in `snake_case`, as `WarframeRelicItem.id`. |
+| `uniqueName` | text | The game's key of the item, as its log and public export write it (`/Lotus/StoreItems/…`), at most 256 bytes. |
+| `name` | text | Its name in the game's language, from the game's data, never the text read on the screen; one line of at most 128 bytes. |
+
+### `WarframeRelicRow`
+
+The row of cards as measured on the screen, in game interface units: a pixel at 1080p with the interface at 100 %, the reference. An on-demand widget's logical pixel is that unit. `{ cardWidth, gap }`
+
+| Member | Shape | Meaning |
+| --- | --- | --- |
+| `cardWidth` | integer | The width of a card, from 160 px to 320 px (238 at the reference). |
+| `gap` | integer | The space between two cards, at most 32 px (4 at the reference). |
 
 ### `WarframeModifier`
 

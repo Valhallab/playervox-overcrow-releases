@@ -23,6 +23,7 @@ pub mod limits;
 pub mod links;
 pub mod manifest;
 pub mod model;
+pub mod on_demand;
 pub mod package;
 pub mod permissions;
 pub mod reference;

@@ -590,7 +590,7 @@ Les rotations obtenues par une mission. `{ rotations, totals }`
 
 ### `WarframeFeatures`
 
-Le statut de chaque fonctionnalité Warframe. `{ location, mission, progress, squad, eidolons, world, rewards }`
+Le statut de chaque fonctionnalité Warframe. `{ location, mission, progress, squad, eidolons, world, rewards, relicRewards }`
 
 | Membre | Forme | Signification |
 | --- | --- | --- |
@@ -601,10 +601,11 @@ Le statut de chaque fonctionnalité Warframe. `{ location, mission, progress, sq
 | `eidolons` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` ou `undeclared`. |
 | `world` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` ou `undeclared`. |
 | `rewards` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` ou `undeclared`. |
+| `relicRewards` | `available` \| `unavailable` \| `undeclared` | `available`, `unavailable` ou `undeclared`. `unavailable` : la capture est impossible sur ce système. |
 
 ### `WarframeInfo`
 
-L’état de chaque fonctionnalité Warframe ; `null` pour une fonctionnalité que le widget ne suit pas. `{ location, mission, progress, squad, eidolons, world }`
+L’état de chaque fonctionnalité Warframe ; `null` pour une fonctionnalité que le widget ne suit pas. `{ location, mission, progress, squad, eidolons, world, relicRewards }`
 
 | Membre | Forme | Signification |
 | --- | --- | --- |
@@ -614,6 +615,7 @@ L’état de chaque fonctionnalité Warframe ; `null` pour une fonctionnalité q
 | `squad` | [`WarframeSquad`](#warframesquad) ou `null` | L’escouade. |
 | `eidolons` | [`WarframeEidolons`](#warframeeidolons) ou `null` | La nuit sur les Plaines d’Eidolon. |
 | `world` | [`WarframeWorld`](#warframeworld) ou `null` | Le monde du jour et de la semaine, que Warframe soit joué ou non. |
+| `relicRewards` | [`WarframeRelicRewards`](#warframerelicrewards) ou `null` | Le dernier écran des récompenses de reliques de la session, ouvert ou fermé ; `null` avant le premier. |
 
 ### `WarframeLocation`
 
@@ -683,6 +685,48 @@ Un objet d’une relique. `{ id, name, quantity, rarity, chance, icon, iconPendi
 | `icon` | identifiant `asset:` ou `null` | Comme `WarframeReward.icon`. |
 | `iconPending` | booléen | Comme `WarframeReward.iconPending`. |
 | `category` | `relic` \| `mod` \| `resource` \| `blueprint` \| `warframe_part` \| `weapon_part` \| `arcane` \| `currency` \| `other` | Comme `WarframeReward.category`. |
+
+### `WarframeRelicRewards`
+
+L’écran où le joueur choisit la récompense d’une relique. PlayerVox OverCrow le donne dès qu’il a trouvé la rangée de cartes dans la fenêtre du jeu, puis met à jour le même écran à mesure qu’il les lit. `{ state, openedAt, endsAt, closedAt, cards, row }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `state` | `open` \| `closed` | `open` tant que l’écran s’affiche, puis `closed` : quand le jeu le dit, ou au plus tard 3000 ms après `endsAt` (30000 ms après `openedAt` sans lui). Un écran fermé reste jusqu’au suivant. |
+| `openedAt` | entier | Quand le jeu a ouvert l’écran, en millisecondes Unix ; un nouvel écran en a un nouveau, une mise à jour du même écran le garde. |
+| `endsAt` | entier ou `null` | Quand finit son compte à rebours, tel que le jeu l’a annoncé, en millisecondes Unix ; `null` tant que le jeu ne l’a pas dit. |
+| `closedAt` | entier ou `null` | Quand il s’est fermé, en millisecondes Unix ; `null` tant qu’il est ouvert. |
+| `cards` | liste de [`WarframeRelicCard`](#warframereliccard) | Ses cartes, de gauche à droite comme l’écran les montre : de 1 à 4. |
+| `row` | [`WarframeRelicRow`](#warframerelicrow) | La largeur des cartes et l’espace entre elles. |
+
+### `WarframeRelicCard`
+
+Une carte de l’écran des récompenses de reliques. `{ status, item, mine }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `status` | `read` \| `reading` \| `unreadable` | `read` : son objet est connu. `reading` : pas encore, PlayerVox OverCrow la relit. `unreadable` : pas pour cet écran ; affichez-la comme telle. |
+| `item` | [`WarframeRelicCardItem`](#warframereliccarditem) ou `null` | L’objet qu’elle montre, exactement quand `status` vaut `read` ; `null` sinon. Une carte lue garde son objet. |
+| `mine` | booléen | `true` pour la carte de la relique du joueur : le journal du jeu nomme son objet et une carte lue le montre. Une carte au plus. |
+
+### `WarframeRelicCardItem`
+
+L’objet que montre une carte, parmi les récompenses des reliques du jeu. `{ id, uniqueName, name }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `id` | texte | Notre ID : le nom anglais de l’objet en `snake_case`, comme `WarframeRelicItem.id`. |
+| `uniqueName` | texte | La clé de l’objet dans le jeu, telle que l’écrivent son journal et son export public (`/Lotus/StoreItems/…`), d’au plus 256 octets. |
+| `name` | texte | Son nom dans la langue du jeu, tiré des données du jeu, jamais le texte lu à l’écran ; une ligne d’au plus 128 octets. |
+
+### `WarframeRelicRow`
+
+La rangée de cartes telle que mesurée à l’écran, en unités de l’interface du jeu : un pixel en 1080p avec l’interface à 100 %, la référence. Le pixel logique d’un widget à la demande est cette unité. `{ cardWidth, gap }`
+
+| Membre | Forme | Signification |
+| --- | --- | --- |
+| `cardWidth` | entier | La largeur d’une carte, de 160 px à 320 px (238 à la référence). |
+| `gap` | entier | L’espace entre deux cartes, d’au plus 32 px (4 à la référence). |
 
 ### `WarframeModifier`
 
