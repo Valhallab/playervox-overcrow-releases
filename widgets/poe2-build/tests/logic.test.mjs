@@ -29,7 +29,7 @@ const inputs = (over = {}) => ({
   tracking: "available",
   log: log(),
   logMore: 0,
-  kept: { fixes: {}, gems: [] },
+  kept: { fixes: {}, gems: [], pins: [] },
   undone: 0,
   ui: logic.freshUi(),
   interactive: true,
@@ -233,7 +233,7 @@ test("the player's click: a step of \"Next\" ticked out of order joins the steps
     steps: [step("Ash Vale", ["t1"]), step("Brine Loft", ["t2", "t3"]), step("Cinder Wake", []), step("Dune Harp", ["t4", "t5"]), step("Elm Gate", ["t6"]), step("Fen Crown", [])],
   });
   const seen = log("t1", "Ash Vale", "t2");
-  const kept = { fixes: {}, gems: [] };
+  const kept = { fixes: {}, gems: [], pins: [] };
   const ui = { ...logic.freshUi(), doneOpen: true };
   const shown = () => {
     const now = model({ build: trail, builds: events(trail).info.builds, log: seen, kept, ui });
@@ -333,12 +333,19 @@ test("a step corrected counts once, one passive being enough; a correction the l
 });
 
 test("what is kept is read back whatever its state", () => {
-  assert.deepEqual(logic.parseKept(null), { fixes: {}, gems: [] });
-  assert.deepEqual(logic.parseKept("x"), { fixes: {}, gems: [] });
+  assert.deepEqual(logic.parseKept(null), { fixes: {}, gems: [], pins: [] });
+  assert.deepEqual(logic.parseKept("x"), { fixes: {}, gems: [], pins: [] });
   assert.deepEqual(logic.parseKept({ fixes: { a: [1, 2.9], b: [2, 1], c: "x", d: [0, -3], e: [0] }, gems: ["k", 3, null] }), {
     fixes: { a: [1, 2], d: [0, 0], e: [0, 0] },
     gems: ["k"],
+    pins: [],
   });
+  // Pins: strings, each once, in their order, within their bound. A build
+  // kept before pins existed reads with none.
+  assert.deepEqual(logic.parseKept({ pins: ["gear:ring.2", 4, "gem:ward", "", "gear:ring.2", null] }).pins, ["gear:ring.2", "gem:ward"]);
+  const lots = Array.from({ length: 400 }, (_, index) => `step:n${index}`);
+  assert.deepEqual(logic.parseKept({ pins: lots }).pins, lots.slice(0, logic.MAX_PINS));
+  assert.deepEqual(logic.parseKept({ fixes: {}, gems: [] }).pins, []);
   assert.deepEqual(logic.parseIndex(undefined), { chosen: "", builds: [] });
   assert.deepEqual(logic.parseIndex({ chosen: 3, builds: ["a", 1, "b"] }), { chosen: "", builds: ["a", "b"] });
   assert.equal(logic.parseIndex({ builds: Array.from({ length: 80 }, (_, index) => `b${index}`) }).builds.length, logic.MAX_KEPT_BUILDS);
@@ -531,9 +538,9 @@ test("the footer says how the passives are tracked", () => {
 
 test("the footer counts the steps corrected by hand, overlay open and log read", () => {
   const seen = log("a1", "a2", "Sable Spark", "Glint Mire");
-  const one = { fixes: { "Glint Mire": [0, 1] }, gems: [] };
-  const two = { fixes: { a1: [0, 1], a2: [0, 1], "Sable Spark": [0, 1], "Glint Mire": [0, 1] }, gems: [] };
-  const ticked = { fixes: { b1: [1, 0], "Hollow Tide": [1, 0] }, gems: [] };
+  const one = { fixes: { "Glint Mire": [0, 1] }, gems: [], pins: [] };
+  const two = { fixes: { a1: [0, 1], a2: [0, 1], "Sable Spark": [0, 1], "Glint Mire": [0, 1] }, gems: [], pins: [] };
+  const ticked = { fixes: { b1: [1, 0], "Hollow Tide": [1, 0] }, gems: [], pins: [] };
   assert.equal(model({ log: seen }).byHand, "");
   assert.equal(model({ log: seen, kept: one }).byHand, "1 step corrected by hand");
   assert.equal(model({ log: seen, kept: two }).byHand, "2 steps corrected by hand");
@@ -588,7 +595,7 @@ test("each gem and support has its own tick, numbered when listed twice", () => 
 
 test("the gems come by level, the complete skills fold, an owned gem is ticked", () => {
   const ui = { ...logic.freshUi(), tab: "gems" };
-  const shown = model({ ui, kept: { fixes: {}, gems: ["haze", "bloom/rift~1"] } });
+  const shown = model({ ui, kept: { fixes: {}, gems: ["haze", "bloom/rift~1"], pins: [] } });
   assert.deepEqual([shown.tab, shown.tabs[1].count, shown.gemsLabel], ["gems", "1/3", "1 done"]);
   // Level 1 first (Bloom Edge), then level 10 (Ward Tide); the complete one (haze) is folded.
   assert.deepEqual(
@@ -607,7 +614,7 @@ test("the gems come by level, the complete skills fold, an owned gem is ticked",
   );
   assert.equal(shown.gemsDone.length, 0);
   assert.equal(shown.hint, "Gem names and images: RePoE, from the game's files");
-  const open = model({ ui: { ...ui, gemsOpen: true }, kept: { fixes: {}, gems: ["haze"] } });
+  const open = model({ ui: { ...ui, gemsOpen: true }, kept: { fixes: {}, gems: ["haze"], pins: [] } });
   assert.deepEqual(
     open.gemsDone.map((row) => [row.name, row.cls, row.tip, row.icon, row.checked]),
     [["hint haze", "gem-hd top has unknown", "Name not available", "", true]],
@@ -644,8 +651,8 @@ test("many gems show a page, and more on demand", () => {
   assert.equal(all.gemsMore, "");
 });
 
-test("in the game, the gems to find take three lines at most", () => {
-  const few = model({ interactive: false, kept: { fixes: {}, gems: ["haze", "bloom", "bloom/rift", "ward"] } });
+test("in the game, every gem to find shows, in order, and nothing counts the rest", () => {
+  const few = model({ interactive: false, kept: { fixes: {}, gems: ["haze", "bloom", "bloom/rift", "ward"], pins: [] } });
   assert.deepEqual(
     few.finds.map((row) => [row.name, row.context]),
     [
@@ -653,43 +660,42 @@ test("in the game, the gems to find take three lines at most", () => {
       ["Rift Gale", "for Ward Tide"],
     ],
   );
-  assert.equal(few.findsMore, "");
   const many = model({ interactive: false });
+  // By the level they come at: the gem, then its supports still missing.
   assert.deepEqual(
     many.finds.map((row) => [row.name, row.context, row.cls]),
     [
       ["Bloom Edge", "", "find-nm"],
       ["Rift Gale", "for Bloom Edge", "find-nm"],
-    ],
-  );
-  assert.equal(many.findsMore, "+ 4 gems");
-  const late = model({ interactive: false, kept: { fixes: {}, gems: ["bloom", "bloom/rift", "bloom/rift~1", "ward/rift"] } }).finds;
-  // A gem the game data does not name shows the words read from its ID, set apart.
-  assert.deepEqual(
-    late.map((row) => [row.name, row.context, row.cls]),
-    [
+      ["Rift Gale", "for Bloom Edge", "find-nm"],
       ["hint haze", "", "find-nm unknown"],
       ["Ward Tide", "level 10", "find-nm"],
+      ["Rift Gale", "for Ward Tide", "find-nm"],
     ],
   );
-  // A frame too short for three lines keeps whole ones: one gem, and the count of the rest.
-  const above = 30 + many.cur[0].height + 8;
-  const fit = (height, over = {}) => {
-    const short = model({ interactive: false, height, ...over });
-    return [short.finds.length, short.findsMore];
-  };
-  assert.deepEqual(fit(above + 99), [2, "+ 4 gems"]);
-  assert.deepEqual(fit(above + 98), [1, "+ 5 gems"]);
-  assert.deepEqual(fit(above), [1, "+ 5 gems"]);
-  const three = { kept: { fixes: {}, gems: ["haze", "bloom", "bloom/rift"] } };
-  assert.deepEqual(fit(above + 105, three), [3, ""]);
-  assert.deepEqual(fit(above + 104, three), [2, "+ 1 gem"]);
-  // Without a step to take, the line said in its place counts: 24.
-  const lost = { build: { ...PLUME, tree: "unavailable" } };
-  assert.deepEqual(fit(30 + 24 + 8 + 99, lost), [2, "+ 4 gems"]);
-  assert.deepEqual(fit(30 + 24 + 8 + 98, lost), [1, "+ 5 gems"]);
-  // Nothing of the overlay's: no tab, no list of builds, no footer.
-  assert.deepEqual([many.tabs.length, many.builds.length, many.hint, doneOf(many).length], [0, 0, "", 0]);
+  assert.equal("findsMore" in many, false);
+  // The frame cuts what it cannot show: the lines beyond it are not even given, never fewer than it shows.
+  // Under the step: the build's line and its gap (30), a gap (8), the title (19), then 26 a gem.
+  const under = (room) => model({ interactive: false, height: 30 + many.cur[0].height + 8 + room });
+  // One gem more than the room holds: the frame stays filled to its edge.
+  assert.equal(under(19 + 60).finds.length, 4);
+  // A title never shows without its first gem: a small frame keeps the step alone.
+  assert.deepEqual([under(19 + 26).finds.length, under(19 + 25).finds.length], [2, 0]);
+  // The hint comes after every gem, and whole: under the six gems, their end (8), then its 16.
+  assert.deepEqual([under(19 + 6 * 26 + 8 + 16).pinHint, under(19 + 6 * 26 + 8 + 15).pinHint], [many.pinHint, ""]);
+  assert.equal(under(19 + 60).pinHint, "");
+  // With no gem to find, the hint alone under the step.
+  const found = { fixes: {}, gems: [...logic.gemKeys(PLUME.gems).flatMap((each) => [each.gem, ...each.supports])], pins: [] };
+  const bare = (room) => model({ interactive: false, kept: found, height: 30 + many.cur[0].height + 8 + room });
+  assert.deepEqual([bare(16).finds.length, bare(16).pinHint, bare(15).pinHint], [0, many.pinHint, ""]);
+  const small = model({ interactive: false, height: 96 });
+  assert.deepEqual([small.finds.length, small.pinHint], [0, ""]);
+  // Without a step to take, the line said in its place.
+  const lost = model({ interactive: false, build: { ...PLUME, tree: "unavailable" } });
+  assert.equal(lost.finds.length, 6);
+  // No pin yet: where they come from, under the gems. Nothing of the overlay's: no tab, no list of builds, no footer, nothing to come.
+  assert.equal(many.pinHint, "Pin items in the overlay to show them here.");
+  assert.deepEqual([many.tabs.length, many.builds.length, many.hint, doneOf(many).length, many.next.length, many.pins.length], [0, 0, "", 0, 0, 0]);
 });
 
 // The gear.
@@ -751,8 +757,8 @@ test("in the game, a small frame keeps the step's name and path: the effects go 
   assert.deepEqual(shape(at(27 + 95 + 21 + 19)), [0, true, "cur-note one"]);
   assert.deepEqual(shape(at(27 + 95 + 19)), [0, false, ""]);
   assert.deepEqual(shape(at(96)), [0, false, ""]);
-  // Only the rows that can show are given.
-  assert.equal(model({ build: noted, interactive: false, height: 500 }).next.length, 1);
+  // Nothing comes next in the game: what matters now is the step and the pins.
+  assert.equal(model({ build: noted, interactive: false, height: 500 }).next.length, 0);
 });
 
 test("the path's height follows its wrapping", () => {
@@ -876,6 +882,163 @@ test("the list of builds fits a frame smaller than it: its width, and its height
   for (const [rule, side, size, property, px] of rules) assert.deepEqual([property, px], [side === "w" ? "width" : "max-height", size], rule);
 });
 
+// The pins.
+
+/** What is kept, with these pins. */
+const pinned = (...pins) => ({ fixes: {}, gems: [], pins });
+
+test("a pin is added last, taken out again, and never past its bound", () => {
+  assert.deepEqual(logic.setPin([], "gem:ward", true), ["gem:ward"]);
+  assert.deepEqual(logic.setPin(["gem:ward"], "gear:ring.2", true), ["gem:ward", "gear:ring.2"]);
+  // Pinned again: once, in its place among the last.
+  assert.deepEqual(logic.setPin(["gem:ward", "gear:ring.2"], "gem:ward", true), ["gear:ring.2", "gem:ward"]);
+  assert.deepEqual(logic.setPin(["gem:ward", "gear:ring.2"], "gem:ward", false), ["gear:ring.2"]);
+  const full = Array.from({ length: logic.MAX_PINS }, (_, index) => `step:n${index}`);
+  assert.equal(logic.setPin(full, "gem:ward", true).length, logic.MAX_PINS);
+  assert.deepEqual(logic.pinKey("gear", "ring.2"), "gear:ring.2");
+});
+
+test("the pins of what the build no longer has go; a step's stays while the tree is not known", () => {
+  const pins = ["step:Sable Spark", "step:gone", "gem:ward", "gem:bloom", "gem:rift", "gem:haze", "gear:weapon.0", "gear:belt.6", "gear:belt.7", "odd"];
+  assert.deepEqual(logic.livePins(PLUME, pins), ["step:Sable Spark", "gem:ward", "gem:bloom", "gem:haze", "gear:weapon.0", "gear:belt.6"]);
+  const pending = { ...PLUME, tree: "pending", steps: [] };
+  assert.deepEqual(logic.livePins(pending, pins), ["step:Sable Spark", "step:gone", "gem:ward", "gem:bloom", "gem:haze", "gear:weapon.0", "gear:belt.6"]);
+});
+
+test("in the overlay, a pin on each step, skill and slot; the small passives left and the supports have none", () => {
+  const kept = pinned("step:Hollow Tide", "gem:ward", "gear:ring.2");
+  const steps = model({ kept });
+  assert.deepEqual(
+    steps.next.map((row) => [row.name, row.pin.key, row.pin.cls, row.pin.label, row.pin.tip]),
+    [
+      ["Hollow Tide", "step:Hollow Tide", "pin on", "Unpin Hollow Tide", "Unpin"],
+      ["Glint Mire", "step:Glint Mire", "pin", "Pin Glint Mire", "Pin to show in game"],
+      ["Remaining small passives", "", "", "", ""],
+    ],
+  );
+  // A step done keeps its pin: the overlay is where it is unpinned.
+  const done = model({ kept, log: log("b1", "Hollow Tide"), ui: { ...logic.freshUi(), doneOpen: true } });
+  assert.deepEqual(doneOf(done).map((row) => [row.name, row.pin.cls]), [["Hollow Tide", "pin on"]]);
+  const gems = model({ kept, ui: { ...logic.freshUi(), tab: "gems" } }).gemRows;
+  assert.deepEqual(
+    gems.filter((row) => row.kind !== "note").map((row) => [row.name, row.kind, row.pin.key, row.pin.cls]),
+    [
+      ["Bloom Edge", "gem", "gem:bloom", "pin"],
+      ["Rift Gale", "support", "", ""],
+      ["Rift Gale", "support", "", ""],
+      ["hint haze", "gem", "gem:haze", "pin"],
+      ["Ward Tide", "gem", "gem:ward", "pin on"],
+      ["Rift Gale", "support", "", ""],
+    ],
+  );
+  // A gem without a name is pinned by the words read from its ID.
+  assert.equal(gems[3].pin.label, "Pin hint haze");
+  const slots = model({ kept, ui: { ...logic.freshUi(), tab: "gear" } }).slots;
+  assert.deepEqual(
+    slots.map((row) => [row.label, row.pin.key, row.pin.cls]),
+    [
+      ["Weapon", "gear:weapon.0", "pin"],
+      ["Weapon 2", "gear:weapon.1", "pin"],
+      ["Ring 1", "gear:ring.2", "pin on"],
+      ["Ring 2", "gear:ring.3", "pin"],
+      ["Flask 1", "gear:flask.4", "pin"],
+      ["Flask 2", "gear:flask.5", "pin"],
+      ["Belt", "gear:belt.6", "pin"],
+    ],
+  );
+  // A slot is pinned by its place: two slots of one item stay apart.
+  assert.deepEqual([slots[2].pin.label, slots[3].pin.label], ["Unpin Ring 1", "Pin Ring 2"]);
+});
+
+test("under 300 pixels the tabs leave out their counts, under 280 the overlay's rows their levels and points", () => {
+  const counts = (width) => {
+    const m = model({ width });
+    return [m.levelCols, m.tabs.map((tab) => tab.count)];
+  };
+  assert.deepEqual(counts(300), [true, ["0/8", "0/3", ""]]);
+  assert.deepEqual(counts(299), [true, ["", "", ""]]);
+  assert.deepEqual(counts(280), [true, ["", "", ""]]);
+  assert.deepEqual(counts(279), [false, ["", "", ""]]);
+  // In the game, nothing changes but the step's name, on its own line.
+  assert.equal(model({ width: 220, interactive: false }).levelCols, true);
+});
+
+test("in the game, the step to take turns compact, then the pins, in the order pinned", () => {
+  const seen = log("a1");
+  const shown = model({ interactive: false, log: seen, kept: pinned("gear:ring.2", "gem:ward", "step:Hollow Tide", "gear:weapon.0") });
+  assert.deepEqual(
+    shown.cur.map((cur) => [cur.name, cur.cls, cur.inline, cur.nameCls, cur.stats.length, cur.note.length]),
+    [["Sable Spark", "cur compact", true, "cur-nm in", 0, 0]],
+  );
+  assert.deepEqual(
+    shown.pins.map((block) => [block.id, block.kind, block.cls, block.headCls, logic.plain(block.name), block.right]),
+    [
+      ["gear:ring.2", "gear", "pinned top", "ph", "Umber Kestrel Loop", "Ring 1"],
+      ["gem:ward", "skill", "pinned", "ph sk", "Ward Tide", "level 10"],
+      ["step:Hollow Tide", "step", "pinned", "ph nd", "Hollow Tide", "0 / 2 pts"],
+      ["gear:weapon.0", "gear", "pinned", "ph", "Any two handed quill", "Weapon"],
+    ],
+  );
+  // An item: its advice whole, its colours kept; the unique the author names leads it.
+  assert.equal(shown.pins[0].name[0].color, "#d99a6c");
+  assert.deepEqual(shown.pins[0].lines.map((line) => logic.plain(line.spans)), ["Until the last act"]);
+  assert.deepEqual(shown.pins[3].lines.map((line) => logic.plain(line.spans)), ["Highest edge first"]);
+  // A skill and every support, the ones owned ticked; a passive and its effects.
+  assert.deepEqual(shown.pins[1].supports.map((each) => [each.name, each.cls, each.owned]), [["Rift Gale", "psup", false]]);
+  assert.deepEqual([shown.pins[2].node.length, shown.pins[2].node[0].name, shown.pins[2].linesCls], [1, "", "affs ind"]);
+  // Nothing else: no gem to find, no hint.
+  assert.deepEqual([shown.finds.length, shown.pinHint, shown.next.length], [0, "", 0]);
+  // A slot without advice is named by its place; its levels stay.
+  const bare = model({ interactive: false, kept: pinned("gear:ring.3", "gear:weapon.1") }).pins;
+  assert.deepEqual(bare.map((block) => [logic.plain(block.name), block.right, block.lines.length]), [["Ring 2", "12–40", 0], ["Weapon 2", "", 0]]);
+});
+
+test("in the game, a step taken, the step to take and a skill complete leave the pins; their pin stays", () => {
+  const kept = { fixes: {}, gems: ["ward", "ward/rift", "bloom"], pins: ["step:Sable Spark", "step:Hollow Tide", "gem:ward", "gem:bloom", "step:Glint Mire"] };
+  // Sable Spark is the step to take: shown once, in its own block.
+  const now = model({ interactive: false, kept });
+  assert.deepEqual(now.pins.map((block) => block.id), ["step:Hollow Tide", "gem:bloom", "step:Glint Mire"]);
+  assert.equal(now.cur[0].name, "Sable Spark");
+  // A skill whose gem is owned shows its supports still missing, the gem ticked.
+  const bloom = now.pins[1];
+  assert.deepEqual([bloom.owned, bloom.headCls, bloom.supports.map((each) => each.owned)], [true, "ph sk has", [false, false]]);
+  // Hollow Tide taken: Glint Mire's turn comes, and the pins left are the skill's.
+  const later = model({ interactive: false, kept, log: log("a1", "a2", "Sable Spark", "b1", "Hollow Tide") });
+  assert.deepEqual(later.pins.map((block) => block.id), ["gem:bloom"]);
+  assert.equal(later.cur[0].name, "Glint Mire");
+  // Every pin hidden: the gems to find come back, and no hint, since pins there are.
+  const none = model({ interactive: false, kept: { ...kept, pins: ["gem:ward", "step:Sable Spark"] } });
+  assert.deepEqual([none.pins.length, none.finds.length > 0, none.pinHint, none.cur[0].cls], [0, true, "", "cur"]);
+  // A pin of something gone shows nothing.
+  assert.equal(model({ interactive: false, kept: pinned("gear:belt.9", "gem:gone", "step:gone", "odd") }).pins.length, 0);
+});
+
+test("in the game, the frame cuts the pins: what lies beyond it is not given, never less than it shows", () => {
+  const lines = Array.from({ length: 200 }, (_, line) => `Line ${line}`);
+  const wordy = build("wordy", "Wordy", {
+    steps: PLUME.steps,
+    gems: [gem("g", "Many", { supports: Array.from({ length: 60 }, (_, index) => support(`s${index}`, `Support ${index}`)) })],
+    slots: Array.from({ length: 40 }, (_, index) => slot("ring", index + 1, { note: note(`Ring ${index}`, ...lines) })),
+  });
+  const pins = [...wordy.slots.map((_, index) => `gear:ring.${index}`), "gem:g"];
+  const at = (height) => model({ build: wordy, interactive: false, height, kept: pinned(...pins) }).pins;
+  const small = at(300);
+  // One item's advice already fills the frame: its lines as far as 300 pixels show, at 15 pixels a line at least.
+  assert.equal(small.length, 1);
+  assert.ok(small[0].lines.length >= 300 / 15 - 3 && small[0].lines.length <= 300 / 15, `${small[0].lines.length} lines`);
+  // The frame at its tallest: every line it can hold, the first line of the block aside.
+  assert.equal(at(1200)[0].lines.length, Math.ceil((1200 - 37) / 15));
+  const skill = model({ build: wordy, interactive: false, height: 400, kept: pinned("gem:g") }).pins[0];
+  assert.ok(skill.supports.length >= 400 / 22 - 2 && skill.supports.length <= Math.ceil(400 / 22), `${skill.supports.length} supports`);
+});
+
+test("in a narrow game frame, the step's name takes its own line above the path", () => {
+  const narrow = model({ interactive: false, width: 279, kept: pinned("gem:ward") }).cur[0];
+  assert.deepEqual([narrow.cls, narrow.inline, narrow.nameCls], ["cur compact", false, "cur-nm sm"]);
+  const wide = model({ interactive: false, width: 280, kept: pinned("gem:ward") }).cur[0];
+  assert.deepEqual([wide.inline, wide.nameCls], [true, "cur-nm in"]);
+});
+
 test("every label and tooltip stays within the host's bound", () => {
   const long = "Ünïcödé ".repeat(120);
   const wordy = build("wordy", long, {
@@ -891,7 +1054,7 @@ test("every label and tooltip stays within the host's bound", () => {
     if (Array.isArray(value)) value.forEach((each, index) => check(each, `${path}[${index}]`));
     else if (value !== null && typeof value === "object") {
       for (const [key, each] of Object.entries(value)) {
-        if (typeof each === "string" && ["tip", "noteTip"].includes(key)) assert.ok(bytes(each) <= 256, `${path}.${key}: ${bytes(each)} bytes`);
+        if (typeof each === "string" && ["tip", "noteTip", "label"].includes(key)) assert.ok(bytes(each) <= 256, `${path}.${key}: ${bytes(each)} bytes`);
         else if (typeof each === "string") assert.ok(bytes(each) <= 1024, `${path}.${key}: ${bytes(each)} bytes`);
         else check(each, `${path}.${key}`);
       }
@@ -901,6 +1064,11 @@ test("every label and tooltip stays within the host's bound", () => {
     check(model({ build: wordy, builds: events(wordy).info.builds, ui: { ...logic.freshUi(), tab, slots: ["ring.0"] } }), tab);
   }
   check(model({ build: wordy, interactive: false }), "game");
+  check(model({ build: wordy, interactive: false, kept: pinned("gear:ring.0", "gem:g", "step:n2") }), "pins");
+  for (const tab of ["passives", "gems", "gear"]) {
+    const shown = model({ build: wordy, ui: { ...logic.freshUi(), tab } });
+    for (const row of [...shown.next, ...shown.gemRows, ...shown.slots]) assert.ok(bytes(row.pin.label) <= 256, `${tab} pin: ${bytes(row.pin.label)} bytes`);
+  }
   // The node of a path names its passive: a label and a tooltip.
   assert.ok(bytes(model({ build: wordy }).cur[0].path.at(-1).name) <= 256);
 });
@@ -934,13 +1102,13 @@ test("a box ticked is kept at once, by build", async () => {
   assert.deepEqual(
     calls("storage.set").map((call) => call.params),
     [
-      { key: "build.plume", value: { fixes: { a2: [1, 0], "Sable Spark": [1, 0] }, gems: [] } },
+      { key: "build.plume", value: { fixes: { a2: [1, 0], "Sable Spark": [1, 0] }, gems: [], pins: [] } },
       { key: "index", value: { chosen: "", builds: ["plume"] } },
     ],
   );
   await settle("storage.set");
   logic.tickGem("ward", true);
-  assert.deepEqual(vm.lastCall("storage.set").params, { key: "build.plume", value: { fixes: { a2: [1, 0], "Sable Spark": [1, 0] }, gems: ["ward"] } });
+  assert.deepEqual(vm.lastCall("storage.set").params, { key: "build.plume", value: { fixes: { a2: [1, 0], "Sable Spark": [1, 0] }, gems: ["ward"], pins: [] } });
   // A gem's box is its own: its support is ticked apart, and stays when the gem is unticked.
   logic.tickGem("ward/rift", true);
   logic.tickGem("ward", false);
@@ -967,11 +1135,51 @@ test("the log read again overtakes a correction", async () => {
   assert.equal(state.model.progress, "0 / 8");
   vm.push(SERVICE, events(PLUME, [{ id: "a1", allocations: 2 }, "a2", "Sable Spark"]));
   assert.equal(state.model.progress, "1 / 8");
-  assert.deepEqual(calls("storage.set").at(-1).params, { key: "build.plume", value: { fixes: { a2: [0, 1], "Sable Spark": [0, 1] }, gems: [] } });
+  assert.deepEqual(calls("storage.set").at(-1).params, { key: "build.plume", value: { fixes: { a2: [0, 1], "Sable Spark": [0, 1] }, gems: [], pins: [] } });
   // The step ticked again: the log and the hand agree, nothing is kept.
   logic.tick(0, true);
   assert.equal(state.model.progress, "3 / 8");
   assert.deepEqual(vm.lastCall("storage.remove").params, { key: "build.plume" });
+  await settle("storage.set");
+  await settle("storage.remove");
+  vm.push(SERVICE, events(PLUME, ["a1", "a2"]));
+});
+
+test("a pin is kept at once, by build, in the order pinned; pins alone keep the build", async () => {
+  vm.push(SERVICE, events(PLUME, ["a1"]));
+  logic.togglePin("gear:ring.2");
+  assert.deepEqual(
+    calls("storage.set").slice(-2).map((call) => call.params),
+    [
+      { key: "build.plume", value: { fixes: {}, gems: [], pins: ["gear:ring.2"] } },
+      { key: "index", value: { chosen: "", builds: ["plume"] } },
+    ],
+  );
+  await settle("storage.set");
+  logic.togglePin("step:Hollow Tide");
+  assert.deepEqual(vm.lastCall("storage.set").params.value.pins, ["gear:ring.2", "step:Hollow Tide"]);
+  assert.equal(state.model.next[0].pin.cls, "pin on");
+  // In the game: the step to take, compact, then the pins.
+  vm.setHost({ mode: "passive" });
+  assert.deepEqual(state.model.pins.map((block) => logic.plain(block.name)), ["Umber Kestrel Loop", "Hollow Tide"]);
+  assert.equal(state.model.cur[0].cls, "cur compact");
+  vm.setHost({ mode: "interactive" });
+  logic.togglePin("gear:ring.2");
+  logic.togglePin("step:Hollow Tide");
+  // Nothing left to keep: the build leaves the builds kept.
+  assert.deepEqual(vm.lastCall("storage.remove").params, { key: "build.plume" });
+  await settle("storage.set");
+  await settle("storage.remove");
+});
+
+test("a pin of something the build no longer has goes", async () => {
+  logic.togglePin("gear:belt.6");
+  logic.togglePin("gem:bloom");
+  await settle("storage.set");
+  // The build's file changed: the belt is gone.
+  vm.push(SERVICE, events({ ...PLUME, slots: PLUME.slots.slice(0, 6) }, ["a1"]));
+  assert.deepEqual(vm.lastCall("storage.set").params, { key: "build.plume", value: { fixes: {}, gems: [], pins: ["gem:bloom"] } });
+  logic.togglePin("gem:bloom");
   await settle("storage.set");
   await settle("storage.remove");
   vm.push(SERVICE, events(PLUME, ["a1", "a2"]));

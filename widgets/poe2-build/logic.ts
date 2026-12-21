@@ -1,6 +1,8 @@
 // A Path of Exile 2 build, step by step: what to take now with its path
 // drawn as the game draws it, what comes next, the gems to find and the
-// author's item advice. The builds come from the game's builds folder and
+// author's item advice. In the game, the step to take, then what the player
+// pinned in the overlay: items with their advice unfolded, skills with their
+// supports, passives with their effects. The builds come from the game's builds folder and
 // the passives taken from its log, both read by PlayerVox OverCrow; the
 // widget makes no request of its own. The log mixes every character and
 // cannot see everything, so every step stays tickable by hand: a
@@ -74,8 +76,14 @@ export const MAX_PATH_NODES = 40;
 const MAX_SPANS = 8;
 /** The longest text given to the view, in bytes. */
 const MAX_TEXT_BYTES = 600;
-/** In the game, the gems to find take this many lines at most. */
-const FIND_ROWS = 3;
+/** Items pinned for the game, by build: far more than a build lists. */
+export const MAX_PINS = 256;
+/** Under this width, the overlay's rows leave out their column of levels or
+ *  points: the names keep their room. */
+export const NARROW_WIDTH = 280;
+/** Under this width, the tabs leave out their counts: "Passives 123/123"
+ *  and "Gems 12/14" leave "Gear" in reach. */
+export const NARROW_TABS = 300;
 
 // What the logic knows of the view's sizes, to give the game's frame only
 // what fits in it. Each one mirrors style.ocss: they change together.
@@ -95,6 +103,8 @@ const BLOCK_INSET = 2 + 2 + 8 + 8;
 /** `.cur` down to its path: padding (9 + 10), "Take now" (14), a gap, the name (16), a gap. */
 const BLOCK_GAP = 6;
 const BLOCK_HEAD = 9 + 10 + 14 + BLOCK_GAP + 16 + BLOCK_GAP;
+/** Compact, the name on the line of "Take now": padding (8 + 9), that line (18), a gap. */
+const INLINE_HEAD = 8 + 9 + 18 + 7;
 /** A line of `.stat`, and one of `.cur-note`. */
 const STAT_LINE = 15;
 const NOTE_LINE = 14;
@@ -105,13 +115,20 @@ const PATH_ROW_GAP = 6;
 const RING = 4;
 /** The room kept for the path's "+ 80". */
 const PATH_MORE = 24;
-/** `.finds`: its title (14 + 3), a gem (24 + 2), the line that counts the rest (18 + 2), its padding. */
-const FINDS_TITLE = 14 + 3;
+/** `.find`: a gem to find (24 + 2). */
 const FIND_ROW = 24 + 2;
-const FINDS_MORE = 18 + 2;
-const FINDS_END = 10;
-/** A row of `.step`, to give the game's view only rows it can show. */
-const STEP_ROW_HEIGHT = 30;
+/** `.finds .lab`, "Gems to find": its line (14), its margin (3), the gap under it (2). */
+const FINDS_TITLE = 14 + 3 + 2;
+/** `.finds` under its last gem: its padding (10), less the gap a gem's row counts (2). */
+const FINDS_END = 10 - 2;
+/** `.pin-hint`: its margin (2) and its line (14). */
+const HINT_LINE = 2 + 14;
+/** The least a pinned block draws: `.pinned`'s padding (9 + 10) and its first line
+ *  (18); a line of advice or effect (15); a support (22). Wrapped lines draw
+ *  taller: the game's frame is given at least what it can show. */
+const PIN_HEAD = 9 + 10 + 18;
+const PIN_LINE = 15;
+const PIN_SUPPORT = 22;
 /** The list of builds: the width and the greatest height of `.menu`, and
  *  where it opens, under the header. A popover takes no size from the
  *  frame, so the style has the smaller ones: `.menu.w220` to `.menu.w300`,
@@ -155,6 +172,9 @@ const TEXT = {
   pageBusy: "The build page is already opening.",
   inStep: "Passives already match the game log.",
   noLog: "The game log cannot be read: nothing was reset.",
+  pin: "Pin to show in game",
+  unpin: "Unpin",
+  pinHint: "Pin items in the overlay to show them here.",
 } as const;
 
 /** "3 steps", "1 step": `one` for 1, `many` otherwise, `{n}` the number. */
@@ -319,6 +339,8 @@ export interface Kept {
   fixes: Record<string, Fix>;
   /** The gems and supports ticked, by key (see `gemKeys`). */
   gems: string[];
+  /** What the game shows under the step to take, in the order pinned (see `pinKey`). */
+  pins: string[];
 }
 
 /** The build chosen, and the builds something is kept for, latest used first. */
@@ -335,7 +357,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function parseKept(value: unknown): Kept {
-  const kept: Kept = { fixes: {}, gems: [] };
+  const kept: Kept = { fixes: {}, gems: [], pins: [] };
   if (!isRecord(value)) return kept;
   if (isRecord(value["fixes"])) {
     for (const [id, fix] of Object.entries(value["fixes"])) {
@@ -346,6 +368,10 @@ export function parseKept(value: unknown): Kept {
   }
   if (Array.isArray(value["gems"])) {
     kept.gems = value["gems"].filter((key): key is string => typeof key === "string");
+  }
+  if (Array.isArray(value["pins"])) {
+    const pins = value["pins"].filter((key): key is string => typeof key === "string" && key !== "");
+    kept.pins = [...new Set(pins)].slice(0, MAX_PINS);
   }
   return kept;
 }
@@ -360,7 +386,7 @@ export function parseIndex(value: unknown): Index {
 }
 
 function isEmpty(kept: Kept): boolean {
-  return kept.gems.length === 0 && Object.keys(kept.fixes).length === 0;
+  return kept.gems.length === 0 && kept.pins.length === 0 && Object.keys(kept.fixes).length === 0;
 }
 
 /** Whether a passive is taken: by hand while the correction holds, else as the log says. */
@@ -444,7 +470,58 @@ export function gemKeys(gems: readonly Poe2Gem[]): { gem: string; supports: stri
   });
 }
 
+/** What can be pinned: a step by its named passive (the small passives
+ *  left have none), a skill by its tick key, a slot by its row. */
+export type PinKind = "step" | "gem" | "gear";
+
+/** The key of what is pinned: its kind, then its ID. */
+export function pinKey(kind: PinKind, id: string): string {
+  return `${kind}:${id}`;
+}
+
+/** The ID of each slot: its place among the build's, as its row says. */
+function slotIds(slots: readonly Poe2Slot[]): string[] {
+  return slots.map((slot, index) => `${slot.slot}.${index}`);
+}
+
+/** The pins after a click: added last, or taken out. Never more than `MAX_PINS`. */
+export function setPin(pins: readonly string[], key: string, pinned: boolean): string[] {
+  const rest = pins.filter((each) => each !== key);
+  return pinned && rest.length < MAX_PINS ? [...rest, key] : rest;
+}
+
+/**
+ * The pins that still name something of the build: the others go. A step
+ * is known once the tree is ready; until then its pin stays. A step taken
+ * or a skill complete keeps its pin: the game leaves them out, the overlay
+ * still offers to unpin them.
+ */
+export function livePins(build: Poe2Build, pins: readonly string[]): string[] {
+  const known = new Set([
+    ...gemKeys(build.gems).map((each) => pinKey("gem", each.gem)),
+    ...slotIds(build.slots).map((id) => pinKey("gear", id)),
+    ...build.steps.flatMap((step) => (step.passive === null ? [] : [pinKey("step", step.passive.id)])),
+  ]);
+  return pins.filter((key) => known.has(key) || (build.tree !== "ready" && key.startsWith("step:")));
+}
+
 // What the view shows.
+
+/** A pin of a row in the overlay; `key` "" for a row that has none. */
+export interface PinView {
+  key: string;
+  cls: string;
+  label: string;
+  tip: string;
+}
+
+const NO_PIN: PinView = { key: "", cls: "", label: "", tip: "" };
+
+/** The pin of a row, quiet until pinned; `name` says what it pins. */
+function pinView(key: string, name: string, pinned: ReadonlySet<string>): PinView {
+  const on = pinned.has(key);
+  return { key, cls: on ? "pin on" : "pin", label: cut(`${on ? "Unpin" : "Pin"} ${name}`), tip: on ? TEXT.unpin : TEXT.pin };
+}
 
 /** A passive as the game draws it: its icon in its frame. */
 export interface NodeView {
@@ -471,10 +548,16 @@ export interface StepRow {
   /** "3 pts" still to take, "" once done. */
   cost: string;
   done: boolean;
+  pin: PinView;
 }
 
 export interface CurView {
   index: number;
+  /** `cur`, or `cur compact` above the pins: no effects, no note. */
+  cls: string;
+  /** The name on the line of "Take now", compact in a frame wide enough. */
+  inline: boolean;
+  nameCls: string;
   name: string;
   /** "2 / 6 pts". */
   points: string;
@@ -503,6 +586,8 @@ export interface GemRow {
   level: string;
   checked: boolean;
   note: Span[];
+  /** A skill's pin; a support has none. */
+  pin: PinView;
 }
 
 export interface FindRow {
@@ -524,6 +609,45 @@ export interface SlotRow {
   more: boolean;
   open: boolean;
   lines: { id: string; spans: Span[] }[];
+  pin: PinView;
+}
+
+/** A line of a block pinned, in the game. */
+export interface PinLine {
+  id: string;
+  spans: Span[];
+}
+
+/** A support of a skill pinned, in the game. */
+export interface PinSupport {
+  id: string;
+  cls: string;
+  icon: string;
+  name: string;
+  owned: boolean;
+}
+
+/** In the game, what the player pinned: an item with its advice, a skill
+ *  with its supports, a passive with its effects. */
+export interface PinBlock {
+  id: string;
+  /** `gear`, `skill` or `step`. */
+  kind: string;
+  cls: string;
+  headCls: string;
+  /** A skill's image. */
+  icon: string;
+  /** A step's passive, as the game draws it: one, or none. */
+  node: NodeView[];
+  name: Span[];
+  tip: string;
+  /** "Weapon · level 73", "level 41", "0 / 4 pts". */
+  right: string;
+  /** A skill's gem owned: ticked. */
+  owned: boolean;
+  linesCls: string;
+  lines: PinLine[];
+  supports: PinSupport[];
 }
 
 export interface BuildRow {
@@ -615,9 +739,15 @@ export interface Model {
   gemRows: GemRow[];
   gemsMore: string;
   finds: FindRow[];
-  findsMore: string;
+  /** In the game, what the player pinned, in the order pinned. */
+  pins: PinBlock[];
+  /** In the game, without a pin: where pins come from. */
+  pinHint: string;
 
   slots: SlotRow[];
+  /** The rows of the overlay have their column of levels or points, and the
+   *  tabs their counts: a frame wide enough. */
+  levelCols: boolean;
   /** A tab with nothing to list says so. */
   empty: string;
 }
@@ -730,8 +860,10 @@ function emptyModel(): Model {
     gemRows: [],
     gemsMore: "",
     finds: [],
-    findsMore: "",
+    pins: [],
+    pinHint: "",
     slots: [],
+    levelCols: true,
     empty: "",
   };
 }
@@ -790,7 +922,7 @@ function named(step: Poe2Step): { passive: Poe2Passive | undefined; name: string
   return { passive: step.path[0], name: TEXT.rest };
 }
 
-function stepRow(step: Poe2Step, index: number, left: number, done: boolean): StepRow | null {
+function stepRow(step: Poe2Step, index: number, left: number, done: boolean, pinned: ReadonlySet<string>): StepRow | null {
   const { passive, name } = named(step);
   if (passive === undefined) return null;
   return {
@@ -803,6 +935,8 @@ function stepRow(step: Poe2Step, index: number, left: number, done: boolean): St
     tip: cut(name),
     cost: done ? "" : count(left, "1 pt", "{n} pts"),
     done,
+    // The small passives left have no passive of their own to pin.
+    pin: step.passive === null ? NO_PIN : pinView(pinKey("step", step.passive.id), name, pinned),
   };
 }
 
@@ -830,7 +964,13 @@ export function pathHeight(nodes: readonly NodeView[], more: boolean, width: num
  * height left for it: what does not fit goes, the second line of effects
  * first, then the effects, then the note. The name and the path stay.
  */
-function curView(step: Poe2Step, index: number, taken: (id: string) => boolean, room: { width: number; height: number } | null): CurView {
+function curView(
+  step: Poe2Step,
+  index: number,
+  taken: (id: string) => boolean,
+  room: { width: number; height: number } | null,
+  compact = false,
+): CurView {
   const passives = passivesOf(step);
   const got = passives.filter((passive) => taken(passive.id)).length;
   // Small passives first, the named one last. Passives that lead nowhere
@@ -853,11 +993,14 @@ function curView(step: Poe2Step, index: number, taken: (id: string) => boolean, 
   const head = step.passive !== null && ahead !== undefined && taken(step.passive.id) ? ahead : step.passive;
   const effects = (head?.stats ?? []).filter((stat) => stat !== "");
 
-  let lines = Math.min(2, effects.length);
-  let noteLines = note.length > 0 ? 2 : 0;
+  // Compact, above the pins: the name and the path only, the name on the
+  // line of "Take now" where the frame is wide enough for both.
+  const inline = compact && (room === null || room.width + BLOCK_INSET >= NARROW_WIDTH);
+  let lines = compact ? 0 : Math.min(2, effects.length);
+  let noteLines = !compact && note.length > 0 ? 2 : 0;
   let tight = false;
   // The path, then the effects and the note, a gap before each.
-  const fixed = BLOCK_HEAD + pathHeight(nodes, hidden > 0, room?.width ?? Infinity);
+  const fixed = (inline ? INLINE_HEAD : BLOCK_HEAD) + pathHeight(nodes, hidden > 0, room?.width ?? Infinity);
   const height = (): number =>
     fixed + (lines > 0 ? BLOCK_GAP + STAT_LINE * (tight ? lines : 2) : 0) + (noteLines > 0 ? BLOCK_GAP + NOTE_LINE * noteLines : 0);
   if (room !== null && height() > room.height) {
@@ -871,6 +1014,9 @@ function curView(step: Poe2Step, index: number, taken: (id: string) => boolean, 
   const wide = effects.length === 1 && !tight;
   return {
     index,
+    cls: compact ? "cur compact" : "cur",
+    inline,
+    nameCls: inline ? "cur-nm in" : compact ? "cur-nm sm" : "cur-nm",
     name: cut(head?.name ?? TEXT.rest, MAX_TEXT_BYTES),
     points: `${got} / ${count(passives.length, "1 pt", "{n} pts")}`,
     stats: effects.slice(0, lines).map((text, line) => ({ id: String(line), text: cut(text, MAX_TEXT_BYTES), tip: cut(text), cls: wide ? "stat two" : "stat" })),
@@ -887,7 +1033,7 @@ function gemName(gem: Poe2Gem | Poe2Support): string {
   return gem.name ?? gem.hint;
 }
 
-function gemRow(gem: Poe2Gem | Poe2Support, kind: string, key: string, checked: boolean, top: boolean): GemRow {
+function gemRow(gem: Poe2Gem | Poe2Support, kind: string, key: string, checked: boolean, top: boolean, pinned: ReadonlySet<string>): GemRow {
   let cls = kind === "gem" ? "gem-hd" : "sup";
   if (top) cls += " top";
   if (checked) cls += " has";
@@ -904,6 +1050,7 @@ function gemRow(gem: Poe2Gem | Poe2Support, kind: string, key: string, checked: 
     level: kind === "gem" ? level : "",
     checked,
     note: [],
+    pin: kind === "gem" ? pinView(pinKey("gem", key), gemName(gem), pinned) : NO_PIN,
   };
 }
 
@@ -925,29 +1072,33 @@ function skillsOf(build: Poe2Build, ticked: ReadonlySet<string>): Skill[] {
     .sort((a, b) => (a.gem.levels?.min ?? 1) - (b.gem.levels?.min ?? 1));
 }
 
-function skillRows(skill: Skill, ticked: ReadonlySet<string>, top: boolean): GemRow[] {
-  const rows = [gemRow(skill.gem, "gem", skill.keys.gem, ticked.has(skill.keys.gem), top)];
+function skillRows(skill: Skill, ticked: ReadonlySet<string>, top: boolean, pinned: ReadonlySet<string>): GemRow[] {
+  const rows = [gemRow(skill.gem, "gem", skill.keys.gem, ticked.has(skill.keys.gem), top, pinned)];
   skill.gem.supports.forEach((support, index) => {
     const key = skill.keys.supports[index] ?? support.id;
-    rows.push(gemRow(support, "support", key, ticked.has(key), false));
+    rows.push(gemRow(support, "support", key, ticked.has(key), false, pinned));
   });
   const note = oneLine(skill.gem.note);
   if (note.length > 0) {
-    rows.push({ id: `${skill.keys.gem}/note`, kind: "note", key: "", cls: "gem-note", icon: "", name: "", tip: cut(plain(note)), level: "", checked: false, note });
+    const tip = cut(plain(note));
+    rows.push({ id: `${skill.keys.gem}/note`, kind: "note", key: "", cls: "gem-note", icon: "", name: "", tip, level: "", checked: false, note, pin: NO_PIN });
   }
   return rows;
 }
 
-/** How tall the gems to find draw: their title, `rows` gems, the line that counts the rest. */
-function findsHeight(rows: number, more: boolean): number {
-  return FINDS_TITLE + FIND_ROW * rows + (more ? FINDS_MORE : 0) + FINDS_END;
-}
-
-/** In the game: the gems still to find, one line each, in the `room` left under the step. */
-function findsOf(skills: readonly Skill[], ticked: ReadonlySet<string>, room: number): { rows: FindRow[]; more: string } {
+/** In the game: every gem still to find, one line each. The frame cuts
+ *  what it cannot show; past `room` and one line more, the lines are not
+ *  even given. `whole` when every gem is. */
+function findsOf(skills: readonly Skill[], ticked: ReadonlySet<string>, room: number): { rows: FindRow[]; whole: boolean } {
   const lines: FindRow[] = [];
+  // One more than the room holds: a step drawn shorter than told leaves the
+  // frame filled to its edge, the last gem cut there.
+  const most = room > 0 ? Math.ceil(room / FIND_ROW) + 1 : 0;
+  let missing = 0;
   const add = (gem: Poe2Gem | Poe2Support, key: string, context: string): void => {
     if (ticked.has(key)) return;
+    missing += 1;
+    if (lines.length >= most) return;
     lines.push({ id: key, icon: gem.icon ?? "", name: cut(gemName(gem), MAX_TEXT_BYTES), cls: gem.name === null ? "find-nm unknown" : "find-nm", context });
   };
   for (const skill of skills) {
@@ -958,30 +1109,35 @@ function findsOf(skills: readonly Skill[], ticked: ReadonlySet<string>, room: nu
       add(support, skill.keys.supports[index] ?? support.id, cut(`for ${gemName(skill.gem)}`, MAX_TEXT_BYTES));
     });
   }
-  // As many whole lines as fit, three at most; the last one counts the rest.
-  let shown = lines.length <= FIND_ROWS ? lines.length : FIND_ROWS - 1;
-  while (shown > 1 && findsHeight(shown, lines.length > shown) > room) shown -= 1;
-  const rows = lines.slice(0, shown);
-  return { rows, more: some(lines.length - rows.length, "+ 1 gem", "+ {n} gems") };
+  return { rows: lines, whole: lines.length === missing };
 }
 
-function slotRows(build: Poe2Build, open: readonly string[]): SlotRow[] {
+/** A slot's first line and the rest: the unique the author names leads,
+ *  else the first line of the note. */
+function slotAdvice(slot: Poe2Slot): { base: Span[]; detail: Span[][] } {
+  const lines = linesOf(slot.note);
+  if (slot.unique !== null) return { base: [{ id: "0", text: cut(slot.unique, MAX_TEXT_BYTES), color: TINTS["unique"] ?? "", cls: "run" }], detail: lines };
+  return { base: lines[0] ?? [], detail: lines.slice(1) };
+}
+
+function slotRows(build: Poe2Build, open: readonly string[], pinned: ReadonlySet<string>): SlotRow[] {
   const labels = slotLabels(build.slots);
+  const ids = slotIds(build.slots);
   const rows = build.slots.map((slot, index) => {
-    const lines = linesOf(slot.note);
-    // A unique the author names leads; else the first line of the note.
-    const base: Span[] = slot.unique !== null ? [{ id: "0", text: cut(slot.unique, MAX_TEXT_BYTES), color: TINTS["unique"] ?? "", cls: "run" }] : (lines[0] ?? []);
-    const detail = slot.unique !== null ? lines : lines.slice(1);
+    const { base, detail } = slotAdvice(slot);
+    const id = ids[index] ?? "";
+    const label = labels[index] ?? "";
     const row: SlotRow = {
-      id: `${slot.slot}.${index}`,
+      id,
       cls: index === 0 ? "slot top" : "slot",
-      label: labels[index] ?? "",
+      label,
       base,
       tip: cut(plain(base)),
       levels: levelsText(slot.levels),
       more: detail.length > 0,
       open: false,
       lines: [],
+      pin: pinView(pinKey("gear", id), label, pinned),
     };
     return { row, detail };
   });
@@ -1035,6 +1191,97 @@ function buildRows(inputs: Inputs, build: Poe2Build): BuildRow[] {
   }));
 }
 
+/** A run of plain text, for a name or an effect. */
+function run(text: string): Span[] {
+  return [{ id: "0", text: cut(text, MAX_TEXT_BYTES), color: "", cls: "run" }];
+}
+
+/**
+ * In the game, the blocks pinned, in the order pinned. A step taken, the
+ * step to take (its own block is above) and a skill complete are left out.
+ * The frame cuts what it cannot show; what lies beyond `room` is not given.
+ */
+function pinBlocks(
+  build: Poe2Build,
+  pins: readonly string[],
+  progress: Progress,
+  skills: readonly Skill[],
+  ticked: ReadonlySet<string>,
+  room: number,
+): PinBlock[] {
+  const labels = slotLabels(build.slots);
+  const ids = slotIds(build.slots);
+  const blocks: PinBlock[] = [];
+  let used = 0;
+  for (const key of pins) {
+    if (used >= room) break;
+    // Lines of advice or effects, and supports, as far as the room goes.
+    const most = (each: number): number => Math.max(0, Math.ceil((room - used - PIN_HEAD) / each));
+    const lines = (all: readonly Span[][]): PinLine[] => all.slice(0, most(PIN_LINE)).map((spans, line) => ({ id: String(line), spans }));
+    const empty = { id: key, cls: "pinned", icon: "", node: [], tip: "", right: "", owned: false, linesCls: "affs", lines: [], supports: [] };
+    const at = key.indexOf(":");
+    const [kind, id] = [key.slice(0, at), key.slice(at + 1)];
+    let block: PinBlock | null = null;
+    if (kind === "gear") {
+      const index = ids.indexOf(id);
+      const slot = build.slots[index];
+      if (slot === undefined) continue;
+      const { base, detail } = slotAdvice(slot);
+      const label = labels[index] ?? "";
+      // A slot without advice is named by its place.
+      const name = base.length > 0 ? base : run(label);
+      const right = [base.length > 0 ? label : "", levelsText(slot.levels)].filter((part) => part !== "").join(" · ");
+      block = { ...empty, kind, headCls: "ph", name, tip: cut(plain(name)), right, lines: lines(detail) };
+    } else if (kind === "step") {
+      const index = build.steps.findIndex((step) => step.passive?.id === id);
+      const passive = build.steps[index]?.passive;
+      const state = progress.steps[index];
+      if (passive == null || state === undefined || index === progress.current || state.taken === state.total) continue;
+      const effects = passive.stats.filter((stat) => stat !== "").map(run);
+      block = {
+        ...empty,
+        kind,
+        headCls: "ph nd",
+        node: [{ ...nodeView(passive, "plain", 26, "n"), name: "" }],
+        name: run(passive.name),
+        tip: cut(passive.name),
+        right: `${state.taken} / ${count(state.total, "1 pt", "{n} pts")}`,
+        linesCls: "affs ind",
+        lines: lines(effects),
+      };
+    } else if (kind === "gem") {
+      const skill = skills.find((each) => each.keys.gem === id);
+      if (skill === undefined || skill.complete) continue;
+      const { gem } = skill;
+      const owned = ticked.has(skill.keys.gem);
+      const level = gem.levels?.min ?? 1;
+      const supports = gem.supports.slice(0, most(PIN_SUPPORT)).map((support, index) => {
+        const sid = skill.keys.supports[index] ?? support.id;
+        const has = ticked.has(sid);
+        const cls = `psup${has ? " has" : ""}${support.name === null ? " unknown" : ""}`;
+        return { id: sid, cls, icon: support.icon ?? "", name: cut(gemName(support), MAX_TEXT_BYTES), owned: has };
+      });
+      block = {
+        ...empty,
+        kind: "skill",
+        headCls: `ph sk${owned ? " has" : ""}${gem.name === null ? " unknown" : ""}`,
+        icon: gem.icon ?? "",
+        name: run(gemName(gem)),
+        tip: gem.name === null ? TEXT.unknownGem : cut(gem.name),
+        right: level > 1 ? `level ${level}` : "",
+        owned,
+        supports,
+      };
+    }
+    if (block === null) continue;
+    used += PIN_HEAD + block.lines.length * PIN_LINE + block.supports.length * PIN_SUPPORT;
+    blocks.push(block);
+  }
+  const first = blocks[0];
+  if (first !== undefined) first.cls = "pinned top";
+  return blocks;
+}
+
 /** Everything the view shows, from what is known. */
 export function buildModel(inputs: Inputs): Model {
   const model = emptyModel();
@@ -1064,6 +1311,9 @@ export function buildModel(inputs: Inputs): Model {
   const complete = skills.filter((skill) => skill.complete);
   model.progress = ready ? `${progress.taken} / ${progress.total}` : "";
 
+  // In the game, what the player pinned comes under a compact step to take.
+  const pins = interactive ? [] : pinBlocks(build, kept.pins, progress, skills, ticked, inputs.height);
+
   // The step to take, or why there is none.
   const free = inputs.height - GAME_CHROME;
   const room = interactive ? null : { width: inputs.width - BLOCK_INSET, height: free + BLOCK_SQUEEZE };
@@ -1072,24 +1322,34 @@ export function buildModel(inputs: Inputs): Model {
   else if (build.tree === "unavailable") [model.line, model.lineIcon] = [TEXT.treeUnavailable, "wifi-off"];
   else if (!ready) model.line = TEXT.noPassives;
   else if (step === undefined) [model.line, model.lineCls, model.lineIcon] = [TEXT.allTaken, "line all", "check"];
-  else model.cur = [curView(step, progress.current, taken, room)];
+  else model.cur = [curView(step, progress.current, taken, room, pins.length > 0)];
 
+  if (!interactive) {
+    // In the game: the pins; without any to show, every gem still to find.
+    // Nothing is counted: the frame cuts what it cannot show, and the
+    // player sizes it. Nothing to click either: no steps to come.
+    model.pins = pins;
+    if (pins.length === 0) {
+      // Under the step, or the line in its place: a gap, then what is left of the frame.
+      // A title never shows without its first gem: a small frame keeps the step alone.
+      const left = free - (model.cur[0]?.height ?? LINE_HEIGHT) - PART_GAP;
+      const finds = findsOf(skills, ticked, left >= FINDS_TITLE + FIND_ROW ? left - FINDS_TITLE : 0);
+      model.finds = finds.rows;
+      // The hint comes after every gem, and only whole: never a sliver of it at the frame's edge.
+      const used = finds.rows.length === 0 ? 0 : FINDS_TITLE + finds.rows.length * FIND_ROW + FINDS_END;
+      model.pinHint = kept.pins.length === 0 && finds.whole && left - used >= HINT_LINE ? TEXT.pinHint : "";
+    }
+    return model;
+  }
+
+  const pinned = new Set(kept.pins);
+  model.levelCols = inputs.width >= NARROW_WIDTH;
   const rows = (wanted: boolean): StepRow[] =>
     build.steps.flatMap((each, index) => {
       const state = progress.steps[index];
       if (state === undefined || index === progress.current || (state.taken === state.total) !== wanted) return [];
-      return stepRow(each, index, state.total - state.taken, wanted) ?? [];
+      return stepRow(each, index, state.total - state.taken, wanted, pinned) ?? [];
     });
-
-  if (!interactive) {
-    // In the game: the gems to find, then the steps that fit.
-    // Under the step, or the line in its place: a gap, then what is left of the frame.
-    const finds = findsOf(skills, ticked, free - (model.cur[0]?.height ?? LINE_HEIGHT) - PART_GAP);
-    model.finds = finds.rows;
-    model.findsMore = finds.more;
-    model.next = ready ? rows(false).slice(0, Math.ceil(inputs.height / STEP_ROW_HEIGHT)) : [];
-    return model;
-  }
 
   model.builds = buildRows(inputs, build);
   model.menuCls = `menu${menuSize("w", inputs.width, MENU_WIDTH, 220, 20)}${menuSize("h", inputs.height - MENU_TOP, MENU_HEIGHT, 160, 20)}`;
@@ -1109,7 +1369,9 @@ export function buildModel(inputs: Inputs): Model {
     ["gear", TEXT.gear, ""],
   ];
   model.tab = tabs.some(([id]) => id === ui.tab) ? ui.tab : "passives";
-  model.tabs = tabs.map(([id, label, value]) => ({ id, label, count: value, cls: id === model.tab ? "tab on" : "tab" }));
+  // A narrow frame leaves out the counts: every tab stays in reach.
+  const counts = inputs.width >= NARROW_TABS;
+  model.tabs = tabs.map(([id, label, value]) => ({ id, label, count: counts ? value : "", cls: id === model.tab ? "tab on" : "tab" }));
   if (build.truncated) model.notices.push({ id: "truncated", cls: "notice", icon: "info", text: TEXT.truncated });
   model.undo = some(inputs.undone, "1 step reset to the game log", "{n} steps reset to the game log");
 
@@ -1145,14 +1407,14 @@ export function buildModel(inputs: Inputs): Model {
     if (skills.length === 0) model.empty = TEXT.noGems;
     model.gemsLabel = some(complete.length, "1 done", "{n} done");
     model.gemsOpen = ui.gemsOpen && complete.length > 0;
-    if (model.gemsOpen) model.gemsDone = complete.flatMap((skill, index) => skillRows(skill, ticked, index === 0));
+    if (model.gemsOpen) model.gemsDone = complete.flatMap((skill, index) => skillRows(skill, ticked, index === 0, pinned));
     const missing = skills.filter((skill) => !skill.complete);
     const page = pageOf(missing.length, ui.gemsShown, ui.gemsShown + GEM_PAGE);
-    model.gemRows = missing.slice(0, page.shown).flatMap((skill, index) => skillRows(skill, ticked, index === 0));
+    model.gemRows = missing.slice(0, page.shown).flatMap((skill, index) => skillRows(skill, ticked, index === 0, pinned));
     model.gemsMore = some(page.more, "Show 1 more gem", "Show {n} more gems");
     model.hint = skills.length > 0 ? TEXT.gemSource : "";
   } else {
-    model.slots = slotRows(build, ui.slots);
+    model.slots = slotRows(build, ui.slots, pinned);
     if (model.slots.length === 0) model.empty = TEXT.noGear;
   }
   return model;
@@ -1287,6 +1549,11 @@ function tidy(): void {
   const gems = kept.gems.filter((key) => keys.has(key));
   if (gems.length !== kept.gems.length) {
     kept.gems = gems;
+    changed = true;
+  }
+  const pins = livePins(shown, kept.pins);
+  if (pins.length !== kept.pins.length) {
+    kept.pins = pins;
     changed = true;
   }
   if (changed) save();
@@ -1548,6 +1815,14 @@ export function tickGem(key: string, owned: boolean): void {
   const gems = kept.gems.filter((each) => each !== key);
   if (owned) gems.push(key);
   kept.gems = gems;
+  save();
+  refresh();
+}
+
+/** A pin's click: pinned last, or unpinned. The game shows the pins in the order pinned. */
+export function togglePin(key: string): void {
+  if (shown === null || shown.id !== keptId || key === "") return;
+  kept.pins = setPin(kept.pins, key, !kept.pins.includes(key));
   save();
   refresh();
 }

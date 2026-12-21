@@ -2,8 +2,8 @@
 
 `com.playervox.overcrow.poe2.build` — a Path of Exile 2 build followed
 step by step: the passive to take now with its path, what comes next,
-the gems to find and the author's item advice. The builds are the ones
-of the game's own planner; the passives the game's log shows taken tick
+the gems to find and the author's item advice; what is pinned shows in
+the game. The builds are the ones of the game's own planner; the passives the game's log shows taken tick
 themselves, and every tick is corrected by hand. A PlayerVox widget of
 the catalog, not a built-in: written against the public `@overcrow/sdk`
 and its [Path of Exile 2 game events](../../docs/content/en/path-of-exile-2.md),
@@ -25,11 +25,14 @@ The widget is in English, like the builds it reads.
 | Part | Shows |
 | --- | --- |
 | Header (overlay open) | The ascendancy's portrait, the build's name on two lines at most, "Starseer · Nova" (ascendancy and author). A click opens the list of builds: a ring around the portrait of the one shown and, under "Your copy", the day each file was last written on this computer ("Dec 12"). The list ends with "Open build page" when the build shown has one, then "Open builds folder" |
-| Tabs | "Passives 17/34" (passive points taken, of the build's), "Gems 1/4" (skills complete), "Gear" |
-| Passives | "3 steps done", a fold: unfolded, every step ticked comes back above the block, in the build's order, and the whole tab scrolls. It opens with the block at the bottom of the view and the latest steps done above it; the earlier ones are a scroll away. The "Take now" block: the passive's name, "2 / 6 pts", its effects on two lines at most, its path drawn with the game's images (taken ones lit, the next one ringed, the rest dimmed, the named passive last and larger), the author's note. A named passive taken before its path leaves the block to the passive still to take: its name, its effects. "Next": a row per step with its image, its name, its cost and its box. A footer says where the ticks come from, or counts the steps corrected by hand and offers "Reset to the game log" (see below) |
-| Gems | "1 done", a fold. The skills still missing first, in the build's order, each with its supports; "from level 4" when the author says so; the author's note on one line; what is owned dimmed and ticked. A last line names the source of the names and images |
-| Gear | A row per slot: the unique the author names, or the first line of the advice. A chevron only where there is more to read |
-| In the game | Nothing to click: the build's name and "17 / 34", the "Take now" block, "Gems to find" (three lines at most, fewer in a short frame, the last one counting the rest: "+ 5 gems"), "Next". A small frame keeps the block alone, down to its edge: what does not fit goes, the second line of effects first, then the effects, then the note; a row that does not fit whole is not shown, and a title never shows without its first row |
+| Tabs | "Passives 17/34" (passive points taken, of the build's), "Gems 1/4" (skills complete), "Gear". Below 300 px wide, the counts go: "Passives", "Gems", "Gear" |
+| Passives | "3 steps done", a fold: unfolded, every step ticked comes back above the block, in the build's order, and the whole tab scrolls. It opens with the block at the bottom of the view and the latest steps done above it; the earlier ones are a scroll away. The "Take now" block: the passive's name, "2 / 6 pts", its effects on two lines at most, its path drawn with the game's images (taken ones lit, the next one ringed, the rest dimmed, the named passive last and larger), the author's note. A named passive taken before its path leaves the block to the passive still to take: its name, its effects. "Next": a row per step with its image, its name, its pin, its cost and its box. A footer says where the ticks come from, or counts the steps corrected by hand and offers "Reset to the game log" (see below) |
+| Gems | "1 done", a fold. The skills still missing first, in the build's order, each with its pin and its supports; "from level 4" when the author says so; the author's note on one line; what is owned dimmed and ticked. A last line names the source of the names and images |
+| Gear | A row per slot: the unique the author names, or the first line of the advice, its pin, the level the author gives. A chevron only where there is more to read |
+| In the game | Nothing to click: the build's name and "17 / 34", the "Take now" block, then what is pinned, in the order pinned (see "Pins" below). Nothing pinned: the whole block, "Gems to find" with every gem still to find, then "Pin items in the overlay to show them here." The frame cuts what it cannot show, in the middle of a block too, and nothing counts what it cut. A small frame keeps the block alone, down to its edge: what does not fit goes, the second line of effects first, then the effects, then the note, and "Gems to find" never shows without its first gem |
+
+Below 280 px wide, the points and levels leave the rows: the names keep
+the room.
 
 A step is a named passive and the small passives that lead to it, in the
 author's order; the small passives left at the end are a step of their
@@ -65,6 +68,25 @@ The accent colour is the one chosen in PlayerVox OverCrow: "Take now",
 the mark of the build shown in the list, the arrow of "Open build page",
 and the boxes and the focus ring PlayerVox OverCrow draws follow it; "Every passive is taken." keeps its
 green, the warning its amber.
+
+## Pins
+
+Overlay open, every step, skill and slot has a pin before its points or
+its level: "Pin to show in game", "Unpin" on hover. A pinned one is drawn
+in the text colour. In the game, under a "Take now" block reduced to its
+name, its points and its path, each pin shows in the order pinned:
+
+- a step: its image, its name, "1 / 4 pts", its effects;
+- a skill: its image, its name, "level 4" when the author says so, its
+  supports, what is owned dimmed;
+- a slot: the unique or the first line of the advice, the slot and its
+  level, the rest of the advice.
+
+A pinned step that becomes "Take now" shows once, as the block. A step
+taken and a skill complete leave the game and keep their pin, to unpin
+in the overlay. The small passives left at the end have no pin. The pins
+are kept by build, 256 at most; a pin whose step, skill or slot the build
+no longer has goes.
 
 ## Is my copy up to date?
 
@@ -129,7 +151,7 @@ be read, "The game log cannot be read: nothing was reset.", and nothing
 is touched. In the game, where nothing is clicked, the footer is not
 shown.
 
-The ticks are kept by build, on the computer. The build chosen last comes
+The ticks and the pins are kept by build, on the computer. The build chosen last comes
 back at the next start; choosing another one shows it at once, the
 previous one staying on screen until the other is ready.
 
@@ -153,7 +175,7 @@ hand. On Linux, the widget follows the Steam version only.
 | --- | --- |
 | `gameEvents`: `poe2.builds` | The builds of the game's builds folder, as PlayerVox OverCrow gives them: name, author, ascendancy, passives in order, gems, item advice, notes. The widget never learns where the folder is, nor a file's name. "Open builds folder" asks PlayerVox OverCrow to open it, on a click only. So does "Open build page", for the page the file of the build shown names: the widget gets the name of its site, never its address |
 | `gameEvents`: `poe2.passives` | The passives the game's log shows taken. No character name, chat line or other player reaches the widget |
-| `storage` | `index`: the build chosen last and the builds used last (24 at most). `build.<id>`: for one build, the steps corrected by hand and the gems ticked (a few KB) |
+| `storage` | `index`: the build chosen last and the builds used last (24 at most). `build.<id>`: for one build, the steps corrected by hand, the gems ticked and the items pinned (a few KB) |
 
 No network: everything comes from PlayerVox OverCrow.
 
@@ -164,7 +186,8 @@ with invented builds (`tests/fixtures.mjs`): the texts and their bounds,
 the notes' colours, the correction rule case by case (a count that rises,
 a refund, a passive the log never listed, a tick undone, a step ticked
 out of the build's order: one click, one step, both ways), the steps and
-the path, the tree's states, the gems, the gear, what fits in the game,
+the path, the tree's states, the gems, the gear, the pins (kept, bounded,
+gone with what they pinned), the narrow frame, what fits in the game,
 the lists' bounds, then the running widget: the start, a tick kept, the
 log that overtakes a correction, a gap in the log, a build chosen (cancel
 and subscribe in the same turn), a build that disappears, the folder's
@@ -181,7 +204,9 @@ and 150 %, in both themes and modes: `passives`, `gems`, `gear`, `builds`
 (the list, the folder opened and already opening, another build chosen),
 `build-page` (the dates, the page opened on `builds.example`, each
 refusal, the longest site, a narrow and a short frame, at 175 % too),
-`game` (three frame heights), `heavy`, `no-build` (the folder that cannot
+`game` (three frame heights), `pins` (a pin on each tab, the game with
+its pins in a short, a narrow and a scaled frame, both themes, the narrow
+tabs, a pin taken back, the hint on hover), `heavy`, `no-build` (the folder that cannot
 be opened), `not-found`, `loading`, `denied`, `nothing-taken`,
 `old-version`, `no-tracking`, `finished`, `tree-unavailable`,
 `tree-loading`, `truncated`, `ticks`, `corrections` (a correction across

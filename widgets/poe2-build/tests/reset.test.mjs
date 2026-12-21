@@ -119,13 +119,13 @@ test("the corrections go both ways, the gems stay: the passives are the log's ex
   logic.tickGem("ward", true);
   logic.tick(2, false);
   assert.deepEqual(shows(), ["5 / 8", "2 steps corrected by hand", "", ""]);
-  assert.deepEqual(written("build.plume"), { fixes: { b1: [1, 0], "Hollow Tide": [1, 0], "Glint Mire": [0, 1] }, gems: ["ward"] });
+  assert.deepEqual(written("build.plume"), { fixes: { b1: [1, 0], "Hollow Tide": [1, 0], "Glint Mire": [0, 1] }, gems: ["ward"], pins: [] });
   menu();
   assert.deepEqual(shows(), ["4 / 8", "", "2 steps reset to the game log", ""]);
-  assert.deepEqual(written("build.plume"), { fixes: {}, gems: ["ward"] });
+  assert.deepEqual(written("build.plume"), { fixes: {}, gems: ["ward"], pins: [] });
   undo();
   assert.deepEqual(shows(), ["5 / 8", "2 steps corrected by hand", "", ""]);
-  assert.deepEqual(written("build.plume"), { fixes: { b1: [1, 0], "Hollow Tide": [1, 0], "Glint Mire": [0, 1] }, gems: ["ward"] });
+  assert.deepEqual(written("build.plume"), { fixes: { b1: [1, 0], "Hollow Tide": [1, 0], "Glint Mire": [0, 1] }, gems: ["ward"], pins: [] });
   await settle("storage.set");
 });
 
@@ -159,7 +159,7 @@ test("the log moved on between the reset and its undo: what it overtook is not c
   undo();
   assert.deepEqual(shows(), ["6 / 8", "", "", ""]);
   // Only the gems are left to keep.
-  assert.deepEqual(written("build.plume"), { fixes: {}, gems: ["ward", "bloom"] });
+  assert.deepEqual(written("build.plume"), { fixes: {}, gems: ["ward", "bloom"], pins: [] });
   vm.push(SERVICE, events(PLUME, WHOLE, BOTH));
   await settle("storage.set");
 });

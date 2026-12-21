@@ -1972,7 +1972,11 @@
   {
    "expect": {
     "fault": "none",
-    "image": "game"
+    "image": "game",
+    "text": [
+     "Every passive is taken.",
+     "Pin items in the overlay to show them here."
+    ]
    }
   }
  ]

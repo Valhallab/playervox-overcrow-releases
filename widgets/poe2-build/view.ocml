@@ -1,6 +1,7 @@
 <!-- A Path of Exile 2 build. Overlay open: the build (a drop-down), three
-     tabs to tick. In the game: what to take now, the gems to find, what
-     comes next, and nothing to click. -->
+     tabs to tick, and a pin on each row for the game. In the game: what to
+     take now, then what the player pinned, or the gems to find; nothing to
+     click. -->
 <component name="rich" props="spans cls tip">
   <text class={cls} tooltip={tip}>
     <for each={spans} as="s" key={s.id}>
@@ -43,30 +44,50 @@
   </else>
 </component>
 
-<component name="step" props="r">
+<!-- A row's pin, quiet until pinned; a row with nothing to pin keeps its place. -->
+<component name="pin-cell" props="p">
+  <if test={has(p.key)}>
+    <button class={p.cls} label={p.label} tooltip={p.tip} on:activate={togglePin(p.key)}>
+      <icon class="pin-icon" name="pin"/>
+    </button>
+  </if>
+  <else>
+    <box class="pin-gap"/>
+  </else>
+</component>
+
+<!-- A step to come or done, in the overlay: its pin, then its points in a
+     column of their own, so that the pins line up. -->
+<component name="step" props="r cols">
   <box class={r.cls}>
     <node n={r.node}/>
     <text class="nm" tooltip={r.tip}>{r.name}</text>
-    <if test={has(r.cost)}>
-      <text class="num">{r.cost}</text>
+    <pin-cell p={r.pin}/>
+    <if test={cols}>
+      <text class="num c-pts">{r.cost}</text>
     </if>
-    <if test={interactive()}>
-      <checkbox class="cb" label={r.tip} checked={r.done} on:change={tick(r.index, event.value)}/>
-    </if>
+    <checkbox class="cb" label={r.tip} checked={r.done} on:change={tick(r.index, event.value)}/>
   </box>
 </component>
 
 <component name="take" props="c">
-  <box class="cur">
+  <box class={c.cls}>
     <box class="cur-top">
       <text class="lab now">Take now</text>
-      <box class="grow"/>
+      <if test={c.inline}>
+        <text class={c.nameCls} tooltip={c.name}>{c.name}</text>
+      </if>
+      <else>
+        <box class="grow"/>
+      </else>
       <text class="num pts">{c.points}</text>
       <if test={interactive()}>
         <checkbox class="cb" label={c.name} tooltip="Mark this step as taken" on:change={tick(c.index, event.value)}/>
       </if>
     </box>
-    <text class="cur-nm">{c.name}</text>
+    <if test={!c.inline}>
+      <text class={c.nameCls}>{c.name}</text>
+    </if>
     <if test={c.stats.length > 0}>
       <box class="stats">
         <for each={c.stats} as="s" key={s.id}>
@@ -97,7 +118,8 @@
   </box>
 </component>
 
-<component name="gem-rows" props="rows">
+<!-- A skill has its pin and its level in a column; its supports have neither. -->
+<component name="gem-rows" props="rows cols">
   <for each={rows} as="r" key={r.id}>
     <if test={r.kind == "note"}>
       <rich spans={r.note} cls={r.cls} tip={r.tip}/>
@@ -106,8 +128,11 @@
       <box class={r.cls}>
         <gem-image src={r.icon} cls="gi"/>
         <text class="gem-nm" tooltip={r.tip}>{r.name}</text>
-        <if test={has(r.level)}>
-          <text class="num">{r.level}</text>
+        <if test={r.kind == "gem"}>
+          <pin-cell p={r.pin}/>
+          <if test={cols}>
+            <text class="num c-lv">{r.level}</text>
+          </if>
         </if>
         <checkbox class="cb" label={r.name} checked={r.checked} on:change={tickGem(r.key, event.value)}/>
       </box>
@@ -178,7 +203,7 @@
   <if test={m.next.length > 0}>
     <text class="lab px next-lab">Next</text>
     <for each={m.next} as="r" key={r.id}>
-      <step r={r}/>
+      <step r={r} cols={m.levelCols}/>
     </for>
     <if test={has(m.nextMore)}>
       <button class="more" on:activate={moreNext}><more label={m.nextMore} icon="chevron-down"/></button>
@@ -198,6 +223,48 @@
   </if>
 </component>
 
+<!-- In the game, what the player pinned: an item and its advice, a skill
+     and its supports (the ones owned ticked), a passive and its effects. -->
+<component name="pinned" props="p">
+  <box class={p.cls}>
+    <box class={p.headCls}>
+      <if test={p.kind == "skill"}>
+        <gem-image src={p.icon} cls="gi"/>
+      </if>
+      <for each={p.node} as="n" key={n.id}>
+        <node n={n}/>
+      </for>
+      <rich spans={p.name} cls="ph-nm" tip={p.tip}/>
+      <if test={has(p.right)}>
+        <text class="num">{p.right}</text>
+      </if>
+      <if test={p.owned}>
+        <icon class="own" name="check"/>
+      </if>
+    </box>
+    <if test={p.lines.length > 0}>
+      <box class={p.linesCls}>
+        <for each={p.lines} as="l" key={l.id}>
+          <rich spans={l.spans} cls="aff" tip=""/>
+        </for>
+      </box>
+    </if>
+    <if test={p.supports.length > 0}>
+      <box class="psups">
+        <for each={p.supports} as="s" key={s.id}>
+          <box class={s.cls}>
+            <gem-image src={s.icon} cls="gi"/>
+            <text class="gem-nm">{s.name}</text>
+            <if test={s.owned}>
+              <icon class="own" name="check"/>
+            </if>
+          </box>
+        </for>
+      </box>
+    </if>
+  </box>
+</component>
+
 <component name="passives" props="m">
   <if test={has(m.doneLabel)}>
     <button class="fold" label={m.doneLabel} on:activate={toggleDone}>
@@ -215,11 +282,11 @@
         <text class="rest">{m.doneRest}</text>
       </if>
       <for each={m.doneEarly} as="r" key={r.id}>
-        <step r={r}/>
+        <step r={r} cols={m.levelCols}/>
       </for>
       <box class={m.doneHeld ? "present held" : "present"}>
         <for each={m.doneLate} as="r" key={r.id}>
-          <step r={r}/>
+          <step r={r} cols={m.levelCols}/>
         </for>
         <now m={m}/>
         <box class="to-come">
@@ -247,23 +314,25 @@
     <text class="line-text px">{m.empty}</text>
   </if>
   <scroll class="rows">
-    <gem-rows rows={m.gemsDone}/>
+    <gem-rows rows={m.gemsDone} cols={m.levelCols}/>
     <if test={m.gemsOpen && m.gemRows.length > 0}>
       <box class="gem-split"/>
     </if>
-    <gem-rows rows={m.gemRows}/>
+    <gem-rows rows={m.gemRows} cols={m.levelCols}/>
     <if test={has(m.gemsMore)}>
       <button class="more" on:activate={moreGems}><more label={m.gemsMore} icon="chevron-down"/></button>
     </if>
   </scroll>
 </component>
 
-<!-- A slot's row but its chevron: the slot, the item or the advice's first line, the levels. -->
-<component name="slot-cells" props="s">
+<!-- A slot's row but its chevron: the slot, the item or the advice's first
+     line, its pin, the levels in a column. -->
+<component name="slot-cells" props="s cols">
   <text class="slot-nm">{s.label}</text>
   <rich spans={s.base} cls={s.open ? "slot-base open" : "slot-base"} tip={s.tip}/>
-  <if test={has(s.levels)}>
-    <text class="num">{s.levels}</text>
+  <pin-cell p={s.pin}/>
+  <if test={cols}>
+    <text class="num c-lvg">{s.levels}</text>
   </if>
 </component>
 
@@ -276,13 +345,13 @@
       <box class={s.cls}>
         <if test={s.more}>
           <button class="slot-hd" label={s.label} on:activate={toggleSlot(s.id)}>
-            <slot-cells s={s}/>
+            <slot-cells s={s} cols={m.levelCols}/>
             <icon class="chev" name={s.open ? "chevron-down" : "chevron-right"}/>
           </button>
         </if>
         <else>
           <box class="slot-hd">
-            <slot-cells s={s}/>
+            <slot-cells s={s} cols={m.levelCols}/>
             <box class="nochev"/>
           </box>
         </else>
@@ -388,9 +457,14 @@
       </if>
     </box>
     <now m={state.model}/>
-    <box class="rows whole">
-      <!-- The gap above the rows; first, so that a row that does not fit wraps out of sight. -->
+    <!-- Everything, in order: the frame cuts what it cannot show, even in
+         the middle of a block, and the player sizes the frame. -->
+    <box class="rows cut">
+      <!-- The gap above; inside, so that a step that fills the frame takes its place. -->
       <box class="z"/>
+      <for each={state.model.pins} as="p" key={p.id}>
+        <pinned p={p}/>
+      </for>
       <if test={state.model.finds.length > 0}>
         <box class="finds">
           <text class="lab">Gems to find</text>
@@ -402,22 +476,11 @@
               <text class="num ctx">{f.context}</text>
             </box>
           </for>
-          <if test={has(state.model.findsMore)}>
-            <text class="find-more">{state.model.findsMore}</text>
-          </if>
         </box>
       </if>
-      <for each={state.model.next} as="r" key={r.id}>
-        <if test={r.id == state.model.next[0].id}>
-          <box class="grp">
-            <text class="lab px">Next</text>
-            <step r={r}/>
-          </box>
-        </if>
-        <else>
-          <step r={r}/>
-        </else>
-      </for>
+      <if test={has(state.model.pinHint)}>
+        <text class="pin-hint">{state.model.pinHint}</text>
+      </if>
     </box>
   </else-if>
   <else-if test={state.model.screen == "note"}>

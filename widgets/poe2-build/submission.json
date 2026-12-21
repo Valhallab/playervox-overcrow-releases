@@ -10,7 +10,7 @@
     },
     {
       "permission": "storage",
-      "text": "Keeps, on this computer, the build chosen last and, for each build, the steps corrected by hand and the gems ticked (a few KB, the 24 builds used last)."
+      "text": "Keeps, on this computer, the build chosen last and, for each build, the steps corrected by hand, the gems ticked and the items pinned (a few KB, the 24 builds used last)."
     }
   ]
 }

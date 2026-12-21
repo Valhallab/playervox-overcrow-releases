@@ -2,7 +2,8 @@
    fills it, and every row shares the same left and right edges, clear of
    the bar the host draws over the right edge of what scrolls. */
 /* logic.ts counts some of these sizes to tell what fits in the game's
-   frame (GAME_CHROME, PART_GAP, BLOCK_HEAD, FIND_ROW…): they change together. */
+   frame (GAME_CHROME, PART_GAP, BLOCK_HEAD, FIND_ROW, PIN_HEAD…): they
+   change together. */
 .build {
   flex-direction: column;
   width: 100%;
@@ -36,6 +37,12 @@
 .finds,
 .empty,
 .more {
+  padding-left: 10px;
+  padding-right: 10px;
+}
+
+.pinned,
+.pin-hint {
   padding-left: 10px;
   padding-right: 10px;
 }
@@ -77,6 +84,54 @@
   flex-shrink: 0;
   margin-left: 3px;
 }
+
+/* A row's pin: always there, quiet; under the pointer brighter on a light
+   square; pinned, in the text's colour (never the accent of a box ticked).
+   It stands before the levels' column, away from the check box. */
+.pin {
+  width: 22px;
+  height: 22px;
+  margin: -3px 0;
+  border-radius: 6px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.pin-icon {
+  font-size: 13px;
+  color: var(--color-text-subtle);
+  opacity: 0.4;
+}
+
+.pin:hover { background: var(--color-surface-hover); }
+
+.pin:hover .pin-icon,
+.pin.on .pin-icon {
+  color: var(--color-text);
+  opacity: 1;
+}
+
+.pin-gap {
+  width: 22px;
+  flex-shrink: 0;
+}
+
+/* The right-hand columns: one width each, so that the pins line up. */
+.c-pts,
+.c-lv,
+.c-lvg {
+  text-align: end;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.c-pts { width: 34px; }
+
+.c-lv { width: 74px; }
+
+.c-lvg { width: 46px; }
 
 /* Header: the build is a drop-down, the whole row opens it. */
 .hd {
@@ -565,6 +620,31 @@ image,
   flex-shrink: 0;
 }
 
+/* Compact, above the pins: the name joins the line of "Take now" where the
+   frame is wide enough, else it takes its own line. */
+.cur.compact {
+  gap: 7px;
+  padding: 8px 8px 9px;
+}
+
+.cur-nm.in,
+.cur-nm.sm {
+  font-size: 13.5px;
+  line-height: 18px;
+}
+
+.cur-nm.in {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  margin: 0 0 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cur-nm.sm { margin-top: -2px; }
+
 /* In the game, a frame too small for the step cuts it inside its block:
    logic.ts counts on the few pixels of padding it gives up first. */
 .game .cur {
@@ -676,27 +756,15 @@ image,
   min-height: 0;
 }
 
-/* In the game: a row that does not fit whole is not shown. */
-.rows.whole {
-  flex-wrap: wrap;
-  align-content: start;
-  overflow: hidden;
-}
+/* In the game: everything, in order, and the frame cuts what it cannot
+   show, even in the middle of a block. No count: the player sizes the frame. */
+.rows.cut { overflow: hidden; }
 
-/* First in the column, so that the rows after it wrap out of sight. Its
-   height is the gap above them: it goes with them, and a step that fills
-   the frame takes its place. */
+/* The gap above what the game shows under the step: inside, so that a step
+   that fills the frame takes its place. */
 .z {
   width: 100%;
   height: 8px;
-  flex-shrink: 0;
-}
-
-/* A title never shows without its first row. */
-.grp {
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
   flex-shrink: 0;
 }
 
@@ -936,12 +1004,120 @@ image,
   text-overflow: ellipsis;
 }
 
-.find-more {
-  height: 18px;
-  padding-left: 28px;
-  font-size: 11px;
+/* Without a pin: where they come from, under the gems to find. */
+.pin-hint {
+  margin-top: 2px;
+  font-size: 10.5px;
+  line-height: 14px;
+  color: var(--color-text-subtle);
+  flex-shrink: 0;
+}
+
+/* In the game, what the player pinned: flat sections under the step, a
+   divider between them. */
+.pinned {
+  flex-direction: column;
+  padding-top: 9px;
+  padding-bottom: 10px;
+  border-top: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.pinned.top {
+  padding-top: 2px;
+  border-top: 0 solid transparent;
+}
+
+.ph {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 18px;
+}
+
+.ph.sk,
+.ph.nd { gap: 9px; }
+
+.ph .gi {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.ph-nm {
+  flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
+  font-size: 13.5px;
   line-height: 18px;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A skill owned: dimmed and ticked, as in the overlay. */
+.ph.has .ph-nm {
+  font-weight: 400;
+  color: var(--color-text-subtle);
+}
+
+.ph.unknown .ph-nm,
+.psup.unknown .gem-nm {
+  font-style: italic;
   color: var(--color-text-muted);
+}
+
+.own {
+  font-size: 12px;
+  color: var(--color-text-subtle);
+  flex-shrink: 0;
+}
+
+/* The advice of an item, whole width; the effects of a passive, under its name. */
+.affs {
+  flex-direction: column;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.affs.ind {
+  margin-top: 0;
+  padding-left: 35px;
+}
+
+.aff {
+  font-size: 11.5px;
+  line-height: 15px;
+  color: var(--color-text-secondary);
+}
+
+.psups {
+  flex-direction: column;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.psup {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  padding-left: 33px;
+  flex-shrink: 0;
+}
+
+.psup .gi {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.psup .gem-nm {
+  font-size: 12.5px;
+  line-height: 16px;
+  font-weight: 400;
 }
 
 /* Gear: a row per slot, the author's advice; the detail on demand. */
@@ -1000,6 +1176,9 @@ button.slot-hd:hover .chev { color: var(--color-text); }
 .slot.open .chev {
   margin-top: 7px;
 }
+
+/* The pin of a row opened stays on its first line. */
+.slot.open .pin { margin-top: 4px; }
 
 .slot-base.open {
   padding: 6px 0 3px;

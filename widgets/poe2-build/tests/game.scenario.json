@@ -1,7 +1,7 @@
 {
  "scenarioVersion": 1,
  "name": "game",
- "description": "In the game: the step to take, the gems to find, what comes next; a small frame keeps the step.",
+ "description": "In the game without a pin: the step to take, then every gem to find, the frame cutting what it cannot show; nothing comes next; a small frame keeps the step.",
  "host": {
   "mode": "passive",
   "size": {
@@ -2114,12 +2114,15 @@
     "text": [
      "Take now",
      "Gems to find",
-     "Next",
+     "Quartz Bloom",
      "42 / 52"
     ],
     "noText": [
      "Passives",
-     "Open builds folder"
+     "Open builds folder",
+     "Next",
+     "+ 13 gems",
+     "Pin items in the overlay to show them here."
     ]
    }
   },
