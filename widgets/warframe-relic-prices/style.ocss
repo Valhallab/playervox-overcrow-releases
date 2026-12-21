@@ -1,0 +1,452 @@
+/* Relic prices: the band D, above the reward cards. One logical pixel is
+   one game interface unit (a pixel at 1080p, the interface at 100 %): the
+   lengths are those of the validated mockup there. The frame is as wide as
+   the row of cards; each cell takes a card's width, the cards' gap between
+   two cells (`g0` to `g32`, below). */
+.strip {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-panel);
+}
+
+.cell {
+  flex-grow: 1;
+  flex-basis: 0px;
+  min-width: 0px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0px 14px 2px;
+}
+
+/* A separator in the gap between two cards. */
+.divider {
+  position: absolute;
+  top: 6px;
+  width: 1px;
+  height: 16px;
+  background: var(--color-border);
+}
+
+.value {
+  align-items: center;
+  gap: 5px;
+  min-width: 0px;
+}
+
+/* The wiki's platinum image is 333 by 285, the coin as high as the image
+   with a thin margin on each side: the coin is 14 high, as in the mockup,
+   and the margins are taken back. Centred as it is, it sits on the
+   numbers' visible centre within half a pixel at 100 %, 125 % and 150 %
+   (measured on the render: images land on whole pixels). */
+.platinum {
+  width: 16.4px;
+  height: 14px;
+  margin: 0px -1.1px 0px -0.9px;
+  flex-shrink: 0;
+}
+
+.price {
+  font-size: 18px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.unit,
+.note {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* A price late by more than 0.15 s: a bar that breathes in its place,
+   as light as the mockup's at its brightest. */
+.bar {
+  width: 22px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--color-text-subtle);
+  opacity: 0.625;
+  animation: breathe 1200ms ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  from { opacity: 0.625; }
+  to { opacity: 0.34; }
+}
+
+.note-icon {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* A price kept from before, the market out of reach: grey, with its age. */
+.cell.old .price {
+  color: var(--color-text-muted);
+}
+
+.age {
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+}
+
+.age-icon {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.age-text {
+  font-size: 12.5px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.ducats {
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+/* The wiki's ducats image is a 512 square, the coin 430 high in its middle
+   and 337 wide: the coin is 13 high, as in the mockup, and the margins are
+   taken back. Lowered by half a unit, onto the numbers' visible centre
+   (measured on the render, as the platinum). */
+.ducats-image {
+  width: 15.5px;
+  height: 15.5px;
+  margin: 0px -2.6px 0px -2.7px;
+  flex-shrink: 0;
+  top: 0.5px;
+}
+
+.ducats-count {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.ducats-count.top {
+  color: var(--color-text);
+}
+
+/* The best offer: larger, in the user's accent once its gauge lands. The
+   price turns and pops once, at that moment. */
+.cell.best .price {
+  font-size: 20px;
+  line-height: 22px;
+  color: var(--color-user-accent-text);
+  transform-origin: left;
+  animation: price-turn 1000ms linear 1 both, price-pop 420ms ease-out 480ms 1;
+}
+
+.cell.best .platinum {
+  width: 18.7px;
+  height: 16px;
+  margin: 0px -1.3px 0px -1.1px;
+}
+
+/* The gauge: the price against the best one, under the cell's content.
+   `size` holds the share (one class a percent, below). `fill` runs into
+   it once, gathering speed then slowing into the end, where `thump` makes
+   the bar swell for an instant. Over the best offer's gauge, `win` runs the
+   same course in the user's accent and lands harder: a white flash, a
+   larger swell, and the price's pop. */
+.gauge {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 3px;
+  height: 2px;
+}
+
+.track {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-text-subtle);
+  opacity: 0.3;
+}
+
+.size {
+  width: 100%;
+  height: 2px;
+  transform-origin: left;
+  /* A price read after the gauges landed changes them. */
+  transition: transform 200ms ease-out;
+}
+
+.thump {
+  width: 100%;
+  height: 2px;
+  animation: thump 240ms ease-out 480ms 1;
+}
+
+.fill {
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-text-subtle);
+  transform-origin: left;
+  animation: fill 500ms ease-in-out 1 both;
+}
+
+.cell.old .fill {
+  opacity: 0.5;
+}
+
+.win {
+  position: absolute;
+  left: 0px;
+  top: 0px;
+  width: 100%;
+  height: 2px;
+}
+
+.win-thump {
+  width: 100%;
+  height: 2px;
+  animation: win-thump 380ms ease-out 480ms 1;
+}
+
+.win-fill {
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-user-accent-outline);
+  transform-origin: left;
+  animation: fill 500ms ease-in-out 1 both, win-flash 1000ms linear 1;
+}
+
+/* Under the steel accent, the grey of the old prices: the best offer and
+   its gauge take the text colour. The gauge has no win-flash here: its own
+   colour is the flash's, which would start from the grey. */
+.neutral .cell.best .price {
+  color: var(--color-text);
+  animation: price-pop 420ms ease-out 480ms 1;
+}
+
+.neutral .win-fill {
+  background: var(--color-text);
+  animation: fill 500ms ease-in-out 1 both;
+}
+
+@keyframes fill {
+  from { transform: scale(0, 1); }
+  to { transform: scale(1, 1); }
+}
+
+@keyframes thump {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1, 2.2); }
+  100% { transform: scale(1, 1); }
+}
+
+@keyframes win-thump {
+  0% { transform: scale(1, 1); }
+  22% { transform: scale(1.012, 3.2); }
+  55% { transform: scale(1, 1.6); }
+  100% { transform: scale(1, 1); }
+}
+
+/* Accent while it runs, the text colour on landing, then accent again. */
+@keyframes win-flash {
+  0% { background-color: var(--color-user-accent-outline); }
+  46% { background-color: var(--color-user-accent-outline); }
+  50% { background-color: var(--color-text); }
+  100% { background-color: var(--color-user-accent-outline); }
+}
+
+/* The text colour until the gauge lands, then the accent. */
+@keyframes price-turn {
+  0% { color: var(--color-text); }
+  52% { color: var(--color-text); }
+  100% { color: var(--color-user-accent-text); }
+}
+
+@keyframes price-pop {
+  0% { transform: scale(1); }
+  28% { transform: scale(1.26); }
+  62% { transform: scale(0.97); }
+  100% { transform: scale(1); }
+}
+
+/* The cards' gap between two cells, and the separator in its middle. */
+.g0 { gap: 0px; }
+.g1 { gap: 1px; }
+.g2 { gap: 2px; }
+.g3 { gap: 3px; }
+.g4 { gap: 4px; }
+.g5 { gap: 5px; }
+.g6 { gap: 6px; }
+.g7 { gap: 7px; }
+.g8 { gap: 8px; }
+.g9 { gap: 9px; }
+.g10 { gap: 10px; }
+.g11 { gap: 11px; }
+.g12 { gap: 12px; }
+.g13 { gap: 13px; }
+.g14 { gap: 14px; }
+.g15 { gap: 15px; }
+.g16 { gap: 16px; }
+.g17 { gap: 17px; }
+.g18 { gap: 18px; }
+.g19 { gap: 19px; }
+.g20 { gap: 20px; }
+.g21 { gap: 21px; }
+.g22 { gap: 22px; }
+.g23 { gap: 23px; }
+.g24 { gap: 24px; }
+.g25 { gap: 25px; }
+.g26 { gap: 26px; }
+.g27 { gap: 27px; }
+.g28 { gap: 28px; }
+.g29 { gap: 29px; }
+.g30 { gap: 30px; }
+.g31 { gap: 31px; }
+.g32 { gap: 32px; }
+
+.g0 .divider,
+.g1 .divider { left: -1px; }
+.g2 .divider,
+.g3 .divider { left: -2px; }
+.g4 .divider,
+.g5 .divider { left: -3px; }
+.g6 .divider,
+.g7 .divider { left: -4px; }
+.g8 .divider,
+.g9 .divider { left: -5px; }
+.g10 .divider,
+.g11 .divider { left: -6px; }
+.g12 .divider,
+.g13 .divider { left: -7px; }
+.g14 .divider,
+.g15 .divider { left: -8px; }
+.g16 .divider,
+.g17 .divider { left: -9px; }
+.g18 .divider,
+.g19 .divider { left: -10px; }
+.g20 .divider,
+.g21 .divider { left: -11px; }
+.g22 .divider,
+.g23 .divider { left: -12px; }
+.g24 .divider,
+.g25 .divider { left: -13px; }
+.g26 .divider,
+.g27 .divider { left: -14px; }
+.g28 .divider,
+.g29 .divider { left: -15px; }
+.g30 .divider,
+.g31 .divider { left: -16px; }
+.g32 .divider { left: -17px; }
+
+.w-1 { transform: scale(0.01, 1); }
+.w-2 { transform: scale(0.02, 1); }
+.w-3 { transform: scale(0.03, 1); }
+.w-4 { transform: scale(0.04, 1); }
+.w-5 { transform: scale(0.05, 1); }
+.w-6 { transform: scale(0.06, 1); }
+.w-7 { transform: scale(0.07, 1); }
+.w-8 { transform: scale(0.08, 1); }
+.w-9 { transform: scale(0.09, 1); }
+.w-10 { transform: scale(0.1, 1); }
+.w-11 { transform: scale(0.11, 1); }
+.w-12 { transform: scale(0.12, 1); }
+.w-13 { transform: scale(0.13, 1); }
+.w-14 { transform: scale(0.14, 1); }
+.w-15 { transform: scale(0.15, 1); }
+.w-16 { transform: scale(0.16, 1); }
+.w-17 { transform: scale(0.17, 1); }
+.w-18 { transform: scale(0.18, 1); }
+.w-19 { transform: scale(0.19, 1); }
+.w-20 { transform: scale(0.2, 1); }
+.w-21 { transform: scale(0.21, 1); }
+.w-22 { transform: scale(0.22, 1); }
+.w-23 { transform: scale(0.23, 1); }
+.w-24 { transform: scale(0.24, 1); }
+.w-25 { transform: scale(0.25, 1); }
+.w-26 { transform: scale(0.26, 1); }
+.w-27 { transform: scale(0.27, 1); }
+.w-28 { transform: scale(0.28, 1); }
+.w-29 { transform: scale(0.29, 1); }
+.w-30 { transform: scale(0.3, 1); }
+.w-31 { transform: scale(0.31, 1); }
+.w-32 { transform: scale(0.32, 1); }
+.w-33 { transform: scale(0.33, 1); }
+.w-34 { transform: scale(0.34, 1); }
+.w-35 { transform: scale(0.35, 1); }
+.w-36 { transform: scale(0.36, 1); }
+.w-37 { transform: scale(0.37, 1); }
+.w-38 { transform: scale(0.38, 1); }
+.w-39 { transform: scale(0.39, 1); }
+.w-40 { transform: scale(0.4, 1); }
+.w-41 { transform: scale(0.41, 1); }
+.w-42 { transform: scale(0.42, 1); }
+.w-43 { transform: scale(0.43, 1); }
+.w-44 { transform: scale(0.44, 1); }
+.w-45 { transform: scale(0.45, 1); }
+.w-46 { transform: scale(0.46, 1); }
+.w-47 { transform: scale(0.47, 1); }
+.w-48 { transform: scale(0.48, 1); }
+.w-49 { transform: scale(0.49, 1); }
+.w-50 { transform: scale(0.5, 1); }
+.w-51 { transform: scale(0.51, 1); }
+.w-52 { transform: scale(0.52, 1); }
+.w-53 { transform: scale(0.53, 1); }
+.w-54 { transform: scale(0.54, 1); }
+.w-55 { transform: scale(0.55, 1); }
+.w-56 { transform: scale(0.56, 1); }
+.w-57 { transform: scale(0.57, 1); }
+.w-58 { transform: scale(0.58, 1); }
+.w-59 { transform: scale(0.59, 1); }
+.w-60 { transform: scale(0.6, 1); }
+.w-61 { transform: scale(0.61, 1); }
+.w-62 { transform: scale(0.62, 1); }
+.w-63 { transform: scale(0.63, 1); }
+.w-64 { transform: scale(0.64, 1); }
+.w-65 { transform: scale(0.65, 1); }
+.w-66 { transform: scale(0.66, 1); }
+.w-67 { transform: scale(0.67, 1); }
+.w-68 { transform: scale(0.68, 1); }
+.w-69 { transform: scale(0.69, 1); }
+.w-70 { transform: scale(0.7, 1); }
+.w-71 { transform: scale(0.71, 1); }
+.w-72 { transform: scale(0.72, 1); }
+.w-73 { transform: scale(0.73, 1); }
+.w-74 { transform: scale(0.74, 1); }
+.w-75 { transform: scale(0.75, 1); }
+.w-76 { transform: scale(0.76, 1); }
+.w-77 { transform: scale(0.77, 1); }
+.w-78 { transform: scale(0.78, 1); }
+.w-79 { transform: scale(0.79, 1); }
+.w-80 { transform: scale(0.8, 1); }
+.w-81 { transform: scale(0.81, 1); }
+.w-82 { transform: scale(0.82, 1); }
+.w-83 { transform: scale(0.83, 1); }
+.w-84 { transform: scale(0.84, 1); }
+.w-85 { transform: scale(0.85, 1); }
+.w-86 { transform: scale(0.86, 1); }
+.w-87 { transform: scale(0.87, 1); }
+.w-88 { transform: scale(0.88, 1); }
+.w-89 { transform: scale(0.89, 1); }
+.w-90 { transform: scale(0.9, 1); }
+.w-91 { transform: scale(0.91, 1); }
+.w-92 { transform: scale(0.92, 1); }
+.w-93 { transform: scale(0.93, 1); }
+.w-94 { transform: scale(0.94, 1); }
+.w-95 { transform: scale(0.95, 1); }
+.w-96 { transform: scale(0.96, 1); }
+.w-97 { transform: scale(0.97, 1); }
+.w-98 { transform: scale(0.98, 1); }
+.w-99 { transform: scale(0.99, 1); }
+.w-100 { transform: scale(1, 1); }

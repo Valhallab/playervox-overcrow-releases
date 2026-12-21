@@ -1,0 +1,361 @@
+{
+  "scenarioVersion": 1,
+  "name": "loading",
+  "description": "A screen whose prices wait for their turn: the previous screen just used the market's three requests of the second. Before 0.15 s only the ducats show; then a bar breathes in place of each price; three prices come at 1.1 s, the last one at 2.2 s, and only then do the gauges and the best offer land.",
+  "host": {
+    "startAt": 1797451200000,
+    "storage": {
+      "items": {
+        "/Lotus/Types/Recipes/WarframeRecipes/SevagothPrimeHelmetBlueprint": {
+          "s": "sevagoth_prime_neuroptics_blueprint",
+          "l": 1797379200000,
+          "d": 15,
+          "p": 2,
+          "a": 1797379200000
+        },
+        "/Lotus/Types/Recipes/Weapons/WeaponParts/AnkyrosPrimeBlade": {
+          "s": "ankyros_prime_blade",
+          "l": 1797379200000,
+          "d": 65,
+          "p": 8,
+          "a": 1797379200000
+        },
+        "/Lotus/Types/Recipes/Weapons/AkbroncoPrimeBlueprint": {
+          "s": "akbronco_prime_blueprint",
+          "l": 1797379200000,
+          "d": 15,
+          "p": 2,
+          "a": 1797379200000
+        },
+        "/Lotus/Types/Recipes/Weapons/WeaponParts/PrimeGalatineBlade": {
+          "s": "galatine_prime_blade",
+          "l": 1797379200000,
+          "d": 15,
+          "p": 5,
+          "a": 1797379200000
+        },
+        "/Lotus/Types/Recipes/WarframeRecipes/NekrosPrimeBlueprint": {
+          "s": "nekros_prime_blueprint",
+          "l": 1797379200000,
+          "d": 65,
+          "p": 12,
+          "a": 1797379200000
+        },
+        "/Lotus/Types/Recipes/WarframeRecipes/WukongPrimeSystemsBlueprint": {
+          "s": "wukong_prime_systems_blueprint",
+          "l": 1797379200000,
+          "d": 45,
+          "p": 7,
+          "a": 1797379200000
+        },
+        "/Lotus/Types/Recipes/WarframeRecipes/MiragePrimeChassisBlueprint": {
+          "s": "mirage_prime_chassis_blueprint",
+          "l": 1797379200000,
+          "d": 15,
+          "p": 3,
+          "a": 1797379200000
+        }
+      }
+    }
+  },
+  "fixtures": {
+    "http": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://wiki.warframe.com/images/PlatinumLarge.png"
+        },
+        "response": {
+          "status": 200,
+          "contentType": "image/png",
+          "bodyBase64": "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"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://wiki.warframe.com/images/OrokinDucats.png"
+        },
+        "response": {
+          "status": 200,
+          "contentType": "image/png",
+          "bodyBase64": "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"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.warframe.market/v2/orders/item/sevagoth_prime_neuroptics_blueprint/top"
+        },
+        "response": {
+          "status": 200,
+          "contentType": "application/json",
+          "body": "{\"apiVersion\":\"0.25.0\",\"data\":{\"sell\":[{\"id\":\"660000000000000000000000\",\"type\":\"sell\",\"platinum\":1,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000000\",\"ingameName\":\"nova-trader-1\",\"slug\":\"nova-trader-1\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000001\",\"type\":\"sell\",\"platinum\":2,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000001\",\"ingameName\":\"nova-trader-2\",\"slug\":\"nova-trader-2\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000002\",\"type\":\"sell\",\"platinum\":2,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000002\",\"ingameName\":\"nova-trader-3\",\"slug\":\"nova-trader-3\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000003\",\"type\":\"sell\",\"platinum\":3,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000003\",\"ingameName\":\"nova-trader-4\",\"slug\":\"nova-trader-4\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000004\",\"type\":\"sell\",\"platinum\":5,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000004\",\"ingameName\":\"nova-trader-5\",\"slug\":\"nova-trader-5\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000005\",\"type\":\"sell\",\"platinum\":10,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000005\",\"ingameName\":\"nova-trader-6\",\"slug\":\"nova-trader-6\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}}],\"buy\":[]},\"error\":null}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.warframe.market/v2/orders/item/ankyros_prime_blade/top"
+        },
+        "response": {
+          "status": 200,
+          "contentType": "application/json",
+          "body": "{\"apiVersion\":\"0.25.0\",\"data\":{\"sell\":[{\"id\":\"660000000000000000000000\",\"type\":\"sell\",\"platinum\":8,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000000\",\"ingameName\":\"nova-trader-1\",\"slug\":\"nova-trader-1\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000001\",\"type\":\"sell\",\"platinum\":9,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000001\",\"ingameName\":\"nova-trader-2\",\"slug\":\"nova-trader-2\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000002\",\"type\":\"sell\",\"platinum\":9,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000002\",\"ingameName\":\"nova-trader-3\",\"slug\":\"nova-trader-3\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000003\",\"type\":\"sell\",\"platinum\":10,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000003\",\"ingameName\":\"nova-trader-4\",\"slug\":\"nova-trader-4\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000004\",\"type\":\"sell\",\"platinum\":12,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000004\",\"ingameName\":\"nova-trader-5\",\"slug\":\"nova-trader-5\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000005\",\"type\":\"sell\",\"platinum\":17,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000005\",\"ingameName\":\"nova-trader-6\",\"slug\":\"nova-trader-6\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}}],\"buy\":[]},\"error\":null}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.warframe.market/v2/orders/item/akbronco_prime_blueprint/top"
+        },
+        "response": {
+          "status": 200,
+          "contentType": "application/json",
+          "body": "{\"apiVersion\":\"0.25.0\",\"data\":{\"sell\":[{\"id\":\"660000000000000000000000\",\"type\":\"sell\",\"platinum\":1,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000000\",\"ingameName\":\"nova-trader-1\",\"slug\":\"nova-trader-1\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000001\",\"type\":\"sell\",\"platinum\":2,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000001\",\"ingameName\":\"nova-trader-2\",\"slug\":\"nova-trader-2\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000002\",\"type\":\"sell\",\"platinum\":2,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000002\",\"ingameName\":\"nova-trader-3\",\"slug\":\"nova-trader-3\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000003\",\"type\":\"sell\",\"platinum\":3,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000003\",\"ingameName\":\"nova-trader-4\",\"slug\":\"nova-trader-4\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000004\",\"type\":\"sell\",\"platinum\":5,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000004\",\"ingameName\":\"nova-trader-5\",\"slug\":\"nova-trader-5\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000005\",\"type\":\"sell\",\"platinum\":10,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000005\",\"ingameName\":\"nova-trader-6\",\"slug\":\"nova-trader-6\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}}],\"buy\":[]},\"error\":null}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.warframe.market/v2/orders/item/galatine_prime_blade/top"
+        },
+        "response": {
+          "status": 200,
+          "contentType": "application/json",
+          "body": "{\"apiVersion\":\"0.25.0\",\"data\":{\"sell\":[{\"id\":\"660000000000000000000000\",\"type\":\"sell\",\"platinum\":3,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000000\",\"ingameName\":\"nova-trader-1\",\"slug\":\"nova-trader-1\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000001\",\"type\":\"sell\",\"platinum\":4,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000001\",\"ingameName\":\"nova-trader-2\",\"slug\":\"nova-trader-2\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000002\",\"type\":\"sell\",\"platinum\":4,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000002\",\"ingameName\":\"nova-trader-3\",\"slug\":\"nova-trader-3\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000003\",\"type\":\"sell\",\"platinum\":5,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000003\",\"ingameName\":\"nova-trader-4\",\"slug\":\"nova-trader-4\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000004\",\"type\":\"sell\",\"platinum\":7,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000004\",\"ingameName\":\"nova-trader-5\",\"slug\":\"nova-trader-5\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000005\",\"type\":\"sell\",\"platinum\":12,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000005\",\"ingameName\":\"nova-trader-6\",\"slug\":\"nova-trader-6\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}}],\"buy\":[]},\"error\":null}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.warframe.market/v2/orders/item/nekros_prime_blueprint/top"
+        },
+        "response": {
+          "status": 200,
+          "contentType": "application/json",
+          "body": "{\"apiVersion\":\"0.25.0\",\"data\":{\"sell\":[{\"id\":\"660000000000000000000000\",\"type\":\"sell\",\"platinum\":10,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000000\",\"ingameName\":\"nova-trader-1\",\"slug\":\"nova-trader-1\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000001\",\"type\":\"sell\",\"platinum\":11,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000001\",\"ingameName\":\"nova-trader-2\",\"slug\":\"nova-trader-2\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000002\",\"type\":\"sell\",\"platinum\":11,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000002\",\"ingameName\":\"nova-trader-3\",\"slug\":\"nova-trader-3\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000003\",\"type\":\"sell\",\"platinum\":12,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000003\",\"ingameName\":\"nova-trader-4\",\"slug\":\"nova-trader-4\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000004\",\"type\":\"sell\",\"platinum\":14,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000004\",\"ingameName\":\"nova-trader-5\",\"slug\":\"nova-trader-5\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000005\",\"type\":\"sell\",\"platinum\":19,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000005\",\"ingameName\":\"nova-trader-6\",\"slug\":\"nova-trader-6\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}}],\"buy\":[]},\"error\":null}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.warframe.market/v2/orders/item/wukong_prime_systems_blueprint/top"
+        },
+        "response": {
+          "status": 200,
+          "contentType": "application/json",
+          "body": "{\"apiVersion\":\"0.25.0\",\"data\":{\"sell\":[{\"id\":\"660000000000000000000000\",\"type\":\"sell\",\"platinum\":5,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000000\",\"ingameName\":\"nova-trader-1\",\"slug\":\"nova-trader-1\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000001\",\"type\":\"sell\",\"platinum\":6,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000001\",\"ingameName\":\"nova-trader-2\",\"slug\":\"nova-trader-2\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000002\",\"type\":\"sell\",\"platinum\":6,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000002\",\"ingameName\":\"nova-trader-3\",\"slug\":\"nova-trader-3\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000003\",\"type\":\"sell\",\"platinum\":7,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000003\",\"ingameName\":\"nova-trader-4\",\"slug\":\"nova-trader-4\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000004\",\"type\":\"sell\",\"platinum\":9,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000004\",\"ingameName\":\"nova-trader-5\",\"slug\":\"nova-trader-5\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000005\",\"type\":\"sell\",\"platinum\":14,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000005\",\"ingameName\":\"nova-trader-6\",\"slug\":\"nova-trader-6\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}}],\"buy\":[]},\"error\":null}"
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "https://api.warframe.market/v2/orders/item/mirage_prime_chassis_blueprint/top"
+        },
+        "response": {
+          "status": 200,
+          "contentType": "application/json",
+          "body": "{\"apiVersion\":\"0.25.0\",\"data\":{\"sell\":[{\"id\":\"660000000000000000000000\",\"type\":\"sell\",\"platinum\":2,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000000\",\"ingameName\":\"nova-trader-1\",\"slug\":\"nova-trader-1\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000001\",\"type\":\"sell\",\"platinum\":3,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000001\",\"ingameName\":\"nova-trader-2\",\"slug\":\"nova-trader-2\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000002\",\"type\":\"sell\",\"platinum\":3,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000002\",\"ingameName\":\"nova-trader-3\",\"slug\":\"nova-trader-3\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000003\",\"type\":\"sell\",\"platinum\":4,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000003\",\"ingameName\":\"nova-trader-4\",\"slug\":\"nova-trader-4\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000004\",\"type\":\"sell\",\"platinum\":6,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000004\",\"ingameName\":\"nova-trader-5\",\"slug\":\"nova-trader-5\",\"status\":\"ingame\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}},{\"id\":\"660000000000000000000005\",\"type\":\"sell\",\"platinum\":11,\"quantity\":1,\"perTrade\":1,\"visible\":true,\"user\":{\"id\":\"661000000000000000000005\",\"ingameName\":\"nova-trader-6\",\"slug\":\"nova-trader-6\",\"status\":\"online\",\"platform\":\"pc\",\"crossplay\":true,\"locale\":\"en\"}}],\"buy\":[]},\"error\":null}"
+        }
+      }
+    ]
+  },
+  "steps": [
+    {
+      "expect": {
+        "state": "running",
+        "drawn": false,
+        "fault": "none"
+      }
+    },
+    {
+      "gameEvents": {
+        "warframe": {
+          "info": {
+            "relicRewards": {
+              "cards": [
+                {
+                  "item": {
+                    "id": "sevagoth_prime_neuroptics_blueprint",
+                    "uniqueName": "/Lotus/StoreItems/Types/Recipes/WarframeRecipes/SevagothPrimeHelmetBlueprint",
+                    "name": "Sevagoth Prime Neuroptics Blueprint"
+                  }
+                },
+                {
+                  "item": {
+                    "id": "ankyros_prime_blade",
+                    "uniqueName": "/Lotus/StoreItems/Types/Recipes/Weapons/WeaponParts/AnkyrosPrimeBlade",
+                    "name": "Ankyros Prime Blade"
+                  }
+                },
+                {
+                  "item": {
+                    "id": "akbronco_prime_blueprint",
+                    "uniqueName": "/Lotus/StoreItems/Types/Recipes/Weapons/AkbroncoPrimeBlueprint",
+                    "name": "Akbronco Prime Blueprint"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "drawn": true
+      }
+    },
+    {
+      "advance": {
+        "ms": 100
+      }
+    },
+    {
+      "gameEvents": {
+        "warframe": {
+          "info": {
+            "relicRewards": {
+              "state": "closed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "advance": {
+        "ms": 100
+      }
+    },
+    {
+      "gameEvents": {
+        "warframe": {
+          "info": {
+            "relicRewards": {
+              "cards": [
+                {
+                  "item": {
+                    "id": "galatine_prime_blade",
+                    "uniqueName": "/Lotus/StoreItems/Types/Recipes/Weapons/WeaponParts/PrimeGalatineBlade",
+                    "name": "Galatine Prime Blade"
+                  }
+                },
+                {
+                  "item": {
+                    "id": "nekros_prime_blueprint",
+                    "uniqueName": "/Lotus/StoreItems/Types/Recipes/WarframeRecipes/NekrosPrimeBlueprint",
+                    "name": "Nekros Prime Blueprint"
+                  }
+                },
+                {
+                  "item": {
+                    "id": "wukong_prime_systems_blueprint",
+                    "uniqueName": "/Lotus/StoreItems/Types/Recipes/WarframeRecipes/WukongPrimeSystemsBlueprint",
+                    "name": "Wukong Prime Systems Blueprint"
+                  }
+                },
+                {
+                  "item": {
+                    "id": "mirage_prime_chassis_blueprint",
+                    "uniqueName": "/Lotus/StoreItems/Types/Recipes/WarframeRecipes/MiragePrimeChassisBlueprint",
+                    "name": "Mirage Prime Chassis Blueprint"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "drawn": true,
+        "text": [
+          "15",
+          "65",
+          "45"
+        ],
+        "noText": [
+          "11"
+        ],
+        "image": "empty",
+        "fault": "none"
+      }
+    },
+    {
+      "advance": {
+        "ms": 150
+      }
+    },
+    {
+      "expect": {
+        "image": "loading",
+        "noText": [
+          "11"
+        ],
+        "fault": "none"
+      }
+    },
+    {
+      "advance": {
+        "ms": 750
+      }
+    },
+    {
+      "expect": {
+        "text": [
+          "4",
+          "11",
+          "6"
+        ],
+        "image": "partial",
+        "fault": "none"
+      }
+    },
+    {
+      "advance": {
+        "ms": 1100
+      }
+    },
+    {
+      "advance": {
+        "ms": 1500
+      }
+    },
+    {
+      "expect": {
+        "text": [
+          "4",
+          "11",
+          "6",
+          "3"
+        ],
+        "image": "loaded",
+        "fault": "none"
+      }
+    },
+    {
+      "advance": {
+        "ms": 10000
+      }
+    },
+    {
+      "gameEvents": {
+        "warframe": {
+          "info": {
+            "relicRewards": {
+              "state": "closed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "drawn": false,
+        "fault": "none"
+      }
+    }
+  ]
+}

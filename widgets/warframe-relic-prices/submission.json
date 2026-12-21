@@ -1,0 +1,32 @@
+{
+  "justifications": [
+    {
+      "permission": "gameEvent:warframe.relicRewards",
+      "text": "Reads the cards of Warframe's relic reward screen as PlayerVox OverCrow gives them (the item of each card and the width of the row), to show each item's price and ducats above its card while the screen is open. The cards hold no personal data."
+    },
+    {
+      "permission": "network:GET https://api.warframe.market/v2/orders/item/{slug}/top",
+      "text": "Loads the cheapest offers of each item on the screen, to show its price: the middle of the five cheapest sellers in game or online. Three requests at most a second, as warframe.market asks."
+    },
+    {
+      "permission": "network:GET https://api.warframe.market/v2/item/{slug}",
+      "text": "Loads an item's ducats, and checks that the market's item is the card's (same game key). Once per item, then kept on this computer."
+    },
+    {
+      "permission": "network:GET https://api.warframe.market/v2/items",
+      "text": "Loads warframe.market's public catalog only when an item's English name is not its name on the market (Cobra & Crane Prime Blade), to find it by the game's key; or to tell that the market does not sell it (Forma Blueprint). Read once per screen at most."
+    },
+    {
+      "permission": "network:GET https://wiki.warframe.com/images/PlatinumLarge.png",
+      "text": "The game's platinum coin, from the official Warframe wiki, shown before each price. Loaded at start, never packaged; the widget writes \"pl\" without it."
+    },
+    {
+      "permission": "network:GET https://wiki.warframe.com/images/OrokinDucats.png",
+      "text": "The game's ducat coin, from the official Warframe wiki, shown before each count of ducats. Loaded at start, never packaged; the widget writes \"ducats\" without it."
+    },
+    {
+      "permission": "storage",
+      "text": "Keeps, on this computer, the market's name, the ducats and the last price of the items seen (the 200 latest, under 64 KB): ducats show at once, and the last price, in grey with its age, when warframe.market cannot be reached."
+    }
+  ]
+}

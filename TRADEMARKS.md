@@ -28,3 +28,13 @@ widget shows them to a player; these files
 (`widgets/poe2-build/tests/preview/*.png`, `widgets/poe2-build/assets/preview.png`
 and `widgets/poe2-build/tests/reference/preview/preview.png`) are not covered
 by the MIT license. PlayerVox is not affiliated with Grinding Gear Games.
+
+Warframe is a trademark of Digital Extremes. The Relic prices widget's
+catalog preview shows the game's images, © Digital Extremes, as a player
+sees them in the game; these files
+(`widgets/warframe-relic-prices/tests/preview/*.png`,
+`widgets/warframe-relic-prices/assets/preview.png`,
+`widgets/warframe-relic-prices/tests/reference/preview/preview.png` and the
+coin images inside `widgets/warframe-relic-prices/tests/preview.scenario.json`)
+are not covered by the MIT license. PlayerVox is not affiliated with Digital
+Extremes.

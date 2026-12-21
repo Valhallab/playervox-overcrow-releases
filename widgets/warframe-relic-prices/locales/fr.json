@@ -1,0 +1,12 @@
+{
+  "platinum": "Platine",
+  "ducats": "Ducats",
+  "platinum-unit": "pl",
+  "ducats-unit": "ducats",
+  "untradable": "Non échangeable",
+  "unread": "Illisible",
+  "no-price": "Sans prix",
+  "age-minutes": "{count} min",
+  "age-hours": "{count} h",
+  "age-days": "{count} j"
+}

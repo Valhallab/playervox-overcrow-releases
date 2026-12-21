@@ -1,6 +1,7 @@
 // The PNG reader and writer of the scripts, and the composition of a
 // marketplace preview: the stage it picks, the frame it draws, what it
-// refuses.
+// refuses, and where a widget drawn on demand goes beside the cards it
+// follows.
 import assert from "node:assert/strict";
 import { crc32 } from "node:zlib";
 import test from "node:test";
@@ -9,6 +10,8 @@ import {
   STAGES,
   STAGE_COLOUR,
   STAGE_MARGIN,
+  ON_DEMAND_ROWS,
+  composeOnDemandPreview,
   composePreview,
   frameTokens,
 } from "../scripts/compose-previews.mjs";
@@ -101,4 +104,30 @@ test("the composition is the same twice", () => {
   const first = composePreview(content, tokens);
   const second = composePreview(content, tokens);
   assert.deepEqual(Buffer.from(first.pixels), Buffer.from(second.pixels));
+});
+
+test("a widget drawn on demand shows beside the cards it follows, without a frame", () => {
+  const { cardWidth, gap } = ON_DEMAND_ROWS["warframe.relicRewards"];
+  const card = image(cardWidth * DENSITY, 300, (x, y) => (x === 0 && y === 0 ? [0, 0, 0, 0] : [100, 100, 100, 255]));
+  const band = image((2 * cardWidth + gap) * DENSITY, 45, () => [200, 200, 200, 255]);
+  const onDemand = { during: "warframe.relicRewards", frame: { side: "above", margin: 4, height: 30 } };
+  const preview = composeOnDemandPreview(band, [card, card], onDemand);
+  assert.deepEqual([preview.width, preview.height], [840, 630], "the smallest stage that holds them");
+  const left = (840 - band.width) / 2;
+  const top = Math.floor((630 - (45 + 4 * DENSITY + 300)) / 2);
+  const red = (x, y) => at(preview, x, y)[0];
+  assert.equal(red(left, top), 200, "the band first");
+  assert.equal(red(left, top + 44), 200);
+  assert.deepEqual(at(preview, left, top + 45), [...stage, 255], "then the margin, on the stage: 4 points");
+  assert.equal(red(left + 1, top + 50), stage[0]);
+  assert.deepEqual(at(preview, left, top + 51), [...stage, 255], "a card's transparent pixel shows the stage");
+  assert.equal(red(left + 1, top + 51), 100, "then the cards");
+  assert.equal(red(left + cardWidth * DENSITY, top + 60), stage[0], "the cards' gap: 4 points");
+  assert.equal(red(left + (cardWidth + gap) * DENSITY + 1, top + 60), 100);
+  assert.equal(red(left - 1, top), stage[0], "no frame around the band");
+  const below = composeOnDemandPreview(band, [card, card], { ...onDemand, frame: { ...onDemand.frame, side: "below" } });
+  assert.equal(at(below, left + 1, top)[0], 100, "below: the cards first");
+  assert.equal(at(below, left, top + 300 + 4 * DENSITY)[0], 200, "then the band");
+  assert.throws(() => composeOnDemandPreview(band, [card], onDemand), /not the row of its 1 card/);
+  assert.throws(() => composeOnDemandPreview(band, [card, card], { ...onDemand, during: "elsewhere" }), /no reference row/);
 });

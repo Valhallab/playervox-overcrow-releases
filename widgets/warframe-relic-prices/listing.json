@@ -1,0 +1,19 @@
+{
+  "author": "PlayerVox",
+  "spdxLicense": "MIT",
+  "sourceUrl": "https://github.com/Valhallab/playervox-overcrow-releases/tree/main/widgets/warframe-relic-prices",
+  "preview": "assets/preview.png",
+  "defaultLocale": "en",
+  "localizations": [
+    {
+      "locale": "en",
+      "name": "Relic prices",
+      "description": "Above the cards of Warframe's relic reward screen: what each item sells for on warframe.market, its ducats, and the best offer. Live prices from warframe.market: the middle of the five cheapest sellers in game or online. Coin images from the official Warframe wiki, © Digital Extremes. PlayerVox is not affiliated with Digital Extremes or warframe.market."
+    },
+    {
+      "locale": "fr",
+      "name": "Prix des reliques",
+      "description": "Au-dessus des cartes de récompense des reliques de Warframe : le prix de chaque objet sur warframe.market, ses ducats et la meilleure offre. Prix en direct depuis warframe.market : le prix médian des cinq vendeurs les moins chers en jeu ou en ligne. Images des pièces : wiki officiel de Warframe, © Digital Extremes. PlayerVox n’est pas affilié à Digital Extremes ni à warframe.market."
+    }
+  ]
+}

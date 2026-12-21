@@ -691,6 +691,7 @@ Les [widgets de référence](widgets.md) qui suivent Warframe :
 | [Chasse aux Eidolons](../../../widgets/warframe-eidolon-hunt/) | `warframe.eidolons`, `warframe.location`, `warframe.world` |
 | [Briefing de mission](../../../widgets/warframe-mission-briefing/) | `warframe.mission`, `warframe.world` |
 | [Récompenses de mission](../../../widgets/warframe-mission-rewards/) | `warframe.mission`, `warframe.progress`, `warframe.rewards`, `warframe.world` |
+| [Prix des reliques](../../../widgets/warframe-relic-prices/) | `warframe.relicRewards` |
 
 ## Listes des ID
 

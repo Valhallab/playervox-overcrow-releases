@@ -1,7 +1,8 @@
 // Every widget of the repository declares a marketplace preview, and that
 // preview is exactly the composition of the image its `preview` scenario
 // captures: the widget in its overlay frame, at its real size, on one of the
-// 4:3 stages (scripts/compose-previews.mjs). A preview cannot drift from
+// 4:3 stages (scripts/compose-previews.mjs), or, for a widget drawn on
+// demand, beside what it follows in the game. A preview cannot drift from
 // what the widget renders once its references are re-recorded.
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -11,8 +12,7 @@ import {
   STAGES,
   STAGE_COLOUR,
   PREVIEW_SCALE,
-  capturePath,
-  composePreview,
+  composeWidgetPreview,
   frameTokens,
   previewPath,
 } from "../scripts/compose-previews.mjs";
@@ -60,7 +60,7 @@ for (const widget of widgets) {
       STAGES.some((stage) => stage.width === preview.width && stage.height === preview.height),
       `a preview is one of the stages, not ${preview.width} × ${preview.height}`,
     );
-    const composed = composePreview(decodePng(readFileSync(capturePath(widget))), tokens);
+    const composed = composeWidgetPreview(widget, tokens);
     assert.equal(preview.width, composed.width);
     assert.equal(preview.height, composed.height);
     assert.ok(

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "apiVersion": 1,
+  "id": "com.playervox.overcrow.warframe.relic-prices",
+  "version": "1.0.0",
+  "name": {
+    "en": "Relic prices",
+    "fr": "Prix des reliques"
+  },
+  "sizing": {
+    "fit": "none",
+    "preferred": {
+      "width": 964,
+      "height": 30
+    },
+    "min": {
+      "width": 160,
+      "height": 30
+    },
+    "max": {
+      "width": 1376,
+      "height": 30
+    }
+  },
+  "accent": "user-roles",
+  "permissions": {
+    "network": [
+      {
+        "origin": "https://api.warframe.market",
+        "method": "GET",
+        "path": "/v2/orders/item/{slug}/top",
+        "pathParams": {
+          "slug": {
+            "type": "slug",
+            "maxLength": 96
+          }
+        },
+        "maxResponseBytes": 65536
+      },
+      {
+        "origin": "https://api.warframe.market",
+        "method": "GET",
+        "path": "/v2/item/{slug}",
+        "pathParams": {
+          "slug": {
+            "type": "slug",
+            "maxLength": 96
+          }
+        },
+        "maxResponseBytes": 16384
+      },
+      {
+        "origin": "https://api.warframe.market",
+        "method": "GET",
+        "path": "/v2/items",
+        "maxResponseBytes": 3145728
+      },
+      {
+        "origin": "https://wiki.warframe.com",
+        "method": "GET",
+        "path": "/images/PlatinumLarge.png",
+        "maxResponseBytes": 131072
+      },
+      {
+        "origin": "https://wiki.warframe.com",
+        "method": "GET",
+        "path": "/images/OrokinDucats.png",
+        "maxResponseBytes": 65536
+      }
+    ],
+    "storage": true,
+    "gameEvents": [
+      "warframe.relicRewards"
+    ]
+  },
+  "onDemand": {
+    "during": "warframe.relicRewards",
+    "frame": {
+      "side": "above",
+      "margin": 4,
+      "height": 30
+    }
+  }
+}

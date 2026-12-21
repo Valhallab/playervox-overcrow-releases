@@ -662,6 +662,7 @@ The [reference widgets](widgets.md) that follow Warframe:
 | [Eidolon hunt](../../../widgets/warframe-eidolon-hunt/) | `warframe.eidolons`, `warframe.location`, `warframe.world` |
 | [Mission briefing](../../../widgets/warframe-mission-briefing/) | `warframe.mission`, `warframe.world` |
 | [Mission rewards](../../../widgets/warframe-mission-rewards/) | `warframe.mission`, `warframe.progress`, `warframe.rewards`, `warframe.world` |
+| [Relic prices](../../../widgets/warframe-relic-prices/) | `warframe.relicRewards` |
 
 ## ID lists
 

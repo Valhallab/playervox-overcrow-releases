@@ -1,0 +1,64 @@
+<!-- The band above the reward cards: one cell a card, as wide as the card,
+     with the cards' gap between cells. Platinum and price on the left, the
+     ducats on the right, the gauge under them once every price is known. -->
+<box class={stripClass(state.gap, state.neutral)}>
+  <for each={state.cells} as="cell" key={cell.key}>
+    <box class={cellClass(cell)} label={cell.label}>
+      <if test={cell.divider}><box class="divider"/></if>
+      <if test={cell.kind == "price" || cell.kind == "wait" || cell.kind == "empty"}>
+        <box class="value">
+          <if test={state.platinumImage != ""}><image class="platinum" src={state.platinumImage} label={t("platinum")}/></if>
+          <if test={cell.kind == "price"}>
+            <text class="price">{cell.price}</text>
+            <if test={state.platinumImage == ""}><text class="unit">{t("platinum-unit")}</text></if>
+            <if test={cell.old}>
+              <box class="age">
+                <icon class="age-icon" name="rotate-ccw-clock"/>
+                <text class="age-text">{cell.age}</text>
+              </box>
+            </if>
+          </if>
+          <else-if test={cell.kind == "wait"}>
+            <box class="bar"/>
+          </else-if>
+        </box>
+      </if>
+      <else-if test={cell.kind == "unread"}>
+        <box class="value">
+          <icon class="note-icon" name="scan-line"/>
+          <text class="note">{t("unread")}</text>
+        </box>
+      </else-if>
+      <else-if test={cell.kind == "untradable"}>
+        <text class="note">{t("untradable")}</text>
+      </else-if>
+      <else>
+        <text class="note">{t("no-price")}</text>
+      </else>
+      <if test={cell.ducats != ""}>
+        <box class="ducats">
+          <if test={state.ducatsImage != ""}><image class="ducats-image" src={state.ducatsImage} label={t("ducats")}/></if>
+          <text class={cell.topDucats ? "ducats-count top" : "ducats-count"}>{cell.ducats}</text>
+          <if test={state.ducatsImage == ""}><text class="unit">{t("ducats-unit")}</text></if>
+        </box>
+      </if>
+      <if test={cell.share > 0}>
+        <box class="gauge">
+          <box class="track"/>
+          <box class={sizeClass(cell.share)}>
+            <box class="thump">
+              <box class="fill"/>
+            </box>
+          </box>
+          <if test={cell.best}>
+            <box class="win">
+              <box class="win-thump">
+                <box class="win-fill"/>
+              </box>
+            </box>
+          </if>
+        </box>
+      </if>
+    </box>
+  </for>
+</box>
