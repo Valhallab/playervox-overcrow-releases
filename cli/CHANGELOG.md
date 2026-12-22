@@ -7,6 +7,16 @@ change between betas; 1.0.0 will freeze them under semantic versioning.
 The CLI's version enters no package: a package depends only on the
 widget's sources and the embedded SDK.
 
+## 1.0.0-beta.17
+
+Released in the creator tools ZIPs of PlayerVox OverCrow 0.15.0-beta.3's
+GitHub release, `overcrow-creator-tools-0.15.0-beta.3-<platform>.zip`,
+beside the headless runtime it pins.
+
+- It pins the headless runtime of PlayerVox OverCrow 0.15.0-beta.3. Nothing
+  else changes for a widget.
+- It embeds `@overcrow/sdk` 1.8.0.
+
 ## 1.0.0-beta.16
 
 Released in the creator tools ZIPs of PlayerVox OverCrow 0.15.0-beta.2's
