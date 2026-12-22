@@ -9,7 +9,7 @@ runtime surface 0.1, which OverCrow keeps for widget API v1.
 
 ## 1.8.0
 
-Not released yet. Ships with the release of PlayerVox OverCrow that reads
+Ships with PlayerVox OverCrow 0.15.0-beta.1, the first release that reads
 Warframe's relic reward screen:
 
 - The `warframe.relicRewards` feature of `permissions.gameEvents`:
