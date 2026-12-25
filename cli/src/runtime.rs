@@ -37,7 +37,7 @@ pub const PIN: Option<Pin> = Some(Pin {
         ),
         (
             "windows-x86_64",
-            "cdc931f34edb12574dceb62965159d79d820a05172b1909b1fc35e11f7d450b0",
+            "308024f54862f92ea6115e76c9fa072045dc257ad02d0b64cab15a772daa4a4d",
         ),
     ],
 });
