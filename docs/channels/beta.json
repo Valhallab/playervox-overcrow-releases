@@ -6,139 +6,139 @@
       "linux-x86_64": {
         "files": [
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-linux-x86_64/README.txt",
-            "sha256": "745e167e192e19c7266a6965434828d486e33640eda743880e37ab9bf22f55c8",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-linux-x86_64/README.txt",
+            "sha256": "30264ed2cffb9d80187cf11b7e5a2501792ed256a2c2b5c8f453d0f85b8f2712",
             "size": 1648
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-linux-x86_64/SHA256SUMS",
-            "sha256": "6e3b4b519b0ef64affeb570ef29a5c64c88a4d814008fa3d8da3f567b9da8b87",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-linux-x86_64/SHA256SUMS",
+            "sha256": "8ecf3059542208bac76c1567be0f274e2dc0fb9f3639b1093b610bfd86b2d266",
             "size": 802
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-linux-x86_64/cli.json",
-            "sha256": "09f86fefd5698e0a3a0734ba148c43c12919a94005daec8f3898db26921e4030",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-linux-x86_64/cli.json",
+            "sha256": "2cf2d317288981c0ddef8cac3c44aac78b76af89bb1db8417903f78cc51ac86b",
             "size": 1022
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-linux-x86_64/overcrow-widget-1.0.0-beta.16-LICENSE.txt",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-linux-x86_64/overcrow-widget-1.0.0-beta.17-LICENSE.txt",
             "sha256": "c159eef41245fe20d4cd29fc33a0e88a85f47b53ac321f266abfb7b707aee8c3",
             "size": 1071
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-linux-x86_64/overcrow-widget-1.0.0-beta.16-THIRD-PARTY-NOTICES.md",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-linux-x86_64/overcrow-widget-1.0.0-beta.17-THIRD-PARTY-NOTICES.md",
             "sha256": "836bd9b9224d80e77e44f83f286d573c81acbdf86969f3eec126cd068c6ae23b",
             "size": 212100
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-linux-x86_64/overcrow-widget-1.0.0-beta.16-linux-x86_64",
-            "sha256": "9dbd364d53b62058b29976eb870c1fed9f48810ac86234565f6e3f7faed06104",
-            "size": 10442128
+            "path": "overcrow-creator-tools-0.15.0-beta.3-linux-x86_64/overcrow-widget-1.0.0-beta.17-linux-x86_64",
+            "sha256": "9b8c8af71f8465b781bc0cfe9c8091c38323bcea77eb0cad03958dc9eafbdbe4",
+            "size": 10442768
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-linux-x86_64/overcrow-widget-headless-0.15.0-beta.2-LICENSE.md",
-            "sha256": "a7c2548f88c86538b1a754ed27421b9dfa9421f6f0044dbc07d0b49652fb5bd5",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-linux-x86_64/overcrow-widget-headless-0.15.0-beta.3-LICENSE.md",
+            "sha256": "0a01343078efd0a3374c21d6e0143ebab2ad175296945522c094c84232cabb48",
             "size": 253876
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-linux-x86_64/overcrow-widget-headless-0.15.0-beta.2-linux-x86_64",
-            "sha256": "592a1b2143ac9ac4387fbac115bf7ba24e5bc467dbb07809b2b4f11dfd325053",
-            "size": 30524824
+            "path": "overcrow-creator-tools-0.15.0-beta.3-linux-x86_64/overcrow-widget-headless-0.15.0-beta.3-linux-x86_64",
+            "sha256": "cd0e21093b25601a016315153bb3f5ddac65df8b13028204e12cc3bbe7a954a8",
+            "size": 30533432
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-linux-x86_64/runtimes.json",
-            "sha256": "34c4c2f8e01f70c5dfd2977e1c4d1e1e0c2b771823fb484b4671637b4f9689d1",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-linux-x86_64/runtimes.json",
+            "sha256": "bbce20d52b78442ad04ca096bce0cab2d5690a6c7a342e321decb14aa64af797",
             "size": 778
           }
         ],
-        "name": "overcrow-creator-tools-0.15.0-beta.2-linux-x86_64.zip",
-        "sha256": "88b6105b8f41056c7809824843e4de50a8302ca68599a8be70ed426e61c83b37",
-        "size": 18622141,
-        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.2/overcrow-creator-tools-0.15.0-beta.2-linux-x86_64.zip"
+        "name": "overcrow-creator-tools-0.15.0-beta.3-linux-x86_64.zip",
+        "sha256": "e90e99a3dcbc38673ba96ad7bbd66ba94d3ca2c942a41a1fc70188d054d55559",
+        "size": 18626233,
+        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.3/overcrow-creator-tools-0.15.0-beta.3-linux-x86_64.zip"
       },
       "windows-x86_64": {
         "files": [
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-windows-x86_64/README.txt",
-            "sha256": "2c603855ed6cf1cee825e601607c736b07097dbbf65625b8ecb1e0d17a871134",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-windows-x86_64/README.txt",
+            "sha256": "ee6f9e9bafaad0802f25405b3d58e422986a398389d303d29275c2c894780bdf",
             "size": 1467
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-windows-x86_64/SHA256SUMS",
-            "sha256": "77ef82a253faa5bf02597c5d7515d2ed1b7576e75c24954ead9cdbf0bd141f89",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-windows-x86_64/SHA256SUMS",
+            "sha256": "8301b9bd5dd5c122f0f19d1ad0f477628cf1a960ed8fa18b9b26f0ab574f7c66",
             "size": 814
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-windows-x86_64/cli.json",
-            "sha256": "09f86fefd5698e0a3a0734ba148c43c12919a94005daec8f3898db26921e4030",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-windows-x86_64/cli.json",
+            "sha256": "2cf2d317288981c0ddef8cac3c44aac78b76af89bb1db8417903f78cc51ac86b",
             "size": 1022
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-windows-x86_64/overcrow-widget-1.0.0-beta.16-LICENSE.txt",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-windows-x86_64/overcrow-widget-1.0.0-beta.17-LICENSE.txt",
             "sha256": "c159eef41245fe20d4cd29fc33a0e88a85f47b53ac321f266abfb7b707aee8c3",
             "size": 1071
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-windows-x86_64/overcrow-widget-1.0.0-beta.16-THIRD-PARTY-NOTICES.md",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-windows-x86_64/overcrow-widget-1.0.0-beta.17-THIRD-PARTY-NOTICES.md",
             "sha256": "836bd9b9224d80e77e44f83f286d573c81acbdf86969f3eec126cd068c6ae23b",
             "size": 212100
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-windows-x86_64/overcrow-widget-1.0.0-beta.16-windows-x86_64.exe",
-            "sha256": "e8bc2a35f19e9f4fee0d266403e6aa61da26c0e4a161a897de8ef96a96c01119",
-            "size": 10431488
+            "path": "overcrow-creator-tools-0.15.0-beta.3-windows-x86_64/overcrow-widget-1.0.0-beta.17-windows-x86_64.exe",
+            "sha256": "63ec29555ba89a52e2327eef7e26b86b9e9c9b55a881cb64309c90e2fecaf957",
+            "size": 10433024
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-windows-x86_64/overcrow-widget-headless-0.15.0-beta.2-LICENSE.md",
-            "sha256": "a7c2548f88c86538b1a754ed27421b9dfa9421f6f0044dbc07d0b49652fb5bd5",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-windows-x86_64/overcrow-widget-headless-0.15.0-beta.3-LICENSE.md",
+            "sha256": "0a01343078efd0a3374c21d6e0143ebab2ad175296945522c094c84232cabb48",
             "size": 253876
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-windows-x86_64/overcrow-widget-headless-0.15.0-beta.2-windows-x86_64.exe",
-            "sha256": "43e6d5fdaed5a300153c06a57d2a661940b02223d763c42d8c5b86c4545e52fa",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-windows-x86_64/overcrow-widget-headless-0.15.0-beta.3-windows-x86_64.exe",
+            "sha256": "308024f54862f92ea6115e76c9fa072045dc257ad02d0b64cab15a772daa4a4d",
             "size": 32207872
           },
           {
-            "path": "overcrow-creator-tools-0.15.0-beta.2-windows-x86_64/runtimes.json",
-            "sha256": "34c4c2f8e01f70c5dfd2977e1c4d1e1e0c2b771823fb484b4671637b4f9689d1",
+            "path": "overcrow-creator-tools-0.15.0-beta.3-windows-x86_64/runtimes.json",
+            "sha256": "bbce20d52b78442ad04ca096bce0cab2d5690a6c7a342e321decb14aa64af797",
             "size": 778
           }
         ],
-        "name": "overcrow-creator-tools-0.15.0-beta.2-windows-x86_64.zip",
-        "sha256": "b0732cbcc2d5c1119a15ee2410ac5a097e0e6455c19716c9292169cd2d0c22a9",
-        "size": 18709553,
-        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.2/overcrow-creator-tools-0.15.0-beta.2-windows-x86_64.zip"
+        "name": "overcrow-creator-tools-0.15.0-beta.3-windows-x86_64.zip",
+        "sha256": "5a18bcb9dd262c25c0fcf74e408f2ab855bae24c5d74aeb247d1d69bf2ef50f2",
+        "size": 18710581,
+        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.3/overcrow-creator-tools-0.15.0-beta.3-windows-x86_64.zip"
       }
     },
     "platforms": {
       "linux-arch-x64": {
-        "name": "overcrow-bin-0.15.0beta2-1-x86_64.pkg.tar.zst",
-        "sha256": "11af5efd26ab8a30ee33ffdfde5318aba424929196e815c04b5f0ab145b8bd28",
-        "size": 54465033,
-        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.2/overcrow-bin-0.15.0beta2-1-x86_64.pkg.tar.zst"
+        "name": "overcrow-bin-0.15.0beta3-1-x86_64.pkg.tar.zst",
+        "sha256": "fd10c0562fcaf982de9f4b8c3a8a594fcb912e13cb4ca4c365f5ca70fecfb8ab",
+        "size": 54482952,
+        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.3/overcrow-bin-0.15.0beta3-1-x86_64.pkg.tar.zst"
       },
       "linux-deb-x64": {
-        "name": "overcrow_0.15.0.beta.2-1_amd64.deb",
-        "sha256": "98560e00b1dba1946e03eedd9c4a5c41e1c99946ffb2ac47b50c45ede1559770",
-        "size": 35464764,
-        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.2/overcrow_0.15.0.beta.2-1_amd64.deb"
+        "name": "overcrow_0.15.0.beta.3-1_amd64.deb",
+        "sha256": "a7488e9613e296b7a0ba604eb538dfb188df75afcfa9fb2cd6eddbe0c780b3b5",
+        "size": 35477260,
+        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.3/overcrow_0.15.0.beta.3-1_amd64.deb"
       },
       "linux-rpm-x64": {
-        "name": "overcrow-0.15.0.beta.2-1.fc43.x86_64.rpm",
-        "sha256": "124b8d66dff15e30d2e9f0f4c012c0ca741dc8369717e0c5559272d8d6ad103e",
-        "size": 44533323,
-        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.2/overcrow-0.15.0.beta.2-1.fc43.x86_64.rpm"
+        "name": "overcrow-0.15.0.beta.3-1.fc44.x86_64.rpm",
+        "sha256": "87064e83ee341a97646df76d44ac5794da2cf4e1d2572e079b60c74d32cff192",
+        "size": 44622796,
+        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.3/overcrow-0.15.0.beta.3-1.fc44.x86_64.rpm"
       },
       "windows-x64": {
-        "name": "OverCrow-0.15.0-beta.2-windows-x64-setup.exe",
-        "sha256": "9afd526ee03ced3681e3caccefed028d9b100df9cef52d74b73899b3293e825c",
-        "size": 41825193,
-        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.2/OverCrow-0.15.0-beta.2-windows-x64-setup.exe"
+        "name": "OverCrow-0.15.0-beta.3-windows-x64-setup.exe",
+        "sha256": "7842e4305fc31ec3947e474fd316b389e9ee9558b0f19fc3de8dfba6aaa97aac",
+        "size": 41826479,
+        "url": "https://github.com/Valhallab/playervox-overcrow-releases/releases/download/v0.15.0-beta.3/OverCrow-0.15.0-beta.3-windows-x64-setup.exe"
       }
     },
     "schemaVersion": 1,
-    "sourceCommit": "2c40b5c771ed37f2da67476f5df49a78b6f0bec0",
-    "version": "0.15.0-beta.2"
+    "sourceCommit": "a2fdf0e9d762e59d80bd2f464be303e3652ac3bb",
+    "version": "0.15.0-beta.3"
   },
   "schemaVersion": 1
 }
